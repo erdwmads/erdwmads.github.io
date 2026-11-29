@@ -14,7 +14,7 @@ try{
   await page.waitForFunction(()=>document.querySelector('#cosmic-arrival').dataset.state==='playing');
   assert.equal(await page.locator('#arrival-question').textContent(),'What was responsible for making diverse planets in the Solar System?');
   // A title page: the name, a rule, the imprint line, then the question (CSS order; the DOM keeps the question first).
-  assert.equal((await page.locator('.arrival-imprint').textContent()).replace(/\s+/g,' '),'Astromineralogy research archive · Interface 2046');
+  assert.equal((await page.locator('.arrival-imprint').textContent()).replace(/\s+/g,' '),'Astromineralogy research archive ﾂｷ Interface 2046');
   const lines=await page.evaluate(()=>['.arrival-name','.arrival-imprint','#arrival-question'].map(selector=>document.querySelector(selector).getBoundingClientRect().top));
   assert.ok(lines[0]<lines[1]&&lines[1]<lines[2],`Title page order is name, imprint, question: ${lines}`);
   assert.equal(await page.locator('.entry-gate').count(),0,'No second, legacy intro');
@@ -45,7 +45,9 @@ try{
   assert.equal(await page.locator('#arrival-replay').isVisible(),false,'The fixed Replay button never shows');
   await page.locator('.footer-replay').click();
   await page.locator('#arrival-skip').click();
-  assert.equal(await page.locator('#cosmic-arrival').evaluate(el=>el.open),false);
+  // Skip fades the entrance out over 500 ms, then closes it (owner, 2026-11-30).
+  assert.equal(await page.locator('#cosmic-arrival').evaluate(el=>el.getAnimations().some(a=>a.effect?.getKeyframes().some(k=>'opacity' in k))),true,'Skip fades the entrance out');
+  await page.waitForFunction(()=>!document.querySelector('#cosmic-arrival').open,{},{timeout:3000});
   await page.reload();
   assert.equal(await page.locator('#cosmic-arrival').evaluate(el=>el.open),false,'Once per session');
   if(width===1440){

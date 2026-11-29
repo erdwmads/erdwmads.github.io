@@ -22,7 +22,18 @@ if(gate){
  const syncReplay=()=>{const hidden=active||!isHome()||!allowed();for(const button of replays)button.hidden=hidden;};
  // The icons are in the page from the build (CosmicArrival.astro); fill a slot only if it is still empty.
  for(const [name,icon] of [['next',ArrowRight],['replay',RotateCcw]]){const slot=document.querySelector(`[data-arrival-icon="${name}"]`);if(slot&&!slot.firstElementChild)slot.append(createElement(icon,{'aria-hidden':'true'}));}
+ // Skip and Escape fade the entrance out over 500 ms rather than cutting to the page (owner, 2026-11-30); with reduced
+ // motion, and on every other path (a hidden page, a soft navigation, the caps), it still closes at once.
+ let fade=null;
+ function leave(){
+  if(fade)return;
+  if(!gate.open||reduced.matches){finish();return;}
+  cancelAnimationFrame(frame);clearTimeout(timer);
+  fade=gate.animate([{opacity:getComputedStyle(gate).opacity},{opacity:0}],{duration:500,easing:'ease-in-out',fill:'forwards'});
+  fade.onfinish=()=>finish();
+ }
  function finish(restarting){
+  if(fade){const f=fade;fade=null;f.onfinish=null;f.cancel();}
   // The inline Skip handler may already have closed the dialog, so an active run also counts as shown.
   const shown=gate.open||active;
   serial++;active=false;cancelAnimationFrame(frame);clearTimeout(timer);clearTimeout(window.cosmicArrivalFallback);
@@ -50,7 +61,8 @@ if(gate){
   const opened=gate.open&&window.cosmicArrivalOpened||performance.now();
   if(!allowed()||!isHome()){finish();return;}
   finish(true);replayed=Boolean(event);if(replays.includes(event?.currentTarget))replaySource=event.currentTarget;const run=++serial;active=true;for(const button of replays)button.hidden=true;chapter=-1;
-  gate.showModal();root.classList.add('cosmic-arrival-active');gate.dataset.state='preparing';gate.dataset.progress='0';
+  // cosmic-arrival-seen stays after the close, so Home's name comes out of the dark (pages/home-opening.css).
+  gate.showModal();root.classList.add('cosmic-arrival-active','cosmic-arrival-seen');gate.dataset.state='preparing';gate.dataset.progress='0';
   // Prime the underlying homepage compositor before the final single-overlay fade.
   gate.style.opacity='.999';signature.style.opacity='0';name.style.opacity='0';track.style.transform='scaleX(0)';
   number.textContent='01';label.textContent='GALACTIC DUST';
@@ -72,8 +84,9 @@ if(gate){
   function tick(time){if(run!==serial)return;start??=time;const p=Math.min(1,(time-start)/duration);draw(p);if(p===1)finish();else frame=requestAnimationFrame(tick);}
   frame=requestAnimationFrame(tick);
  }
- skip.addEventListener('click',finish);for(const button of replays)button.addEventListener('click',play);
- gate.addEventListener('cancel',event=>{event.preventDefault();finish();});
+ // Captured, so the inline Skip handler (an instant close for before this module loads) does not also run.
+ skip.addEventListener('click',event=>{event.stopImmediatePropagation();leave();},{capture:true});for(const button of replays)button.addEventListener('click',play);
+ gate.addEventListener('cancel',event=>{if(event.cancelable){event.preventDefault();leave();}else finish();});
  // Skip may hold the focus without the ring (play); the first key that is not an action key brings the focus beam, and
  // that first Tab stays on Skip, the dialog's only control, instead of leaving the page.
  gate.addEventListener('keydown',event=>{
@@ -84,7 +97,7 @@ if(gate){
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)finish();});
  window.addEventListener('pagehide',()=>{if(active)finish();});
  window.addEventListener('resize',()=>scene?.resize());
- window.addEventListener('mads:soft-nav-start',()=>{if(active)finish();});
+ window.addEventListener('mads:soft-nav-start',()=>{if(active)finish();root.classList.remove('cosmic-arrival-seen');});
  window.addEventListener('mads:soft-nav-ready',syncReplay);
  window.addEventListener('mads:fx-state',()=>{if(active&&!allowed())finish();syncReplay();});
  reduced.addEventListener('change',()=>{if(active&&reduced.matches)finish();syncReplay();});

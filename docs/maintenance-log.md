@@ -8,22 +8,27 @@ Until 2026-11-30 the agents kept this record in a local handoff note outside the
 
 ## Now
 
-- Updated: 2026-11-30 by Claude Code.
-- Live site: `6bf93d1` (Stardust phase 1; `main` = `origin/main`), deployed by run 46300461625.
-- Baseline for the next round: `6bf93d1`.
+- Updated: 2026-11-30 by Claude Code (after Codex).
+- Active editor: Codex, based on e96fd92 (mission baseline 6bf93d1). Implement Stardust collector, capture and Earth return, then verified Hayabusa2 and OSIRIS-REx science corrections.
+- Reserved: mission components, sample-missions scenes/data/physics, mission asset sources, mission tests, trajectory tooling and the Returned samples feature snapshot. Claude Code's entrance/Home round is committed (entry below); its files are free again.
+- Live site: `main` = `origin/main` with the entrance fade-in (entry below) on top of `e96fd92` (maintainer guide) and Stardust phase 1 `6bf93d1`.
 - Stardust phase 1 (built by Codex) was published at the owner's request so that it can be reviewed on the live site.
-- In progress when this was written: another round on the entrance and the Home opening, uncommitted (`src/scripts/arrival/entry.js`, `src/styles/folio/03-base.css`, `src/styles/folio/pages/home-opening.css`, `src/styles/folio/states/overlays.css`). Its editor records itself here; do not touch those files.
 - Waiting for the owner:
-  - Review Stardust on the live site, then decide whether phase 2 starts (aerogel cross-section, collector stowing, return capsule).
-  - Light theme: when the entrance ends, the scrollbar strip on the right turns from night to paper at once. The scrollbar colours cannot fix it; the page ground during the entrance would have to change.
+  - Phase 2 approved for local implementation. Publication awaits the owner.
   - Deferred ideas, not started: Talks & Posters, a favicon, a Japanese edition.
 
+## 2026-11-30 — Claude Code — The entrance closes softly; Home's name comes out of the dark
+
+- Did: the owner saw the Home name, the navigation and the scrollbar appear all at once when the entrance ended. Home's name, imprint and question now rise from 0 after an entrance (`html.cosmic-arrival-seen`; a plain load still starts them at half strength for the LCP); Skip and Escape fade the entrance out over 500 ms before it closes (at once with reduced motion); the root scrollbar returns in the gutter's night and turns to the theme over 700 ms, which also softens the Light-theme strip that waited for the owner. `pages/home-opening.css` budget 18 to 19 KB.
+- Checks: 718 unit tests, the CSS lint, the site check, and nine entrance, Home and scrollbar browser tests (`arrival` and `page-width` now expect the fades).
+- Commit: "Fade the entrance out on Skip and bring Home's name and scrollbar in softly" (hash in `git log`).
+- Status: pushed on the owner's 上線.
 ## 2026-11-30 — Claude Code — Shared maintainer guide and this log
 
 - Did: wrote `AGENTS.md`, the shared rules and site map that Codex reads directly and Claude Code imports through its local `CLAUDE.md`, and this log, filled in from 2026-09-01 to `6bf93d1`. Machine paths moved to the untracked `AGENTS.local.md`. The local handoff note was frozen with a pointer here.
 - Decided (the owner delegated all four, "你決定"): publish the guide; git now ignores `CLAUDE.md`, `AGENTS.local.md` and `docs/design-study/`; the older local paths in the docs stay, because the publisher's default and the generated image inventory carry the same path and git history keeps it; the leftover rebuild worktrees and the merged branch `claude/modeling-animation-improvements` are removed.
-- Commit: added below after the push.
-- Status: published on the owner's delegation.
+- Commit: `e96fd92` Add a shared maintainer guide and log for Codex and Claude Code.
+- Status: deployed on the owner's delegation (run 46301176470: build and deploy succeeded).
 
 ## 2026-11-30 — Codex — Stardust phase 1 (Returned samples)
 

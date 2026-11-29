@@ -173,7 +173,7 @@ export const pinnedHeaders = {
   "components/mission-log.css": ["WP6", 14, 0],
   "components/surface-light.css": ["WP2", 10, 0],
   "pages/home.css": ["WP3", 14, 0],
-  "pages/home-opening.css": ["WP3", 18, 0],
+  "pages/home-opening.css": ["WP3", 19, 0],
   "pages/research.css": ["WP3", 6.5, 0],
   "pages/research-log.css": ["WP3", 7, 0],
   "pages/ryugu-bennu.css": ["WP4", 2.5, 0],

@@ -16,6 +16,7 @@ html {
 @media (forced-colors: none) {
   html {
     scrollbar-color: var(--obs-control-border) var(--obs-paper);
+    transition: scrollbar-color 700ms var(--ed-ease-out);
   }
 
   body {

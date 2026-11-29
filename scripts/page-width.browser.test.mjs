@@ -91,12 +91,16 @@ try {
       assert.ok(colour.every((v, k) => Math.abs(v - [10, 15, 26][k]) <= 3), `${label}: the gutter shows the scene's night (rgb ${colour})`);
       await fresh.keyboard.press('Escape');
       await fresh.waitForFunction(() => !document.querySelector('#cosmic-arrival').open, null, { timeout: 5000 });
+      assert.ok(await fresh.evaluate(() => document.documentElement.getAnimations().some(a => a.transitionProperty === 'scrollbar-color')), `${label}: the scrollbar fades in from the night after the close`);
     }
     // Once the lock lifts the scrollbar returns in the theme's colours (03-base.css, 2026-11-29): a track of the ground,
     // so in Space the strip keeps nearly the entrance's night and only the thumb is new, and a thumb in the control
     // border. Only the root's scrollbar (body resets it for the scrollers inside), and the system's in forced colours.
+    // It fades in (2026-11-30): it returns in the gutter's night (states/overlays.css) and turns to those colours over
+    // 700 ms, so the reading waits for that transition to end.
     await fresh.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
     await fresh.waitForTimeout(300);
+    await fresh.waitForFunction(() => !document.documentElement.getAnimations().some(a => a.transitionProperty === 'scrollbar-color'), null, { timeout: 3000 });
     const theming = await fresh.evaluate(() => {
       const probe = document.createElement('i'); document.body.append(probe);
       const read = value => { probe.style.color = value; return getComputedStyle(probe).color; };
