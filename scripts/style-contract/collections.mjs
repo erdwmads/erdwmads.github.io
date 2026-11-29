@@ -57,13 +57,16 @@ export const contract = [
     name: "Photography keeps the old light (owner, 2026-11-18) on the new forms (2026-11-26): the layout switch is two text controls with no group box, the chosen layout in brass over a 2 px brass beam on a warm pool (the old brass inner bar), forced colours a double border and the underline; a tile, a mounted print with 2 px corners, takes a steel outline and a soft glow under the pointer (E047, E048)",
     has: [
       rule(".ui-page-photography .photo-layout-switch", "display: flex", { media: null }),
-      rule(".ui-page-photography .photo-layout-switch button", "border: 1px solid transparent", "border-bottom-color: var(--obs-control-border)", "border-radius: 0", "background: none", { media: null }),
-      rule(".ui-page-photography .photo-layout-switch [aria-pressed=\"true\"]", "border-bottom-color: var(--obs-accent)", "background: radial-gradient(closest-side, var(--obs-pool-warm), transparent)", "box-shadow: inset 0 -1px var(--obs-accent)", "color: var(--obs-accent)", "text-decoration-color: transparent", { media: "(forced-colors: none)" }),
+      // The pools and the lit beam are registered colours that fade in and out (2026-11-29).
+      rule(".ui-page-photography .photo-layout-switch button", "border: 1px solid transparent", "border-bottom-color: var(--obs-control-border)", "border-radius: 0", "background: linear-gradient(90deg, var(--hl-a), var(--hl-b)) 0 100% / 100% 1px no-repeat border-box, radial-gradient(closest-side, var(--hl-pool), transparent), radial-gradient(closest-side, var(--hl-rest), transparent)", { media: null }),
+      rule(".ui-page-photography .photo-layout-switch [aria-pressed=\"true\"]", "--hl-rest: var(--obs-pool-warm)", "border-bottom-color: var(--obs-accent)", "box-shadow: inset 0 -1px var(--obs-accent)", "color: var(--obs-accent)", "text-decoration-color: transparent", { media: "(forced-colors: none)" }),
       rule(".ui-page-photography .photo-layout-switch [aria-pressed=\"true\"]", "border-bottom: 3px double Highlight", { media: "(forced-colors: active)" }),
       rule(".ui-page-photography .photo-tile", "border-radius: var(--radius-record)", { media: null }),
       rule(".ui-page-photography .photo-tile", "box-shadow: var(--obs-print-shadow)", { media: "(forced-colors: none)" }),
       rule(".ui-page-photography .photo-tile:is(:hover, :focus-visible)", "box-shadow: 0 0 18px var(--obs-glow)"),
-      rule(".ui-page-photography .photo-tile:hover", "outline: 2px solid var(--obs-edge-cool)", "outline-offset: 3px", { media: "(forced-colors: none)" })
+      // The outline rests transparent and takes its colour under the pointer, so it fades (2026-11-29).
+      rule(".ui-page-photography .photo-tile", "outline: 2px solid transparent", "outline-offset: 3px", { media: "(forced-colors: none)" }),
+      rule(".ui-page-photography .photo-tile:hover", "outline-color: var(--obs-edge-cool)", { media: "(forced-colors: none)" })
     ],
     lacks: [rule(".ui-page-photography .photo-layout-switch", "border: 1px solid var(--obs-line)"), rule(".ui-page-photography .photo-layout-switch button", "border-radius: 3px")]
   },
@@ -92,36 +95,37 @@ export const contract = [
     lacks: [rule(".ui-page-cv .cv-photo .figure__media", "border-radius: 22px")]
   },
   {
-    name: "the 404 index lies on the sheet, the old glazed card (E055, E097) drawn behind it so nothing moves: the glint its head hairline 20 px in from each side over a resting light pool, no border, corner or depth; under the pointer a deeper pool comes in over 180 ms",
+    name: "the 404 index lies on the sheet, the old glazed card (E055, E097) drawn behind it so nothing moves: the glint its head hairline 20 px in from each side over a resting light pool, no border, corner or depth; under the pointer a deeper pool fades in over 240 ms and out over 360 ms",
     has: [
       rule(".ui-page-not-found .archive-index", "position: relative", "isolation: isolate", { media: "screen and (forced-colors: none)" }),
       rule(".ui-page-not-found .archive-index::before", "inset: -24px", "z-index: -1", "pointer-events: none", { media: "screen and (forced-colors: none)" }),
       rule(".ui-page-not-found .archive-index::before", "background: var(--obs-glass-glint) 50% 0 / calc(100% - 40px) 1px no-repeat, radial-gradient(closest-side, var(--obs-pool), transparent) 50% 50% / 100% 100% no-repeat", { media: "screen and (forced-colors: none)" }),
-      rule(".ui-page-not-found .archive-index::after", "background: radial-gradient(closest-side, var(--obs-pool-hover), transparent) 50% 50% / 100% 100% no-repeat", "opacity: 0", "transition: opacity .18s", { media: "screen and (forced-colors: none)" }),
+      rule(".ui-page-not-found .archive-index::after", "background: radial-gradient(closest-side, var(--obs-pool-hover), transparent) 50% 50% / 100% 100% no-repeat", "opacity: 0", "transition: opacity var(--hl-out)", { media: "screen and (forced-colors: none)" }),
       rule(".ui-page-not-found .archive-index:hover::after", "opacity: 1", { media: "screen and (forced-colors: none)" }),
       rule(".ui-page-not-found .archive-index::before", "inset: -18px", { media: "(max-width: 760px)" })
     ],
     lacks: [rule(/\.archive-index::before$/, "border-radius"), rule(/\.archive-index::before$/, "box-shadow"), rule(/\.archive-index::before$/, "border")]
   },
   {
-    name: "the Paper Shelf filters are text controls (2026-11-26) carrying the old light (E056): a 1 px control-border beam, no face or corner; under the pointer the beam lights brass to steel over a warm pool with the gold glow (the old brass edge); the pressed one in brass over a 2 px brass beam on a warm pool (the old highlight face and brass border), over the press pool while held; 180 and 140 ms; the search field's foot turns brass with the gold glow under it beside the brass ring; forced colours keep the underline, a double border and the system ring",
+    name: "the Paper Shelf filters are text controls (2026-11-26) carrying the old light (E056): a 1 px control-border beam, no face or corner; under the pointer the beam lights brass to steel over a warm pool with the gold glow (the old brass edge); the pressed one in brass over a 2 px brass beam on a warm pool (the old highlight face and brass border), over the press pool while held; their light fades in over 240 ms and out over 360 ms; the search field's foot turns brass with the gold glow under it beside the brass ring; forced colours keep the underline, a double border and the system ring",
     has: [
-      rule(".ui-page-paper-shelf .paper-filter", "border: 1px solid transparent", "border-bottom-color: var(--obs-control-border)", "border-radius: 0", "background: none", "transition: border-color .18s ease-out, box-shadow .14s ease-out, color .14s ease-out", { media: null }),
-      rule(".ui-page-paper-shelf .paper-filter:hover:not([aria-pressed=\"true\"])", "border-bottom-color: transparent", "background: var(--obs-beam-lit) 0 100% / 100% 1px no-repeat border-box, radial-gradient(closest-side, var(--obs-pool-warm), transparent)", "box-shadow: var(--obs-beam-glow)", { media: "(hover: hover) and (forced-colors: none)" }),
-      rule(".ui-page-paper-shelf .paper-filter[aria-pressed=\"true\"]", "border-bottom-color: var(--obs-accent)", "background: radial-gradient(closest-side, var(--obs-pool-warm), transparent)", "box-shadow: inset 0 -1px var(--obs-accent)", "color: var(--obs-accent)", "text-decoration-color: transparent", { media: "(forced-colors: none)" }),
+      // The pools and the lit beam are registered colours that fade in over 240 ms and out over 360 ms (2026-11-29).
+      rule(".ui-page-paper-shelf .paper-filter", "border: 1px solid transparent", "border-bottom-color: var(--obs-control-border)", "border-radius: 0", "background: linear-gradient(90deg, var(--hl-a), var(--hl-b)) 0 100% / 100% 1px no-repeat border-box, radial-gradient(closest-side, var(--hl-pool), transparent), radial-gradient(closest-side, var(--hl-rest), transparent)", "transition: var(--hl-out)", "transition-property: var(--hl-props)", { media: null }),
+      rule(".ui-page-paper-shelf .paper-filter:hover:not([aria-pressed=\"true\"])", "border-bottom-color: transparent", "--hl-a: var(--obs-accent)", "--hl-b: var(--obs-edge-cool)", "--hl-pool: var(--obs-pool-warm)", "box-shadow: var(--obs-beam-glow)", "transition-duration: var(--hl-in)", { media: "(hover: hover) and (forced-colors: none)" }),
+      rule(".ui-page-paper-shelf .paper-filter[aria-pressed=\"true\"]", "--hl-rest: var(--obs-pool-warm)", "border-bottom-color: var(--obs-accent)", "box-shadow: inset 0 -1px var(--obs-accent)", "color: var(--obs-accent)", "text-decoration-color: transparent", { media: "(forced-colors: none)" }),
       rule(".ui-page-paper-shelf .paper-filter:active:not(:disabled)", "background: radial-gradient(closest-side, var(--obs-pool-press), transparent)", "box-shadow: inset 0 -1px var(--obs-accent)", { media: "(forced-colors: none)" }),
       rule(".ui-page-paper-shelf .paper-search:focus-visible", "border-bottom-color: var(--obs-accent)", "box-shadow: 0 1px 0 var(--obs-accent), var(--obs-beam-glow)", "outline-color: var(--obs-accent)", { media: "(forced-colors: none)" }),
-      rule(".ui-page-paper-shelf .paper-search", "transition: border-color .14s ease-out, box-shadow .14s ease-out", { media: null }),
+      rule(".ui-page-paper-shelf .paper-search", "transition: var(--hl-out)", "transition-property: var(--hl-props)", { media: null }),
       rule(".ui-page-paper-shelf .paper-filter[aria-pressed=\"true\"]", "border-bottom: 3px double Highlight", { media: "(forced-colors: active)" })
     ],
     lacks: [rule(".ui-page-paper-shelf .paper-filter", "background: var(--obs-surface)"), rule(".ui-page-paper-shelf .paper-filter", "border-radius: var(--radius-control)")]
   },
   {
-    name: "a CV or Paper Shelf record under a hovering pointer takes the old record glow on the sheet's terms (2026-11-26): on a layer behind its text, its rule lights brass to steel over the record glow as a pool, easing in over 180 ms; no depth shadow; nothing moves (E105)",
+    name: "a CV or Paper Shelf record under a hovering pointer takes the old record glow on the sheet's terms (2026-11-26): on a layer behind its text, its rule lights brass to steel over the record glow as a pool, fading in over 240 ms and out over 360 ms; no depth shadow; nothing moves (E105)",
     has: [
-      rule(".ui-page-paper-shelf .paper-card::after", "z-index: -1", "background: linear-gradient(90deg, var(--obs-accent), var(--obs-edge-cool) 45%, transparent) 0 0 / 100% 1px no-repeat, radial-gradient(closest-side, var(--obs-row-glow), transparent) 50% 50% / 100% 100% no-repeat", "opacity: 0", "transition: opacity .18s", "pointer-events: none", { media: "(hover: hover) and (forced-colors: none)" }),
+      rule(".ui-page-paper-shelf .paper-card::after", "z-index: -1", "background: linear-gradient(90deg, var(--obs-accent), var(--obs-edge-cool) 45%, transparent) 0 0 / 100% 1px no-repeat, radial-gradient(closest-side, var(--obs-row-glow), transparent) 50% 50% / 100% 100% no-repeat", "opacity: 0", "transition: opacity var(--hl-out)", "pointer-events: none", { media: "(hover: hover) and (forced-colors: none)" }),
       rule(".ui-page-paper-shelf .paper-card:hover::after", "opacity: 1", { media: "(hover: hover) and (forced-colors: none)" }),
-      rule(".ui-page-cv .cv-edu-card::after", "z-index: -1", "background: linear-gradient(90deg, var(--obs-accent), var(--obs-edge-cool) 38%, transparent 72%) 0 100% / 100% 1px no-repeat, radial-gradient(farthest-side at 50% 100%, var(--obs-row-glow), transparent) 50% 100% / 100% 80% no-repeat", "opacity: 0", "transition: opacity .18s", "pointer-events: none", { media: "(hover: hover) and (forced-colors: none)" }),
+      rule(".ui-page-cv .cv-edu-card::after", "z-index: -1", "background: linear-gradient(90deg, var(--obs-accent), var(--obs-edge-cool) 38%, transparent 72%) 0 100% / 100% 1px no-repeat, radial-gradient(farthest-side at 50% 100%, var(--obs-row-glow), transparent) 50% 100% / 100% 80% no-repeat", "opacity: 0", "transition: opacity var(--hl-out)", "pointer-events: none", { media: "(hover: hover) and (forced-colors: none)" }),
       rule(".ui-page-cv .cv-edu-card:hover::after", "opacity: 1", { media: "(hover: hover) and (forced-colors: none)" })
     ],
     lacks: [rule(/\.(paper-card|cv-edu-card):hover$/, "transform"), rule(/\.(paper-card|cv-edu-card):hover$/, "translate"), rule(/\.(paper-card|cv-edu-card):hover$/, "box-shadow")]
@@ -149,8 +153,9 @@ export const contract = [
     name: "one line opens each Contact row and the 404 section (2026-11-28): the labels draw none beside the row's own; the email callout's brass head and hover light lie on the row's line; the 404 glint lies on the section's line",
     has: [
       rule(".ui-page-contact .contact-row > h2", "background: none"),
-      rule(".ui-page-contact .contact-email", "background: linear-gradient(90deg, var(--obs-accent), transparent) calc(10.75rem + var(--ed-space-6)) 0 / 64px 1px no-repeat, var(--obs-fade-line) 0 0 / 100% 1px no-repeat", { media: "(min-width: 861px)" }),
-      rule(/\.contact-email:has\(> \.contact-callout:hover\)$/, "background: linear-gradient(90deg, var(--obs-accent), var(--obs-edge-cool) 45%, transparent) calc(10.75rem + var(--ed-space-6)) 0 / calc(100% - 10.75rem - var(--ed-space-6)) 1px no-repeat, var(--obs-fade-line) 0 0 / 100% 1px no-repeat", { media: "(hover: hover)" }),
+      // The hover light along the row's line is a registered colour pair that fades in and out (2026-11-29).
+      rule(".ui-page-contact .contact-email", "background: linear-gradient(90deg, var(--hl-a), var(--hl-b) 45%, transparent) calc(10.75rem + var(--ed-space-6)) 0 / calc(100% - 10.75rem - var(--ed-space-6)) 1px no-repeat, linear-gradient(90deg, var(--obs-accent), transparent) calc(10.75rem + var(--ed-space-6)) 0 / 64px 1px no-repeat, var(--obs-fade-line) 0 0 / 100% 1px no-repeat", { media: "(min-width: 861px)" }),
+      rule(/\.contact-email:has\(> \.contact-callout:hover\)$/, "--hl-a: var(--obs-accent)", "--hl-b: var(--obs-edge-cool)", { media: "(hover: hover)" }),
       rule(".ui-page-not-found .two-col > h2", "background: none"),
       rule(".ui-page-not-found .archive-index::before", "top: calc(-24px - var(--section-pad))", { media: "screen and (forced-colors: none)" })
     ]

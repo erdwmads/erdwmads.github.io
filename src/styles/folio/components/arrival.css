@@ -1,4 +1,4 @@
-/* @owner WP2 · @budget 7KB · @important 0 · Arrival title page (#cosmic-arrival, styled through .arrival) and #arrival-replay */
+/* @owner WP2 · @budget 7.5KB · @important 0 · Arrival title page (#cosmic-arrival, styled through .arrival) and #arrival-replay */
 /* Name over its rule, imprint, question (CSS order; the DOM puts the question first). entry.js writes opacities. */
 .arrival {
   width: 100%;
@@ -44,17 +44,9 @@
   flex-direction: column;
   width: min(36rem, 86%);
   opacity: 0;
+  /* No ground under the words (2026-11-29): the dust passes behind them; the halo of --obs-arrival-shadow, hugging the
+     glyphs, keeps them legible over the brightest dust. */
   text-shadow: var(--obs-arrival-shadow);
-}
-
-/* Night ground under the text only, fading up and right, so the orrery shows. */
-.arrival-signature::before {
-  content: "";
-  position: absolute;
-  inset: calc(-1 * var(--ed-space-6)) calc(-1 * var(--ed-space-8)) -50vh -100vw;
-  z-index: -1;
-  background: linear-gradient(transparent, color-mix(in srgb, var(--obs-plate-night) 90%, transparent) var(--ed-space-6));
-  mask-image: linear-gradient(90deg, #000 calc(100% - var(--ed-space-8)), transparent);
 }
 
 /* Short screens: just over the bottom bar. */
@@ -159,28 +151,51 @@
   color: var(--obs-text);
   font-size: .875rem;
   font-weight: 600;
-  transition: background-color 160ms var(--ed-ease-out), border-color 160ms var(--ed-ease-out), box-shadow 160ms var(--ed-ease-out);
+  transition: var(--hl-out);
+  transition-property: var(--hl-props);
 }
 
+/* The lit beam and the pool fade (in 240 ms, out 360 ms; 2026-11-29): the beam on its own line over the border, the
+   pool's colour registered (--hl-pool), so the warmed pool develops from the resting one. */
+.arrival-skip::before,
 .arrival-skip::after {
   content: "";
   position: absolute;
+  pointer-events: none;
+}
+
+.arrival-skip::before {
+  --motion-fade: 120ms;
+  inset: auto -1px -1px;
+  height: 1px;
+  background: var(--obs-beam-lit);
+  opacity: 0;
+  transition: opacity var(--hl-out);
+}
+
+.arrival-skip::after {
+  --hl-pool: color-mix(in srgb, var(--obs-surface) 80%, transparent);
   inset: -18px -44px;
   z-index: -1;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--obs-surface) 80%, transparent) 55%, transparent);
-  transition: background-color 160ms var(--ed-ease-out);
-  pointer-events: none;
+  background: radial-gradient(closest-side, var(--hl-pool) 55%, transparent);
+  transition: --hl-pool var(--hl-out);
 }
 
 @media (hover: hover) and (forced-colors: none) {
   .arrival-skip:hover {
     border-bottom-color: transparent;
-    background: var(--obs-beam-lit) 0 100% / 100% 1px no-repeat border-box;
     box-shadow: var(--obs-beam-glow);
+    transition-duration: var(--hl-in);
+  }
+
+  .arrival-skip:hover::before {
+    opacity: 1;
+    transition-duration: var(--hl-in);
   }
 
   .arrival-skip:hover::after {
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--obs-accent) 18%, color-mix(in srgb, var(--obs-surface) 80%, transparent)) 55%, transparent);
+    --hl-pool: color-mix(in srgb, var(--obs-accent) 18%, color-mix(in srgb, var(--obs-surface) 80%, transparent));
+    transition-duration: var(--hl-in);
   }
 }
 
@@ -193,7 +208,8 @@
   }
 
   .arrival-skip:focus-visible::after {
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--obs-accent) 18%, color-mix(in srgb, var(--obs-surface) 80%, transparent)) 55%, transparent);
+    --hl-pool: color-mix(in srgb, var(--obs-accent) 18%, color-mix(in srgb, var(--obs-surface) 80%, transparent));
+    transition-duration: var(--hl-in);
   }
 }
 
@@ -229,6 +245,7 @@
     border-bottom-color: ButtonText;
   }
 
+  .arrival-skip::before,
   .arrival-skip::after {
     display: none;
   }

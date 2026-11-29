@@ -52,6 +52,9 @@ async function hover(page, selector) {
   const box = await target.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.waitForTimeout(400);
+  // The light fades in over 240 ms (2026-11-29) from the frame the hover takes effect, which a busy main thread (the
+  // explorer compiling its scene) can delay: read the lit state once the control's own fades have run.
+  await target.evaluate(el => Promise.race([Promise.all(el.getAnimations().map(a => a.finished.catch(() => {}))), new Promise(r => setTimeout(r, 3000))]));
 }
 const beamTop = page => style(page, '.inspector-regions', ['top', 'transition-duration', 'display', 'opacity'], '::after');
 
@@ -69,13 +72,15 @@ try {
     // brass as a warm pool over a 2 px brass beam, the steel edge under the pointer as the beam lit brass to steel;
     // nothing moves.
     const rest = await style(page, '.planetary-materials > [aria-pressed="false"]', ['background-image', 'transition', 'border-top-width', 'border-radius']);
-    assert.match(rest['background-image'], /^radial-gradient\(closest-side/, `${theme}: material controls rest on a pool (${rest['background-image']})`);
+    // Since 2026-11-29 the beam and the hover pool are layers that are always there, transparent at rest (they fade);
+    // the resting pool is the last layer.
+    assert.match(rest['background-image'], /radial-gradient\(closest-side, (?!rgba\(0, 0, 0, 0\))[^)]+\), (rgba\(0, 0, 0, 0\)|transparent)\)$/, `${theme}: material controls rest on a pool (${rest['background-image']})`);
     assert.deepEqual([rest['border-top-width'], rest['border-radius']], ['1px', '0px'], `${theme}: no box (a transparent edge, square)`);
-    assert.match(rest.transition, /border-color 0\.18s ease-out, box-shadow 0\.14s ease-out/, `${theme}: beams ease in 180 ms, glows in 140 ms`);
+    assert.match(rest.transition, /--hl-pool 0\.36s.*border-color 0\.36s|border-color 0\.36s.*--hl-pool 0\.36s/, `${theme}: the beam, pool and glow fade with every control's light (out over 360 ms, in over 240 ms): ${rest.transition.slice(0, 120)}`);
     const pressed = await style(page, '.planetary-materials > [aria-pressed="true"]', ['background-image', 'border-bottom-color', 'box-shadow', 'color']);
     assert.deepEqual([pressed['border-bottom-color'], pressed['box-shadow'], pressed.color], [accent, `${accent} 0px -1px 0px 0px inset`, accent], `${theme}: the chosen material holds a 2 px brass beam under brass words`);
-    assert.match(pressed['background-image'], /^radial-gradient/, `${theme}: on a warm pool`);
-    assert.match((await style(page, '.planetary-tools > .icon-button', ['background-image']))['background-image'], /^radial-gradient/, `${theme}: the camera tools rest on a pool`);
+    assert.match(pressed['background-image'], /radial-gradient\(closest-side, (?!rgba\(0, 0, 0, 0\))[^)]+\), (rgba\(0, 0, 0, 0\)|transparent)\)$/, `${theme}: on a warm pool`);
+    assert.match((await style(page, '.planetary-tools > .icon-button', ['background-image']))['background-image'], /radial-gradient\(closest-side, (?!rgba\(0, 0, 0, 0\))[^)]+\), (rgba\(0, 0, 0, 0\)|transparent)\)$/, `${theme}: the camera tools rest on a pool`);
     const before = await rect(page, '.planetary-materials > [aria-pressed="false"]');
     await hover(page, '.planetary-materials > [aria-pressed="false"]');
     const hovered = await style(page, '.planetary-materials > [aria-pressed="false"]', ['background-image', 'border-bottom-color']);
@@ -114,14 +119,14 @@ try {
     // as a warm pool and its whole brass edge as a 2 px brass beam; the player without a frame or face; the current
     // chapter's brass wash as a warm pool.
     const tab = await style(page, '.mission-selector [aria-selected="true"]', ['background-image', 'border-bottom-color', 'border-top-color', 'box-shadow']);
-    assert.match(tab['background-image'], /^radial-gradient/, `${theme}: the chosen mission's warm pool`);
+    assert.match(tab['background-image'], /radial-gradient\(closest-side, (?!rgba\(0, 0, 0, 0\))[^)]+\), (rgba\(0, 0, 0, 0\)|transparent)\)$/, `${theme}: the chosen mission's warm pool (its last layer; the beam and hover pool above it are transparent at rest since 2026-11-29)`);
     assert.deepEqual([tab['border-bottom-color'], tab['border-top-color'], tab['box-shadow']], [accent, 'rgba(0, 0, 0, 0)', `${accent} 0px -1px 0px 0px inset`], `${theme}: the chosen mission's 2 px brass beam, no frame: ${JSON.stringify(tab)}`);
-    assert.match((await style(page, '.mission-selector [aria-selected="false"]', ['background-image']))['background-image'], /^radial-gradient/, `${theme}: the other mission on its resting pool`);
+    assert.match((await style(page, '.mission-selector [aria-selected="false"]', ['background-image']))['background-image'], /radial-gradient\(closest-side, (?!rgba\(0, 0, 0, 0\))[^)]+\), (rgba\(0, 0, 0, 0\)|transparent)\)$/, `${theme}: the other mission on its resting pool`);
     const player = await style(page, '#mission-player', ['background-image', 'border-top-width']);
     assert.deepEqual([player['background-image'], player['border-top-width']], ['none', '0px'], `${theme}: the player has no face or frame`);
     assert.notEqual((await style(page, '.mission-scene', ['box-shadow']))['box-shadow'], 'none', `${theme}: its scene is a mounted print`);
-    assert.match((await style(page, '.mission-transport .icon-button', ['background-image']))['background-image'], /^radial-gradient/, `${theme}: the player's step controls on pools`);
-    assert.match((await style(page, '.mission-chapters [aria-current="step"]', ['background-image']))['background-image'], /^radial-gradient/, `${theme}: the current chapter's warm pool`);
+    assert.match((await style(page, '.mission-transport .icon-button', ['background-image']))['background-image'], /radial-gradient\(closest-side, (?!rgba\(0, 0, 0, 0\))[^)]+\), (rgba\(0, 0, 0, 0\)|transparent)\)$/, `${theme}: the player's step controls on pools`);
+    assert.match((await style(page, '.mission-chapters [aria-current="step"]', ['background-image']))['background-image'], /radial-gradient\(closest-side, (?!rgba\(0, 0, 0, 0\))[^)]+\), (rgba\(0, 0, 0, 0\)|transparent)\)$/, `${theme}: the current chapter's warm pool`);
 
     // E041 and E108: brass accents and the sliding gold beam on the region list.
     await page.locator('.inspector-regions').scrollIntoViewIfNeeded();

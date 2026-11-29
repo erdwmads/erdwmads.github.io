@@ -1,4 +1,4 @@
-/* @owner WP2 · @budget 18KB · @important 0 · Site header: brand, navigation words, Research Log gate and theme as text controls, their pools on the band, menu button, phone sheet, data-nav-ready fallback */
+/* @owner WP2 · @budget 18.5KB · @important 0 · Site header: brand, navigation words, Research Log gate and theme as text controls, their pools on the band, menu button, phone sheet, data-nav-ready fallback */
 /* Version 1's header layout (owner, 2026-11-25), in the lab site's language (2026-11-26: no pill group, card or boxed
    buttons): the Georgia name over its tagline, the links as words on the band, the Research Log gate and the theme
    button as text controls over their beam, each text cluster on a soft pool so the band's planets never sit behind
@@ -193,7 +193,7 @@ html[data-home-opening="in"] .ui-page-home .site-header::after {
   content: "";
   inset: auto 10px 6px;
   opacity: 0;
-  transition: opacity var(--ed-dur-2) var(--ed-ease-out);
+  transition: opacity var(--hl-out);
 }
 
 .nav__links a[aria-current="page"]::before {
@@ -204,12 +204,14 @@ html[data-home-opening="in"] .ui-page-home .site-header::after {
 @media (min-width: 761px) and (pointer: fine) {
   .nav__links:has(a:hover, a:focus-visible) a[aria-current="page"]::before {
     opacity: 0;
+    transition-duration: var(--hl-in);
   }
 }
 
 /* The lit face (E002) as a light pool: a soft pool under the current link at rest, and under a hovered or focused one,
    reaching 6 px past the word each side, without an edge; a hovered link rises 1 px onto it (the old site's,
-   2f20d7e). Desktop only; the pool sits behind the text (the header is a stacking context) and changes no box. */
+   2f20d7e). Desktop only; the pool sits behind the text (the header is a stacking context) and changes no box. It
+   fades in over 240 ms and out over 360 ms (2026-11-29). */
 @media (min-width: 761px) {
   .nav__links a {
     transition-property: color, transform;
@@ -223,18 +225,21 @@ html[data-home-opening="in"] .ui-page-home .site-header::after {
     z-index: -1;
     background: radial-gradient(closest-side, var(--obs-pool-hover), transparent);
     opacity: 0;
-    transition: opacity 180ms var(--ed-ease-out);
+    --motion-fade: 120ms;
+    transition: opacity var(--hl-out);
     pointer-events: none;
   }
 
   .nav__links a:is([aria-current="page"], :focus-visible)::after {
     opacity: 1;
+    transition-duration: var(--hl-in);
   }
 }
 
 @media (min-width: 761px) and (hover: hover) {
   .nav__links a:hover::after {
     opacity: 1;
+    transition-duration: var(--hl-in);
   }
 }
 
@@ -263,9 +268,11 @@ html[data-home-opening="in"] .ui-page-home .site-header::after {
 
 /* The Research Log gate and the theme button: text controls (components/button.css) in the 44 px row, the words over
    the beam, 8 px of beam past them. The gate rests on the old metal face's pool (E063); in Light both keep the face's
-   brass sheen as a faint brass pool (2026-11-28). */
+   brass sheen as a faint brass pool (2026-11-28). The beam and the pools are always-present layers whose colours fade
+   (components/surface-light.css). */
 .nav-log-gate,
 .theme-toggle {
+  --hl-rest: var(--obs-sheen-tint);
   display: inline-flex;
   align-items: center;
   gap: 9px;
@@ -274,7 +281,7 @@ html[data-home-opening="in"] .ui-page-home .site-header::after {
   border: 1px solid transparent;
   border-bottom-color: var(--obs-control-border);
   border-radius: 0;
-  background: var(--obs-sheen-pool);
+  background: linear-gradient(90deg, var(--hl-a), var(--hl-b)) 0 100% / 100% 1px no-repeat border-box, radial-gradient(closest-side, var(--hl-pool), transparent), radial-gradient(closest-side, var(--hl-rest), transparent);
   color: var(--obs-text);
   font-size: .75rem;
   font-weight: 600;
@@ -282,9 +289,15 @@ html[data-home-opening="in"] .ui-page-home .site-header::after {
   white-space: nowrap;
 }
 
+/* Light's sheen over the resting pool; each layer sized. */
 .nav-log-gate {
+  --hl-rest: var(--obs-pool);
   position: relative;
-  background: var(--obs-sheen-pool), radial-gradient(closest-side, var(--obs-pool), transparent);
+  background-image: linear-gradient(90deg, var(--hl-a), var(--hl-b)), radial-gradient(closest-side, var(--hl-pool), transparent), var(--obs-sheen-pool), radial-gradient(closest-side, var(--hl-rest), transparent);
+  background-position: 0 100%, 0 0, 0 0, 0 0;
+  background-size: 100% 1px, auto, auto, auto;
+  background-repeat: no-repeat, repeat, repeat, repeat;
+  background-origin: border-box, padding-box, padding-box, padding-box;
   text-decoration: none;
 }
 
@@ -333,14 +346,22 @@ html[data-home-opening="in"] .ui-page-home .site-header::after {
 @media (forced-colors: none) {
   .nav-log-gate:focus-visible,
   .theme-toggle:focus-visible {
-    background: var(--obs-beam-lit) 0 100% / 100% 1px no-repeat border-box, radial-gradient(closest-side, var(--obs-pool-warm), transparent);
+    --hl-a: var(--obs-accent);
+    --hl-b: var(--obs-edge-cool);
+    --hl-pool: var(--obs-pool-warm);
+    --hl-rest: transparent;
+    transition-duration: var(--hl-focus);
   }
 }
 
 @media (hover: hover) and (forced-colors: none) {
   .nav-log-gate:hover,
   .theme-toggle:hover {
-    background: var(--obs-beam-lit) 0 100% / 100% 1px no-repeat border-box, radial-gradient(closest-side, var(--obs-pool-warm), transparent);
+    --hl-a: var(--obs-accent);
+    --hl-b: var(--obs-edge-cool);
+    --hl-pool: var(--obs-pool-warm);
+    --hl-rest: transparent;
+    transition-duration: var(--hl-in);
   }
 }
 
@@ -364,7 +385,7 @@ html[data-home-opening="in"] .ui-page-home .site-header::after {
     z-index: -1;
     background: var(--obs-band-pool);
     mask-image: radial-gradient(closest-side, #000 52%, transparent);
-    transition: background-color var(--ed-dur-2) var(--ed-ease-out);
+    transition: background-color var(--hl-out);
     pointer-events: none;
   }
 
@@ -382,6 +403,7 @@ html[data-home-opening="in"] .ui-page-home .site-header::after {
   .nav-log-gate:focus-visible::after,
   .theme-toggle:focus-visible::after {
     background: color-mix(in srgb, var(--obs-accent) 14%, var(--obs-band-pool));
+    transition-duration: var(--hl-in);
   }
 }
 
@@ -389,6 +411,7 @@ html[data-home-opening="in"] .ui-page-home .site-header::after {
   .nav-log-gate:hover::after,
   .theme-toggle:hover::after {
     background: color-mix(in srgb, var(--obs-accent) 14%, var(--obs-band-pool));
+    transition-duration: var(--hl-in);
   }
 }
 

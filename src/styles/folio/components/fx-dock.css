@@ -1,4 +1,4 @@
-/* @owner WP2 · @budget 11KB · @important 0 · Visual effects dock, settings panel, FX toggle and the research coordinates readout */
+/* @owner WP2 · @budget 11.5KB · @important 0 · Visual effects dock, settings panel, FX toggle and the research coordinates readout */
 /* The one persistent control: a borderless 18 px icon in a round 44 px hit area, on a soft lens, casting its
    browser's old shadow as a shade pool under it (E139, E130); it opens a fragment of the sheet (no border, no blur)
    with a soft glow around it and the old glass highlight as a top light and a glint hairline. On phones the same panel
@@ -23,7 +23,9 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--obs-paper) 80%, transparent) 30%, color-mix(in srgb, var(--obs-accent) 3%, transparent) 80%, transparent);
+  --hl-a: color-mix(in srgb, var(--obs-paper) 80%, transparent);
+  --hl-b: color-mix(in srgb, var(--obs-accent) 3%, transparent);
+  background: radial-gradient(closest-side, var(--hl-pool), transparent), radial-gradient(closest-side, var(--hl-a) 30%, var(--hl-b) 80%, transparent);
   color: var(--obs-text);
 }
 
@@ -46,17 +48,22 @@
   width: 18px;
   height: 18px;
   stroke-width: 1.5;
-  transition: color var(--ed-dur-2) var(--ed-ease-out), filter var(--ed-dur-2) var(--ed-ease-out);
+  transition: color var(--hl-out), filter var(--hl-out);
 }
 
+/* Hovered, focused or open, the lens fades into the warm pool and the icon warms (in 240 ms, out 360 ms). */
 @media (forced-colors: none) {
   .obs-fx-settings:is(:hover, :focus-visible, [aria-expanded="true"]) {
-    background: radial-gradient(closest-side, var(--obs-pool-warm), transparent);
+    --hl-a: transparent;
+    --hl-b: transparent;
+    --hl-pool: var(--obs-pool-warm);
+    transition-duration: var(--hl-in);
   }
 
   .obs-fx-settings:is(:hover, :focus-visible, [aria-expanded="true"]) svg {
     color: var(--obs-accent);
     filter: drop-shadow(0 0 6px var(--obs-gold-glow));
+    transition-duration: var(--hl-in);
   }
 }
 
@@ -151,27 +158,39 @@
    under the pointer, where the beam also lights brass to steel with its soft gold glow. */
 @media (forced-colors: none) {
   .ambient-fx-toggle {
-    background: radial-gradient(closest-side, var(--obs-pool), transparent) 0 50% / 8rem 100% no-repeat;
+    --hl-rest: var(--obs-pool);
+    background: linear-gradient(90deg, var(--hl-a), var(--hl-b)) 0 100% / 100% 1px no-repeat border-box, radial-gradient(closest-side, var(--hl-pool), transparent) 0 50% / 8rem 100% no-repeat, radial-gradient(closest-side, var(--hl-rest), transparent) 0 50% / 8rem 100% no-repeat;
     color: var(--obs-fx-text);
-    transition-property: background-color, border-color, color, box-shadow;
-    transition-duration: 160ms;
+    transition: var(--hl-out);
+    transition-property: var(--hl-props);
   }
 
   .ambient-fx-toggle.is-on {
+    --hl-rest: var(--obs-pool-warm);
     border-bottom-color: var(--obs-accent);
-    background: radial-gradient(closest-side, var(--obs-pool-warm), transparent) 0 50% / 8rem 100% no-repeat;
     box-shadow: inset 0 -1px var(--obs-accent);
     color: var(--obs-fx-text-on);
   }
 
   .ambient-fx-toggle:is(:hover, :focus-visible):not(.is-on) {
+    --hl-a: var(--obs-accent);
+    --hl-b: var(--obs-edge-cool);
+    --hl-pool: var(--obs-pool-warm);
+    --hl-rest: transparent;
     border-bottom-color: transparent;
-    background: var(--obs-beam-lit) 0 100% / 100% 1px no-repeat border-box, radial-gradient(closest-side, var(--obs-pool-warm), transparent) 0 50% / 8rem 100% no-repeat;
     box-shadow: var(--obs-beam-glow);
   }
 
   .ambient-fx-toggle.is-on:is(:hover, :focus-visible) {
     box-shadow: inset 0 -1px var(--obs-accent), var(--obs-beam-glow);
+  }
+
+  .ambient-fx-toggle:hover {
+    transition-duration: var(--hl-in);
+  }
+
+  .ambient-fx-toggle:focus-visible {
+    transition-duration: var(--hl-focus);
   }
 
   .ambient-fx-toggle__dot {
@@ -206,10 +225,13 @@
 
 .obs-fx-panel .research-coordinates {
   opacity: var(--obs-coord-rest);
+  --motion-fade: 120ms;
+  transition: opacity var(--hl-out);
 }
 
 .obs-fx-panel .research-coordinates:hover {
   opacity: 1;
+  transition-duration: var(--hl-in);
 }
 
 .research-coordinates span {

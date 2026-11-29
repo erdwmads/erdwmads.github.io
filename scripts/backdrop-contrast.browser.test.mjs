@@ -88,8 +88,10 @@ async function measure({ png, texts }) {
 }
 
 // Text, the borders and status markers drawn inside a text box (a chip's border and square are not its ground) and
-// the moving FX layers are hidden; what stays is the ground the text rests on.
-const hideText = '*, *::before, *::after { color: transparent !important; text-shadow: none !important; caret-color: transparent !important; text-decoration-color: transparent !important; -webkit-text-stroke: 0 !important; border-color: transparent !important; outline-color: transparent !important } *::marker { color: transparent !important } .marker, .chip::before, .pathway-chip::before, .evidence-status__tag::before, .ambient-space-layer, .ui2046-layer { visibility: hidden !important }';
+// the moving FX layers are hidden; what stays is the ground the text rests on. The header's orbit trace (its ::after, a
+// light running along its foot every 12 s) is one of those layers: text just under the header, such as Home's second
+// caption 1,400 px down, read 8.8 or 7.8 by where the light happened to be (2026-11-29).
+const hideText = '*, *::before, *::after { color: transparent !important; text-shadow: none !important; caret-color: transparent !important; text-decoration-color: transparent !important; -webkit-text-stroke: 0 !important; border-color: transparent !important; outline-color: transparent !important } *::marker { color: transparent !important } .marker, .chip::before, .pathway-chip::before, .evidence-status__tag::before, .ambient-space-layer, .ui2046-layer, .site-header::after { visibility: hidden !important }';
 
 await runGuard('backdrop-contrast', async (page, { entry, base }) => {
   await gotoGuardPage(page, base, entry, { settle: 600 });

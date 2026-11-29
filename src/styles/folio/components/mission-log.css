@@ -33,11 +33,11 @@
 /* Rows size to their content (max-content): in the sticky ledger the list has a fixed height, and auto rows would stay at
    the cards' 48 px minimum, so a title wrapping to three or four lines spilled over its neighbours. */
 .mission-jump-grid { display: grid; grid-auto-rows: max-content; align-content: start; gap: 0; padding-top: var(--ed-space-1); }
-.mission-jump-card { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); column-gap: var(--ed-space-3); align-content: center; min-height: 48px; padding: var(--ed-space-2) var(--ed-space-3); border: 0; border-left: 2px solid transparent; color: var(--obs-text); line-height: 1.4; text-decoration: none; background: var(--obs-fade-start) 0 100% / 100% 1px no-repeat; }
-.mission-jump-card:hover { background: var(--obs-fade-start) 0 100% / 100% 1px no-repeat, radial-gradient(closest-side, var(--obs-pool-hover), transparent); }
+.mission-jump-card { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); column-gap: var(--ed-space-3); align-content: center; min-height: 48px; padding: var(--ed-space-2) var(--ed-space-3); border: 0; border-left: 2px solid transparent; color: var(--obs-text); line-height: 1.4; text-decoration: none; background: var(--obs-fade-start) 0 100% / 100% 1px no-repeat, radial-gradient(closest-side, var(--hl-pool), transparent); transition: var(--hl-out); transition-property: var(--hl-props); }
+.mission-jump-card:hover { --hl-pool: var(--obs-pool-hover); transition-duration: var(--hl-in); }
 /* The current record (c4, E046): its old brass edge and glow are now the brass rule at the left, brass words, a warm
    pool and the glowing bead on its rule; forced colours paint neither the pool nor the bead. */
-.mission-jump-card[aria-current="true"] { position: relative; border-left-color: var(--obs-accent); color: var(--obs-accent); background: var(--obs-fade-start) 0 100% / 100% 1px no-repeat, radial-gradient(closest-side, var(--obs-pool-warm), transparent); }
+.mission-jump-card[aria-current="true"] { --hl-pool: var(--obs-pool-warm); position: relative; border-left-color: var(--obs-accent); color: var(--obs-accent); }
 .mission-jump-card[aria-current="true"]::before { content: ""; position: absolute; top: calc(50% - 4px); left: -5px; width: 8px; height: 8px; border-radius: 50%; background: var(--obs-accent); box-shadow: 0 0 10px var(--obs-accent); }
 .mission-jump-sol { grid-row: span 2; font-weight: 600; }
 .mission-jump-sol, .mission-jump-date { align-self: baseline; }

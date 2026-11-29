@@ -1,4 +1,4 @@
-/* @owner WP5 · @budget 10.5KB · @important 0 · Photography wall and contact sheet, scoped under .ui-page-photography */
+/* @owner WP5 · @budget 11.5KB · @important 0 · Photography wall and contact sheet, scoped under .ui-page-photography */
 /* Version 1's Photography (2f20d7e; owner, 2026-11-25) in the lab site's language (2026-11-26): the wall in a section
    under a fading line, the layout switch as two words over their beams beside the Present button, the photographs as
    mounted prints 16 px apart (2 px corners, the contact shade and the long soft drop), never drawn wider than their
@@ -54,14 +54,15 @@
   border: 1px solid transparent;
   border-bottom-color: var(--obs-control-border);
   border-radius: 0;
-  background: none;
+  background: linear-gradient(90deg, var(--hl-a), var(--hl-b)) 0 100% / 100% 1px no-repeat border-box, radial-gradient(closest-side, var(--hl-pool), transparent), radial-gradient(closest-side, var(--hl-rest), transparent);
   color: var(--obs-text);
   font-size: var(--ed-label);
   font-weight: 600;
   line-height: 1.4;
   text-decoration: underline 2px transparent;
   text-underline-offset: .5em;
-  transition: background-color .16s, border-color .16s, box-shadow .16s, color .16s;
+  transition: var(--hl-out);
+  transition-property: var(--hl-props);
 }
 
 .ui-page-photography .photo-layout-switch [aria-pressed="true"] {
@@ -74,28 +75,37 @@
    the underline, a double border and the focus ring alone. */
 @media (hover: hover) and (forced-colors: none) {
   .ui-page-photography .photo-layout-switch button:hover:not([aria-pressed="true"]) {
+    --hl-a: var(--obs-accent);
+    --hl-b: var(--obs-edge-cool);
+    --hl-pool: var(--obs-pool-warm);
+    --hl-rest: transparent;
     border-bottom-color: transparent;
-    background: var(--obs-beam-lit) 0 100% / 100% 1px no-repeat border-box, radial-gradient(closest-side, var(--obs-pool-warm), transparent);
     box-shadow: var(--obs-beam-glow);
+    transition-duration: var(--hl-in);
   }
 
   /* The chosen layout still answers the pointer: the gold glow under its brass beam and a deeper pool. */
   .ui-page-photography .photo-layout-switch [aria-pressed="true"]:hover {
-    background: radial-gradient(closest-side, var(--obs-pool-warm), transparent), radial-gradient(closest-side, var(--obs-pool-hover), transparent);
+    --hl-pool: var(--obs-pool-hover);
     box-shadow: inset 0 -1px var(--obs-accent), var(--obs-beam-glow);
+    transition-duration: var(--hl-in);
   }
 }
 
 @media (forced-colors: none) {
   .ui-page-photography .photo-layout-switch button:focus-visible:not([aria-pressed="true"]) {
+    --hl-a: var(--obs-accent);
+    --hl-b: var(--obs-edge-cool);
+    --hl-pool: var(--obs-pool-warm);
+    --hl-rest: transparent;
     border-bottom-color: transparent;
-    background: var(--obs-beam-lit) 0 100% / 100% 1px no-repeat border-box, radial-gradient(closest-side, var(--obs-pool-warm), transparent);
     box-shadow: var(--obs-beam-glow);
+    transition-duration: var(--hl-focus);
   }
 
   .ui-page-photography .photo-layout-switch [aria-pressed="true"] {
+    --hl-rest: var(--obs-pool-warm);
     border-bottom-color: var(--obs-accent);
-    background: radial-gradient(closest-side, var(--obs-pool-warm), transparent);
     box-shadow: inset 0 -1px var(--obs-accent);
     color: var(--obs-accent);
     text-decoration-color: transparent;
@@ -103,15 +113,18 @@
 
   .ui-page-photography .photo-tile {
     box-shadow: var(--obs-print-shadow);
+    outline: 2px solid transparent;
+    outline-offset: 3px;
+    transition: box-shadow var(--hl-out), outline-color var(--hl-out);
   }
 
   .ui-page-photography .photo-tile:is(:hover, :focus-visible) {
     box-shadow: 0 0 18px var(--obs-glow);
+    transition-duration: var(--hl-in);
   }
 
   .ui-page-photography .photo-tile:hover {
-    outline: 2px solid var(--obs-edge-cool);
-    outline-offset: 3px;
+    outline-color: var(--obs-edge-cool);
   }
 }
 
@@ -208,6 +221,35 @@
 
 .ui-page-photography .photo-index-label {
   display: none;
+}
+
+/* A photograph that would not load, asked for twice (photo-layout.js, 2026-11-29): no broken-image icon; the print keeps
+   its ground and size, with its plate number and description in small muted words, and the image stays, unseen, for
+   its alt text. In the contact sheet the frame is the image's own ground, so the tile draws it in its place. */
+.ui-page-photography [data-photo-missing] {
+  position: relative;
+}
+
+.ui-page-photography [data-photo-missing] img {
+  opacity: 0;
+}
+
+.ui-page-photography [data-photo-layout="gallery"] [data-photo-missing] .photo-index-label {
+  position: absolute;
+  inset: auto var(--ed-space-3) var(--ed-space-3);
+  display: grid;
+  color: var(--obs-muted);
+  font-size: var(--ed-caption);
+}
+
+.ui-page-photography [data-photo-layout="contact"] [data-photo-missing]::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-record);
+  background: var(--obs-plate);
+  box-shadow: var(--obs-print-shadow);
 }
 
 /* Contact sheet: equal frames. */

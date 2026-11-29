@@ -35,9 +35,9 @@
    (E105, as components/frames.css); the formal title in version 1's small muted line. Forced colours and print keep
    plain rules. */
 .ui-page-research-graduation .research-unlocked-session { padding-block: var(--ed-space-3); background: var(--obs-fade-line) 0 0 / 100% 1px no-repeat, var(--obs-fade-line) 0 100% / 100% 1px no-repeat; }
-.ui-page-research-graduation :is(.graduation-context, .graduation-pathway) { padding: 22px 0; background: var(--obs-head-line) 0 0 / 100% 1px no-repeat, var(--obs-sheen-pool) 50% 50% / 100% 100% no-repeat, radial-gradient(closest-side, var(--obs-pool), transparent) 50% 50% / 100% 100% no-repeat; }
+.ui-page-research-graduation :is(.graduation-context, .graduation-pathway) { --hl-rest: var(--obs-pool); padding: 22px 0; background: linear-gradient(90deg, var(--hl-a), var(--hl-b) 45%, transparent) 0 0 / 100% 1px no-repeat, radial-gradient(closest-side, var(--hl-pool), transparent) 50% 50% / 100% 100% no-repeat, var(--obs-head-line) 0 0 / 100% 1px no-repeat, var(--obs-sheen-pool) 50% 50% / 100% 100% no-repeat, radial-gradient(closest-side, var(--hl-rest), transparent) 50% 50% / 100% 100% no-repeat; transition: var(--hl-out); transition-property: var(--hl-props); }
 @media (hover: hover) and (forced-colors: none) {
-  .ui-page-research-graduation :is(.graduation-context, .graduation-pathway):hover { background: linear-gradient(90deg, var(--obs-accent), var(--obs-edge-cool) 45%, transparent) 0 0 / 100% 1px no-repeat, radial-gradient(closest-side, var(--obs-row-glow), transparent) 50% 50% / 100% 100% no-repeat; }
+  .ui-page-research-graduation :is(.graduation-context, .graduation-pathway):hover { --hl-a: var(--obs-accent); --hl-b: var(--obs-edge-cool); --hl-pool: var(--obs-row-glow); --hl-rest: transparent; transition-duration: var(--hl-in); }
 }
 .ui-page-research-graduation .graduation-context .research-formal-title { color: var(--obs-muted); font-size: var(--ed-caption); font-style: normal; line-height: 1.7; }
 .ui-page-research-graduation .graduation-context > p:not(.research-formal-title) { font-size: var(--ed-small); line-height: 1.75; }

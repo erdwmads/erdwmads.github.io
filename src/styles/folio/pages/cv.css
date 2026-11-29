@@ -152,12 +152,14 @@
     z-index: -1;
     background: linear-gradient(90deg, var(--obs-accent), var(--obs-edge-cool) 38%, transparent 72%) 0 100% / 100% 1px no-repeat, radial-gradient(farthest-side at 50% 100%, var(--obs-row-glow), transparent) 50% 100% / 100% 80% no-repeat;
     opacity: 0;
-    transition: opacity .18s;
+    --motion-fade: 120ms;
+    transition: opacity var(--hl-out);
     pointer-events: none;
   }
 
   .ui-page-cv .cv-edu-card:hover::after {
     opacity: 1;
+    transition-duration: var(--hl-in);
   }
 }
 

@@ -33,14 +33,15 @@ export const contract = [
     ]
   },
   {
-    name: "the current section is marked outside the flow, so marking it moves nothing: as on the old bar (owner, 2026-11-18), a warm pool behind the link (the old filled cell, 2026-11-26), brass text and a short centred brass bar with its glow, a soft pool under the pointer, easing in 180 ms; on phones the bar stands at the cell's left edge (E039)",
+    name: "the current section is marked outside the flow, so marking it moves nothing: as on the old bar (owner, 2026-11-18), a warm pool behind the link (the old filled cell, 2026-11-26), brass text and a short centred brass bar with its glow, a soft pool under the pointer, fading in over 240 ms and out over 360 ms; on phones the bar stands at the cell's left edge (E039)",
     has: [
       rule(".research-guide", "isolation: isolate"),
       rule(".research-guide a::after", "position: absolute", "border-top: 2px solid transparent"),
-      rule(".research-guide a::before", "position: absolute", "z-index: -1", "transition: background-color 180ms ease"),
-      rule(".research-guide a:hover::before", "background: radial-gradient(closest-side, var(--obs-pool-hover), transparent)"),
+      // The pools are a registered colour that fades in over 240 ms and out over 360 ms (2026-11-29).
+      rule(".research-guide a::before", "position: absolute", "z-index: -1", "background: radial-gradient(closest-side, var(--hl-pool), transparent)", "transition: --hl-pool var(--hl-out)"),
+      rule(".research-guide a:hover::before", "--hl-pool: var(--obs-pool-hover)", "transition-duration: var(--hl-in)"),
       rule(".research-guide a[aria-current]", "color: var(--obs-accent)"),
-      rule(".research-guide a[aria-current]::before", "background: radial-gradient(closest-side, var(--obs-pool-warm), transparent)"),
+      rule(".research-guide a[aria-current]::before", "--hl-pool: var(--obs-pool-warm)"),
       rule(".research-guide a[aria-current]::before", "inset: -12px -25%", { media: "(min-width: 761px)" }),
       rule(".research-guide a[aria-current]::after", "inset: auto calc(50% - 16px) 5px", "border-color: var(--obs-accent)", "box-shadow: 0 0 9px var(--obs-gold-glow)", { media: null }),
       rule(".research-guide a[aria-current]::after", "border-left: 2px solid var(--obs-accent)", { media: phone }),

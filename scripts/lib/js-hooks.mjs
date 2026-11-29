@@ -37,11 +37,12 @@ export const scripts = {
   },
   "public/assets/js/home-path.js": {
     queried: [
-      "#home-name", ".current-focus-section", ".folio-section__number", ".home-explore", ".home-opening__sky",
-      ".home-timeline", ".home-title", ".kicker", ".mads-power-low", ".ui-page-home"
+      "#home-name", ".ambient-fx-disabled", ".current-focus-section", ".folio-section__number", ".home-explore",
+      ".home-opening__sky", ".home-timeline", ".home-title", ".kicker", ".mads-power-low", ".ui-page-home", "[data-path]",
+      "[data-path-part]"
     ],
     created: [
-      "[data-home-opening]"
+      "[data-home-opening]", "[data-path]", "[data-path-part]"
     ]
   },
   "public/assets/js/interface-2046.js": {
@@ -271,11 +272,11 @@ export const scripts = {
   },
   "src/scripts/photo-layout.js": {
     queried: [
-      "[data-layout-ready]", "[data-photo-experience]", "[data-photo-layout-controls]", "[data-photo-layout]",
-      "button[data-photo-layout]"
+      ".photo-tile", ".photo-wall", "[data-layout-ready]", "[data-photo-experience]", "[data-photo-layout-controls]",
+      "[data-photo-layout]", "button[data-photo-layout]"
     ],
     created: [
-      "[data-layout-ready]", "[data-photo-layout]"
+      "[data-layout-ready]", "[data-photo-layout]", "[data-photo-missing]"
     ]
   },
   "src/scripts/planetary-explorer.js": {

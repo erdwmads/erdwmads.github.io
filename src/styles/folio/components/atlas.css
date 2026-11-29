@@ -11,9 +11,9 @@
 .atlas-map > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .atlas-map path { fill: none; stroke: var(--obs-control-border); vector-effect: non-scaling-stroke; }
 .atlas-map path.is-selected { stroke: var(--obs-edge-cool); stroke-width: 2; stroke-dasharray: 1; }
-.atlas-node, .atlas-step { border: 1px solid var(--obs-control-border); background: var(--obs-surface); color: var(--obs-muted); font-variant-numeric: lining-nums tabular-nums; }
+.atlas-node, .atlas-step { border: 1px solid var(--obs-control-border); background: var(--obs-surface); color: var(--obs-muted); font-variant-numeric: lining-nums tabular-nums; transition: background-color var(--hl-out); }
 .atlas-node { position: absolute; translate: -50% -50%; display: grid; justify-items: center; align-content: center; gap: var(--ed-space-1); width: 8.5rem; min-height: 5rem; padding: var(--ed-space-3) var(--ed-space-2); border-radius: var(--radius-record); font-size: var(--ed-label); }
-:is(.atlas-node, .atlas-step):hover { background: var(--obs-surface-hover); }
+:is(.atlas-node, .atlas-step):hover { background: var(--obs-surface-hover); transition-duration: var(--hl-in); }
 .atlas-node[aria-pressed="true"], .atlas-step[aria-selected="true"] { border-color: var(--obs-edge-cool); color: var(--obs-text); }
 .atlas-node[aria-pressed="true"] { box-shadow: 0 8px 16px -12px var(--obs-edge-cool); }
 .atlas-step[aria-selected="true"] { background: color-mix(in srgb, var(--obs-edge-cool) 7%, transparent); }

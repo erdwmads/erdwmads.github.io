@@ -1,4 +1,4 @@
-/* @owner WP5 · @budget 6.5KB · @important 0 · Contact, scoped under .ui-page-contact */
+/* @owner WP5 · @budget 7KB · @important 0 · Contact, scoped under .ui-page-contact */
 /* Version 1's Contact (2f20d7e; owner, 2026-11-25) in the lab site's language (2026-11-26): three two-column rows
    under version 1's section line, fading at both ends, each label beside its content (components/frames.css); the
    address in monospace on a faint pool in a callout (a pool under a head hairline, no frame) with its text controls;
@@ -23,26 +23,36 @@
 }
 
 .ui-page-contact .contact-callout {
+  --hl-rest: var(--obs-pool);
   padding: 1.375rem 0;
-  background: var(--obs-sheen-pool) 50% 50% / 100% 100% no-repeat, radial-gradient(closest-side, var(--obs-pool), transparent) 50% 50% / 100% 100% no-repeat;
+  background: radial-gradient(closest-side, var(--hl-pool), transparent) 50% 50% / 100% 100% no-repeat, var(--obs-sheen-pool) 50% 50% / 100% 100% no-repeat, radial-gradient(closest-side, var(--hl-rest), transparent) 50% 50% / 100% 100% no-repeat;
+  transition: var(--hl-out);
+  transition-property: var(--hl-props);
 }
 
 @media (min-width: 861px) {
   .ui-page-contact .contact-email {
-    background: linear-gradient(90deg, var(--obs-accent), transparent) calc(10.75rem + var(--ed-space-6)) 0 / 64px 1px no-repeat, var(--obs-fade-line) 0 0 / 100% 1px no-repeat;
+    background: linear-gradient(90deg, var(--hl-a), var(--hl-b) 45%, transparent) calc(10.75rem + var(--ed-space-6)) 0 / calc(100% - 10.75rem - var(--ed-space-6)) 1px no-repeat, linear-gradient(90deg, var(--obs-accent), transparent) calc(10.75rem + var(--ed-space-6)) 0 / 64px 1px no-repeat, var(--obs-fade-line) 0 0 / 100% 1px no-repeat;
+    transition: var(--hl-out);
+    transition-property: var(--hl-props);
   }
 }
 
 @media (min-width: 861px) and (hover: hover) and (forced-colors: none) {
   .ui-page-contact .contact-email:has(> .contact-callout:hover) {
-    background: linear-gradient(90deg, var(--obs-accent), var(--obs-edge-cool) 45%, transparent) calc(10.75rem + var(--ed-space-6)) 0 / calc(100% - 10.75rem - var(--ed-space-6)) 1px no-repeat, var(--obs-fade-line) 0 0 / 100% 1px no-repeat;
+    --hl-a: var(--obs-accent);
+    --hl-b: var(--obs-edge-cool);
+    transition-duration: var(--hl-in);
   }
 }
 
-/* The callout's pool warms to the record glow under a pointer at every width, as the old gold glow did. */
+/* The callout's pool warms to the record glow under a pointer at every width, as the old gold glow did; the light
+   fades in and out (2026-11-29). */
 @media (hover: hover) and (forced-colors: none) {
   .ui-page-contact .contact-callout:hover {
-    background: radial-gradient(closest-side, var(--obs-row-glow), transparent) 50% 50% / 100% 100% no-repeat;
+    --hl-pool: var(--obs-row-glow);
+    --hl-rest: transparent;
+    transition-duration: var(--hl-in);
   }
 }
 
@@ -84,7 +94,7 @@
 .ui-page-contact main .orcid-link img {
   margin-inline-end: var(--ed-space-2);
   border-radius: 50%;
-  transition: transform .18s ease-out, box-shadow .18s ease-out;
+  transition: transform .18s ease-out, box-shadow var(--hl-out);
 }
 
 /* E054 on the iD mark: under a hovering pointer it rises 1 px over a warm pool (a soft glow of the pool's tone, no
@@ -92,6 +102,7 @@
 @media (hover: hover) and (forced-colors: none) {
   .ui-page-contact main .orcid-link:hover img {
     box-shadow: 0 0 14px 8px var(--obs-pool-warm);
+    transition-duration: .18s, var(--hl-in);
   }
 }
 

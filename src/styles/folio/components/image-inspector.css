@@ -111,8 +111,10 @@
   padding: 0 var(--ed-space-3);
   border: 0;
   border-left: 2px solid transparent;
-  background: var(--obs-fade-start) 0 100% / 100% 1px no-repeat;
+  background: var(--obs-fade-start) 0 100% / 100% 1px no-repeat, radial-gradient(closest-side, var(--hl-pool), transparent) 0 50% / min(100%, 8rem) 100% no-repeat;
   font-size: var(--ed-small);
+  transition: var(--hl-out);
+  transition-property: var(--hl-props);
 }
 
 /* The chosen region: brass words beside the 2 px rule on a warm pool (the old highlight face). */
@@ -132,7 +134,8 @@
 /* The old accent (owner, 2026-11-18; E041): a hovered region lights a pool, as the brass edge it once took. */
 @media (hover: hover) and (forced-colors: none) {
   .inspector-regions button:hover:not([aria-pressed="true"]) {
-    background: var(--obs-fade-start) 0 100% / 100% 1px no-repeat, radial-gradient(closest-side, var(--obs-pool-hover), transparent) 0 50% / min(100%, 8rem) 100% no-repeat;
+    --hl-pool: var(--obs-pool-hover);
+    transition-duration: var(--hl-in);
   }
 }
 

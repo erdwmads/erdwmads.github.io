@@ -302,7 +302,10 @@ export const contract = [
       rule(".mineral-cleavage path", "stroke-width: 1.3", "filter: drop-shadow(0 0 3px var(--obs-edge-cool))"),
       rule(".header-actions .nav::after", "position: absolute", "height: 1px", "box-shadow: 0 0 18px color-mix(in srgb, var(--mineral-colour, transparent) 26%, transparent)", "opacity: 0", "pointer-events: none"),
       rule(/data-polarising\]\) \.header-actions \.nav::after$/, "opacity: 1"),
-      rule(/data-polarising\]\) main :is\(\.button, \.button\.secondary\)$/, "border-bottom-color: var(--mineral-colour)", "background-image: radial-gradient(closest-side, color-mix(in srgb, var(--mineral-colour) 26%, transparent), transparent)")
+      // Since 2026-11-29 a control's light is drawn from registered colours that fade (00-tokens.css --hl-*): the page's
+      // buttons rest on --hl-rest, here the interference colour's pool.
+      rule(/data-polarising\]\) main :is\(\.button, \.button\.secondary\)$/, "border-bottom-color: var(--mineral-colour)", "--hl-rest: color-mix(in srgb, var(--mineral-colour) 26%, transparent)"),
+      rule(".button", "background: linear-gradient(90deg, var(--hl-a), var(--hl-b)) 0 100% / 100% 1px no-repeat border-box, radial-gradient(closest-side, var(--hl-pool), transparent), radial-gradient(closest-side, var(--hl-rest), transparent)", { media: null })
     ]
   },
   {
@@ -311,9 +314,9 @@ export const contract = [
       rule(".arrival-signature", "text-shadow: var(--obs-arrival-shadow)"),
       rule(".celestial-labels span", "text-shadow: var(--obs-arrival-label-shadow)"),
       rule(".arrival-skip", "background: none", "border-bottom-color: var(--obs-control-border)", "border-radius: 0", "isolation: isolate"),
-      rule(".arrival-skip::after", "inset: -18px -44px", "z-index: -1", "background: radial-gradient(closest-side, color-mix(in srgb, var(--obs-surface) 80%, transparent) 55%, transparent)"),
+      rule(".arrival-skip::after", "inset: -18px -44px", "z-index: -1", "--hl-pool: color-mix(in srgb, var(--obs-surface) 80%, transparent)", "background: radial-gradient(closest-side, var(--hl-pool) 55%, transparent)", "transition: --hl-pool var(--hl-out)"),
       rule(".arrival-skip:focus-visible", "outline: none", "border-bottom-color: transparent", "background: linear-gradient(var(--obs-focus), var(--obs-focus)) 0 100% / 100% 2px no-repeat border-box", "box-shadow: none", { media: "(forced-colors: none)" }),
-      rule(".arrival-skip:focus-visible::after", "background: radial-gradient(closest-side, color-mix(in srgb, var(--obs-accent) 18%, color-mix(in srgb, var(--obs-surface) 80%, transparent)) 55%, transparent)", { media: "(forced-colors: none)" }),
+      rule(".arrival-skip:focus-visible::after", "--hl-pool: color-mix(in srgb, var(--obs-accent) 18%, color-mix(in srgb, var(--obs-surface) 80%, transparent))", { media: "(forced-colors: none)" }),
       rule(/#cosmic-arrival\):is\(:not\(\[data-progress\]\), \[data-progress="0"\], \[data-progress\^="0\.0"\]\) \.arrival-sequence$/, "opacity: 0")
     ],
     check(_source, { read }) {
@@ -423,8 +426,10 @@ export const contract = [
       rule(".nav-log-gate:is(:hover, :focus-visible) .nav-log-gate__copy > strong", "background-clip: text", "color: transparent", "animation: gate-sweep 580ms ease both", { media: "(forced-colors: none)" }),
       text("@keyframes gate-sweep"),
       rule(".nav-log-gate", "border: 1px solid transparent", "border-bottom-color: var(--obs-control-border)", "border-radius: 0", { media: null }),
-      rule(".theme-toggle:focus-visible", "background: var(--obs-beam-lit) 0 100% / 100% 1px no-repeat border-box, radial-gradient(closest-side, var(--obs-pool-warm), transparent)", { media: "(forced-colors: none)" }),
-      rule(".theme-toggle:hover", "background: var(--obs-beam-lit) 0 100% / 100% 1px no-repeat border-box, radial-gradient(closest-side, var(--obs-pool-warm), transparent)", { media: "(hover: hover) and (forced-colors: none)" }),
+      // The lit beam (brass to steel) and the warm pool, as registered colours that fade (2026-11-29).
+      rule(".theme-toggle", "background: linear-gradient(90deg, var(--hl-a), var(--hl-b)) 0 100% / 100% 1px no-repeat border-box, radial-gradient(closest-side, var(--hl-pool), transparent), radial-gradient(closest-side, var(--hl-rest), transparent)", { media: null }),
+      rule(".theme-toggle:focus-visible", "--hl-a: var(--obs-accent)", "--hl-b: var(--obs-edge-cool)", "--hl-pool: var(--obs-pool-warm)", { media: "(forced-colors: none)" }),
+      rule(".theme-toggle:hover", "--hl-a: var(--obs-accent)", "--hl-b: var(--obs-edge-cool)", "--hl-pool: var(--obs-pool-warm)", { media: "(hover: hover) and (forced-colors: none)" }),
       rule('.nav-log-gate[aria-current="page"]', "border-bottom-color: var(--obs-accent)", "box-shadow: inset 0 -1px var(--obs-accent)", { media: null })
     ],
     lacks: [rule(".nav-log-gate::before", "content"), rule(".nav-log-gate", "animation", { media: null })],
@@ -477,9 +482,11 @@ export const contract = [
     name: "the FX switch keeps its old glazed face as a pool behind its words (warm while on) and its gold dot, as a text control over a 1 px beam that turns into a 2 px brass beam while on and lights brass to steel under the pointer; the panel its glow, an oval pool 24 px past it; the coordinates their resting dim (E009, E010, E011; 2026-11-28)",
     has: [
       rule(".ambient-fx-toggle", "border: 1px solid transparent", "border-bottom-color: var(--obs-control-border)", { media: null }),
-      rule(".ambient-fx-toggle", "background: radial-gradient(closest-side, var(--obs-pool), transparent) 0 50% / 8rem 100% no-repeat", "color: var(--obs-fx-text)", { media: "(forced-colors: none)" }),
-      rule(".ambient-fx-toggle.is-on", "border-bottom-color: var(--obs-accent)", "background: radial-gradient(closest-side, var(--obs-pool-warm), transparent) 0 50% / 8rem 100% no-repeat", "box-shadow: inset 0 -1px var(--obs-accent)", "color: var(--obs-fx-text-on)", { media: "(forced-colors: none)" }),
-      rule(/\.ambient-fx-toggle:is\(:hover, :focus-visible\):not\(\.is-on\)$/, "background: var(--obs-beam-lit) 0 100% / 100% 1px no-repeat border-box, radial-gradient(closest-side, var(--obs-pool-warm), transparent) 0 50% / 8rem 100% no-repeat", "box-shadow: var(--obs-beam-glow)", { media: "(forced-colors: none)" }),
+      // Its pools and beam are registered colours that fade (2026-11-29): the resting pool (warm while on), the pool and
+      // the lit beam under the pointer.
+      rule(".ambient-fx-toggle", "--hl-rest: var(--obs-pool)", "background: linear-gradient(90deg, var(--hl-a), var(--hl-b)) 0 100% / 100% 1px no-repeat border-box, radial-gradient(closest-side, var(--hl-pool), transparent) 0 50% / 8rem 100% no-repeat, radial-gradient(closest-side, var(--hl-rest), transparent) 0 50% / 8rem 100% no-repeat", "color: var(--obs-fx-text)", { media: "(forced-colors: none)" }),
+      rule(".ambient-fx-toggle.is-on", "--hl-rest: var(--obs-pool-warm)", "border-bottom-color: var(--obs-accent)", "box-shadow: inset 0 -1px var(--obs-accent)", "color: var(--obs-fx-text-on)", { media: "(forced-colors: none)" }),
+      rule(/\.ambient-fx-toggle:is\(:hover, :focus-visible\):not\(\.is-on\)$/, "--hl-a: var(--obs-accent)", "--hl-b: var(--obs-edge-cool)", "--hl-pool: var(--obs-pool-warm)", "box-shadow: var(--obs-beam-glow)", { media: "(forced-colors: none)" }),
       rule(".ambient-fx-toggle", "border-bottom-color: ButtonText", { media: "(forced-colors: active)" }),
       rule(".ambient-fx-toggle.is-on", "border-bottom: 3px double Highlight", { media: "(forced-colors: active)" }),
       rule(".ambient-fx-toggle.is-on .ambient-fx-toggle__dot", "background: var(--obs-fx-dot-on)", "box-shadow: var(--obs-fx-dot-on-glow)", { media: "(forced-colors: none)" }),

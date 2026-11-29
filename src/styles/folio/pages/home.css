@@ -362,8 +362,13 @@
 /* A timeline record under the pointer takes the old record glow (E105, as at 4e14512): a steel top light and a soft
    depth. A hairline row: nothing moves. */
 @media (hover: hover) and (forced-colors: none) {
+  .ui-page-home .home-timeline-list > li {
+    transition: box-shadow var(--hl-out);
+  }
+
   .ui-page-home .home-timeline-list > li:hover {
     box-shadow: var(--obs-record-depth);
+    transition-duration: var(--hl-in);
   }
 }
 

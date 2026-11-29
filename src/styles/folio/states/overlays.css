@@ -8,3 +8,11 @@ html.obs-presenting,
 html.mineral-atlas-open {
   overflow: hidden;
 }
+
+/* The entrance's lock keeps the scrollbar's place (2026-11-29): its gutter stays reserved, so the page never moves when
+   the dialog closes and the scrollbar returns there (the root always has one, 03-base.css); the empty gutter takes the
+   scene's night meanwhile (the first-paint style in SiteShell.astro, which alone may set the html ground). The other
+   overlays cover the page and let the scrollbar go, as before. */
+html.cosmic-arrival-active {
+  scrollbar-gutter: stable;
+}

@@ -111,7 +111,8 @@
   width: min(100%, 35rem);
   min-height: 53px;
   padding: var(--ed-space-3) .875rem;
-  transition: border-color .14s ease-out, box-shadow .14s ease-out;
+  transition: var(--hl-out);
+  transition-property: var(--hl-props);
 }
 
 .ui-page-paper-shelf .paper-search::-webkit-search-cancel-button {
@@ -150,14 +151,15 @@
   border: 1px solid transparent;
   border-bottom-color: var(--obs-control-border);
   border-radius: 0;
-  background: none;
+  background: linear-gradient(90deg, var(--hl-a), var(--hl-b)) 0 100% / 100% 1px no-repeat border-box, radial-gradient(closest-side, var(--hl-pool), transparent), radial-gradient(closest-side, var(--hl-rest), transparent);
   color: var(--obs-text);
   font-size: var(--ed-caption);
   font-weight: 600;
   line-height: 1.4;
   text-decoration: underline 2px transparent;
   text-underline-offset: .5em;
-  transition: border-color .18s ease-out, box-shadow .14s ease-out, color .14s ease-out;
+  transition: var(--hl-out);
+  transition-property: var(--hl-props);
 }
 
 .ui-page-paper-shelf .paper-filter[aria-pressed="true"] {
@@ -171,28 +173,37 @@
    ring (old 4 px; controls.browser). Forced colours keep the underline, a double border and the system ring. */
 @media (hover: hover) and (forced-colors: none) {
   .ui-page-paper-shelf .paper-filter:hover:not([aria-pressed="true"]) {
+    --hl-a: var(--obs-accent);
+    --hl-b: var(--obs-edge-cool);
+    --hl-pool: var(--obs-pool-warm);
+    --hl-rest: transparent;
     border-bottom-color: transparent;
-    background: var(--obs-beam-lit) 0 100% / 100% 1px no-repeat border-box, radial-gradient(closest-side, var(--obs-pool-warm), transparent);
     box-shadow: var(--obs-beam-glow);
+    transition-duration: var(--hl-in);
   }
 
   /* A pressed filter still answers the pointer: the gold glow under its brass beam and a deeper pool. */
   .ui-page-paper-shelf .paper-filter[aria-pressed="true"]:hover {
-    background: radial-gradient(closest-side, var(--obs-pool-warm), transparent), radial-gradient(closest-side, var(--obs-pool-hover), transparent);
+    --hl-pool: var(--obs-pool-hover);
     box-shadow: inset 0 -1px var(--obs-accent), var(--obs-beam-glow);
+    transition-duration: var(--hl-in);
   }
 }
 
 @media (forced-colors: none) {
   .ui-page-paper-shelf .paper-filter:focus-visible:not([aria-pressed="true"]) {
+    --hl-a: var(--obs-accent);
+    --hl-b: var(--obs-edge-cool);
+    --hl-pool: var(--obs-pool-warm);
+    --hl-rest: transparent;
     border-bottom-color: transparent;
-    background: var(--obs-beam-lit) 0 100% / 100% 1px no-repeat border-box, radial-gradient(closest-side, var(--obs-pool-warm), transparent);
     box-shadow: var(--obs-beam-glow);
+    transition-duration: var(--hl-focus);
   }
 
   .ui-page-paper-shelf .paper-filter[aria-pressed="true"] {
+    --hl-rest: var(--obs-pool-warm);
     border-bottom-color: var(--obs-accent);
-    background: radial-gradient(closest-side, var(--obs-pool-warm), transparent);
     box-shadow: inset 0 -1px var(--obs-accent);
     color: var(--obs-accent);
     text-decoration-color: transparent;
@@ -204,11 +215,18 @@
     box-shadow: inset 0 -1px var(--obs-accent);
   }
 
+  .ui-page-paper-shelf .paper-search {
+    --hl-rest: var(--obs-pool);
+    background: radial-gradient(closest-side, var(--hl-pool), transparent) 50% 50% / 100% 100% no-repeat, radial-gradient(closest-side, var(--hl-rest), transparent) 50% 50% / 100% 100% no-repeat;
+  }
+
   .ui-page-paper-shelf .paper-search:focus-visible {
+    --hl-pool: var(--obs-pool-warm);
+    --hl-rest: transparent;
     border-bottom-color: var(--obs-accent);
-    background: radial-gradient(closest-side, var(--obs-pool-warm), transparent) 50% 50% / 100% 100% no-repeat;
     box-shadow: 0 1px 0 var(--obs-accent), var(--obs-beam-glow);
     outline-color: var(--obs-accent);
+    transition-duration: var(--hl-focus);
   }
 }
 
@@ -290,12 +308,14 @@
     z-index: -1;
     background: linear-gradient(90deg, var(--obs-accent), var(--obs-edge-cool) 45%, transparent) 0 0 / 100% 1px no-repeat, radial-gradient(closest-side, var(--obs-row-glow), transparent) 50% 50% / 100% 100% no-repeat;
     opacity: 0;
-    transition: opacity .18s;
+    --motion-fade: 120ms;
+    transition: opacity var(--hl-out);
     pointer-events: none;
   }
 
   .ui-page-paper-shelf .paper-card:hover::after {
     opacity: 1;
+    transition-duration: var(--hl-in);
   }
 }
 

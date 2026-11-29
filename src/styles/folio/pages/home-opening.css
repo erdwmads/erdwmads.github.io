@@ -404,6 +404,27 @@ html.cosmic-arrival-active .ui-page-home .home-opening__sky::before {
   transform-origin: 0 50%;
 }
 
+/* The path waits in the dark and comes out of it once, when reached (owner, 2026-11-29): with a script, motion and FX
+   each block is held at 0 from the first paint, until home-path.js holds its words and pictures instead and lets the
+   block show ("ready", below the window, so the 700 ms rise above is unseen) or shows it at once ("open"). Without the
+   script the hold lets go by itself at 8 s. */
+@keyframes path-let-go {
+  to {
+    opacity: 1;
+  }
+}
+
+@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  html:not(.ambient-fx-disabled) .ui-page-home main .page > :is(.home-title, .current-focus-section, .home-explore, .home-timeline):not([data-path]) {
+    opacity: 0;
+    animation: path-let-go 1ms 8s both;
+  }
+}
+
+.ui-page-home main .page > [data-path="open"] {
+  transition: none;
+}
+
 /* Phones (and narrow portrait windows): the comet in the upper two thirds, the name on the ground below. The header
    stays in the flow, transparent over the sky (raised above main); the photograph is drawn 68 % of the window tall with
    the head 31 % across, its sea feathering into the ground. The sky scrolls with its opening (a fixed sky would pass

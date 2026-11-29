@@ -1,6 +1,9 @@
 /* @owner WP1 · @budget 11.5KB · @important 0 · Base: ground, reading veil, type scale for headings and text, links, focus, selection */
-/* The scroll padding keeps anchor targets and keyboard focus clear of the floating header. */
+/* The scroll padding keeps anchor targets and keyboard focus clear of the floating header. The root always keeps its
+   scrollbar (2026-11-29), so a page of any length has the same width and soft navigation never moves the page; the
+   entrance's lock keeps the scrollbar's place meanwhile (states/overlays.css). */
 html {
+  overflow-y: scroll;
   background: var(--obs-paper);
   color: var(--obs-text);
   interpolate-size: allow-keywords;

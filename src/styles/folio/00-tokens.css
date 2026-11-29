@@ -1,4 +1,4 @@
-/* @owner WP1 · @budget 31KB · @important 0 · Design tokens: colour for both themes, type, spacing, motion, layers and layout */
+/* @owner WP1 · @budget 32KB · @important 0 · Design tokens: colour for both themes, type, spacing, motion, layers and layout */
 /* The only file that may name [data-theme]. One attribute on html decides the theme: Space is the server default
    (data-theme="space" data-theme-space) and lives on :root; Light applies only when the preload or theme.js sets
    data-theme="light" without data-theme-space, mirroring the inline first-paint style in SiteShell.astro. The grounds
@@ -132,6 +132,7 @@
      like the band, so the ground under its words stays even (Space's sheen had none); a brass evidence tag's 9 % wash,
      now a pool behind its gold word. */
   --obs-sheen-pool: none;
+  --obs-sheen-tint: transparent;
   --obs-sheen-band: none;
   --obs-pool-tag: color-mix(in srgb, var(--obs-accent) 9%, transparent);
   /* The Home hero's shade (lighter, so Bennu keeps more of its strength around the name; E020, E057), and how far an
@@ -267,6 +268,7 @@
   --obs-pool-press: rgba(52, 42, 28, .12);
   --obs-pool-shade: rgba(252, 250, 246, .9);
   --obs-sheen-pool: radial-gradient(closest-side, rgba(118, 87, 37, .06), transparent);
+  --obs-sheen-tint: rgba(118, 87, 37, .06);
   --obs-sheen-band: linear-gradient(90deg, transparent, rgba(118, 87, 37, .06) var(--obs-guide-reach) calc(100% - var(--obs-guide-reach)), transparent);
   --obs-pool-shade-hero: rgba(252, 250, 246, .8);
   --obs-hero-pool-inset: -56px -120px -40px -48px;
@@ -321,7 +323,9 @@
   --obs-scrim-deep: rgba(3, 6, 15, .72);
   --obs-atlas-shadow: 0 24px 100px rgba(0, 0, 0, .53);
   --obs-atlas-scrim: rgba(6, 11, 24, .74);
-  --obs-arrival-shadow: 0 2px 12px #0f1625;
+  /* The entrance title's legibility shadow, a halo that hugs the glyphs (2026-11-29: it replaced a night ground under
+     the text that read as a box), so the dust passes behind the words and dims only right around them. */
+  --obs-arrival-shadow: 0 2px 12px #0f1625, 0 0 1px #0a0f1a, 0 0 3px rgba(10, 15, 26, .95), 0 0 8px rgba(10, 15, 26, .85), 0 0 18px rgba(10, 15, 26, .7), 0 0 36px rgba(10, 15, 26, .5);
   --obs-arrival-label-shadow: 0 1px 5px #0f1625;
   --obs-chip-face: rgba(13, 20, 37, .44);
   --obs-chip-edge: rgba(244, 239, 229, .24);
@@ -436,6 +440,12 @@
   --ed-dur-3: 320ms;
   --ed-ease-out: cubic-bezier(.2, 0, 0, 1);
   --ed-ease-in: cubic-bezier(.4, 0, 1, 1);
+  /* Light that answers the pointer or focus (pools, the lit beam, glows) fades in over 240 ms and out over 360 ms
+     (owner, 2026-11-29); --hl-props lists what fades, --hl-focus keeps the focus beam immediate. */
+  --hl-in: 240ms;
+  --hl-out: 360ms cubic-bezier(.4, 0, .2, 1);
+  --hl-props: --hl-a, --hl-b, border-color, --hl-pool, --hl-rest, box-shadow, color, background-color, opacity, filter;
+  --hl-focus: 0s, 0s, 0s, 240ms, 240ms, 240ms, 240ms, 240ms, 240ms, 240ms;
 
   /* Layers, in the stacking order the scripts rely on: fixed FX below the content, overlays above it, the skip
      link on top. Native dialogs sit in the top layer and need none. */
@@ -469,6 +479,32 @@
   /* The floating header's exact height where it floats (components/header.css), else 0: sticky bars, the scroll
      padding and the band read it. */
   --header-clearance: 0px;
+}
+
+/* The fading light's colours, registered so they interpolate: the beam's two ends, the pool under the pointer and a
+   resting pool the light replaces; transparent unless a control sets them. */
+@property --hl-a {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
+@property --hl-b {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
+@property --hl-pool {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
+@property --hl-rest {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
 }
 
 @media (min-width: 761px) and (min-height: 600px) and (forced-colors: none) {

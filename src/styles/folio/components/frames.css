@@ -1,4 +1,4 @@
-/* @owner WP1 · @budget 8KB · @important 0 · Groups without frames: panel, card grid, framed box and table, two-column section, section label */
+/* @owner WP1 · @budget 8.5KB · @important 0 · Groups without frames: panel, card grid, framed box and table, two-column section, section label */
 /* Version 1's groups (2f20d7e) keep their places, columns and rhythm, but no longer draw a box (2026-11-26, owner: "for
    the boxes, borrow from the lab website; the bubbly AI feel is too strong"). A group that a frame made stays legible
    through space, a fading hairline at its head and a light pool behind it, never an edge: the lab's language. Version
@@ -23,8 +23,10 @@
    layers of the box itself, so they cost no element and move nothing. */
 .panel,
 .framed {
-  background: var(--obs-head-line) 0 0 / 100% 1px no-repeat, var(--obs-sheen-pool) 50% 50% / 100% 100% no-repeat, radial-gradient(closest-side, var(--obs-pool), transparent) 50% 50% / 100% 100% no-repeat;
-  transition: background-color .18s ease;
+  --hl-rest: var(--obs-pool);
+  background: linear-gradient(90deg, var(--hl-a), var(--hl-b) 45%, transparent) 0 0 / 100% 1px no-repeat, radial-gradient(closest-side, var(--hl-pool), transparent) 50% 50% / 100% 100% no-repeat, var(--obs-head-line) 0 0 / 100% 1px no-repeat, var(--obs-sheen-pool) 50% 50% / 100% 100% no-repeat, radial-gradient(closest-side, var(--hl-rest), transparent) 50% 50% / 100% 100% no-repeat;
+  transition: var(--hl-out);
+  transition-property: var(--hl-props);
 }
 
 .panel {
@@ -53,8 +55,9 @@
   min-width: 0;
   margin: 0;
   padding: 1rem 0 0;
-  background: var(--obs-fade-start) 0 0 / 100% 1px no-repeat, var(--obs-sheen-pool);
-  transition: background-color .18s ease;
+  background: linear-gradient(90deg, var(--hl-a), var(--hl-b) 45%, transparent) 0 0 / 100% 1px no-repeat, radial-gradient(closest-side, var(--hl-pool), transparent) 50% 50% / 100% 100% no-repeat, var(--obs-fade-start) 0 0 / 100% 1px no-repeat, var(--obs-sheen-pool);
+  transition: var(--hl-out);
+  transition-property: var(--hl-props);
 }
 
 .card-grid__cell--wide {
@@ -117,15 +120,16 @@
 
 /* Under a hovering pointer (E105): the pool warms to the record glow and the head lights brass to steel; a cell's
    start line does the same over a soft pool that fades to nothing at the cell's edges (never cut by its box).
-   Colour only; no box moves. */
+   Colour only; no box moves; the light fades in and out (2026-11-29). */
 @media (hover: hover) and (forced-colors: none) {
-  .card-grid__cell:hover {
-    background: linear-gradient(90deg, var(--obs-accent), var(--obs-edge-cool) 45%, transparent) 0 0 / 100% 1px no-repeat, radial-gradient(closest-side, var(--obs-row-glow), transparent) 50% 50% / 100% 100% no-repeat;
-  }
-
+  .card-grid__cell:hover,
   .panel:hover,
   .framed:hover {
-    background: linear-gradient(90deg, var(--obs-accent), var(--obs-edge-cool) 45%, transparent) 0 0 / 100% 1px no-repeat, radial-gradient(closest-side, var(--obs-row-glow), transparent) 50% 50% / 100% 100% no-repeat;
+    --hl-a: var(--obs-accent);
+    --hl-b: var(--obs-edge-cool);
+    --hl-pool: var(--obs-row-glow);
+    --hl-rest: transparent;
+    transition-duration: var(--hl-in);
   }
 }
 

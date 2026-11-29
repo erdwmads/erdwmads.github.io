@@ -130,7 +130,7 @@ try {
       const glow = await style(page, button, ['box-shadow', 'transform']);
       assert.equal(glow['box-shadow'], await resolve(page, 'var(--obs-lightbox-button-glow)', 'box-shadow'), t('a hovered button glows'));
       assert.equal(glow.transform, 'none', t('a hovered button does not lift (Edge rendered none at 2f20d7e)'));
-      assert.equal((await style(page, button, ['transition-duration']))['transition-duration'], '0.16s', t('the button glow eases in 160 ms'));
+      assert.equal((await style(page, button, ['transition-duration']))['transition-duration'], '0.24s', t('the button glow eases in over 240 ms (the light\'s fade since 2026-11-29)'));
       const dim = await page.evaluate(async () => {
         const img = document.querySelector('.mission-lightbox__img');
         img.classList.replace('is-ready', 'is-decoding');
@@ -263,7 +263,7 @@ try {
         assert.equal((await style(page, '.archive-index', ['opacity'], '::after')).opacity, '0', t('the deeper pool waits unseen'));
         await hover(page, '.archive-index .ledger__detail');
         const deeper = await style(page, '.archive-index', ['opacity', 'transition-duration', 'background-image'], '::after');
-        assert.deepEqual([deeper.opacity, deeper['transition-duration']], ['1', '0.18s'], t('under the pointer a deeper pool comes in over 180 ms (E055)'));
+        assert.deepEqual([deeper.opacity, deeper['transition-duration']], ['1', '0.24s'], t('under the pointer a deeper pool comes in over 240 ms (E055; the light\'s fade since 2026-11-29)'));
         assert.equal(deeper['background-image'], await resolve(page, 'radial-gradient(closest-side, var(--obs-pool-hover), transparent)', 'background-image'), t('the deeper pool is the hover pool'));
       }
       await context.close();
@@ -278,7 +278,10 @@ try {
       assert.deepEqual([face['background-color'], face['border-top-color'], face['border-bottom-color'], face['border-bottom-width'], face['box-shadow'], face.color, face['text-decoration-color']], ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)', accent, '1px', `${accent} 0px -1px 0px 0px inset`, accent, 'rgba(0, 0, 0, 0)'], t('the pressed filter: brass words over a 2 px brass beam, no face or box edge'));
       assert.match(face['background-image'], /radial-gradient/, t('the pressed filter lies on a warm pool'));
       const box = await style(page, '.paper-filter[aria-pressed="false"]', ['background-color', 'background-image', 'border-top-color', 'border-bottom-color', 'border-bottom-width', 'border-top-left-radius', 'transition-duration']);
-      assert.deepEqual(box, { 'background-color': 'rgba(0, 0, 0, 0)', 'background-image': 'none', 'border-top-color': 'rgba(0, 0, 0, 0)', 'border-bottom-color': await resolve(page, 'var(--obs-control-border)', 'color'), 'border-bottom-width': '1px', 'border-top-left-radius': '0px', 'transition-duration': '0.18s, 0.14s, 0.14s' }, t('the other filters are words over their control-border beam'));
+      // Since 2026-11-29 the beam, the hover pool and the resting pool are layers that are always there, all transparent
+      // at rest, and they fade (out over 360 ms).
+      assert.match(box['background-image'], /^(linear-gradient\(90deg, rgba\(0, 0, 0, 0\), rgba\(0, 0, 0, 0\)\)), radial-gradient\(closest-side, rgba\(0, 0, 0, 0\), rgba\(0, 0, 0, 0\)\), radial-gradient\(closest-side, rgba\(0, 0, 0, 0\), rgba\(0, 0, 0, 0\)\)$/, t(`the other filters show no face or pool at rest (${box['background-image']})`));
+      assert.deepEqual({ ...box, 'background-image': undefined }, { 'background-color': 'rgba(0, 0, 0, 0)', 'background-image': undefined, 'border-top-color': 'rgba(0, 0, 0, 0)', 'border-bottom-color': await resolve(page, 'var(--obs-control-border)', 'color'), 'border-bottom-width': '1px', 'border-top-left-radius': '0px', 'transition-duration': '0.36s' }, t('the other filters are words over their control-border beam'));
       await hover(page, '.paper-filter[aria-pressed="false"]');
       const lit = await style(page, '.paper-filter[aria-pressed="false"]', ['border-bottom-color', 'background-image', 'box-shadow']);
       assert.equal(lit['border-bottom-color'], 'rgba(0, 0, 0, 0)', t('a hovered filter hands its beam to the lit gradient'));

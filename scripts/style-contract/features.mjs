@@ -183,11 +183,14 @@ export const contract = [
   },
   // The second effects pass (owner, 2026-11-18: "all of my previous effects"): the workspaces' light at 2f20d7e.
   {
-    name: "the planetary text controls rest on a pool in the old metal face's tones, ease their beam in 180 ms and glow in 140 ms, light brass to steel under the pointer and hold a 2 px brass beam over a warm pool when chosen (E033, 2026-11-26)",
+    name: "the planetary text controls rest on a pool in the old metal face's tones, fade their beam, glow and pools in over 240 ms and out over 360 ms, light brass to steel under the pointer and hold a 2 px brass beam over a warm pool when chosen (E033, 2026-11-26)",
     has: [
-      rule(".planetary :is(.planetary-materials, .planetary-toolbar, .planetary-mineral-tabs) :is(.button, .icon-button)", "background-image: radial-gradient(closest-side, var(--obs-pool), transparent)", "transition: border-color 180ms ease-out, box-shadow 140ms ease-out, background-color 180ms ease-out"),
-      rule('.planetary .button[aria-pressed="true"]', "border-bottom-color: var(--obs-accent)", "background-image: radial-gradient(closest-side, var(--obs-pool-warm), transparent)", "box-shadow: inset 0 -1px var(--obs-accent)", "color: var(--obs-accent)"),
-      rule(/^\.button:hover:not\(:disabled, \[aria-disabled="true"\], \[aria-pressed="true"\], \[aria-current="page"\], \[aria-selected="true"\]\)$/, "background: var(--obs-beam-lit) 0 100% / 100% 1px no-repeat border-box, radial-gradient(closest-side, var(--obs-pool-warm), transparent)", { media: "(hover: hover) and (forced-colors: none)" }),
+      // Since 2026-11-29 the pools and the lit beam are registered colours (00-tokens.css --hl-*) that every control fades
+      // in over 240 ms and out over 360 ms (components/surface-light.css).
+      rule(".planetary :is(.planetary-materials, .planetary-toolbar, .planetary-mineral-tabs) :is(.button, .icon-button)", "--hl-rest: var(--obs-pool)"),
+      rule('.planetary .button[aria-pressed="true"]', "--hl-rest: var(--obs-pool-warm)", "border-bottom-color: var(--obs-accent)", "box-shadow: inset 0 -1px var(--obs-accent)", "color: var(--obs-accent)"),
+      rule(".button", "background: linear-gradient(90deg, var(--hl-a), var(--hl-b)) 0 100% / 100% 1px no-repeat border-box, radial-gradient(closest-side, var(--hl-pool), transparent), radial-gradient(closest-side, var(--hl-rest), transparent)", "transition: var(--hl-out)", "transition-property: var(--hl-props)", { media: null }),
+      rule(/^\.button:hover:not\(:disabled, \[aria-disabled="true"\], \[aria-pressed="true"\], \[aria-current="page"\], \[aria-selected="true"\]\)$/, "--hl-a: var(--obs-accent)", "--hl-b: var(--obs-edge-cool)", "--hl-pool: var(--obs-pool-warm)", "transition-duration: var(--hl-in)", { media: "(hover: hover) and (forced-colors: none)" }),
       rule(".planetary-ci", "background-image: none", { media: "(forced-colors: active), print" })
     ],
     lacks: [rule(".planetary .button", "border-radius: var(--radius-control)")]
@@ -209,25 +212,28 @@ export const contract = [
     // brass wash a warm pool and its full brass edge a 2 px brass beam; the player has no frame and its plate is a print.
     name: "the sample missions' tabs, steps and secondary controls rest on pools in the glass tones; the chosen mission carries a warm pool over a 2 px brass beam, the current chapter a warm pool over its ink rule; the scene is a mounted print; Play stays the primary (E035)",
     has: [
-      rule(".sample-missions .mission-selector [aria-selected=\"true\"]", "border-bottom-color: var(--obs-accent)", "background-image: radial-gradient(closest-side, var(--obs-pool-warm), transparent)", "box-shadow: inset 0 -1px var(--obs-accent)", { media: null }),
-      rule(".mission-selector button", "border-bottom-color: var(--obs-control-border)", "border-radius: 0", "transition: color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease"),
-      rule(".mission-chapters [aria-current=\"step\"]", "background: radial-gradient(closest-side, var(--obs-pool-warm), transparent)", "box-shadow: inset 0 -2px var(--obs-text)"),
+      rule(".sample-missions .mission-selector [aria-selected=\"true\"]", "--hl-rest: var(--obs-pool-warm)", "border-bottom-color: var(--obs-accent)", "box-shadow: inset 0 -1px var(--obs-accent)", { media: null }),
+      rule(".mission-selector button", "border-bottom-color: var(--obs-control-border)", "border-radius: 0"),
+      rule(".mission-chapters [aria-current=\"step\"]", "--hl-rest: var(--obs-pool-warm)", "box-shadow: inset 0 -2px var(--obs-text)"),
       rule(".mission-scene", "box-shadow: var(--obs-print-drop)", { media: null }),
       text("--obs-print-drop: var(--obs-print-shadow)"),
       rule(".sample-missions .mission-selector [aria-selected=\"true\"]", "background-image: none", { media: "(forced-colors: active), print" })
     ],
     lacks: [rule(".mission-player", "border"), rule(".mission-player", "background-image")],
     check(source) {
-      assert.match(source, /\.sample-missions :is\(\.mission-selector button, \.mission-story li button, \.mission-transport \.icon-button, \.mission-share \.button\)\s*\{[^}]*background-image: radial-gradient\(closest-side, var\(--obs-pool\), transparent\);[^}]*transition: color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease/, "the controls' pools ease in 160 ms");
+      // Their resting pool, the pool and the lit beam are registered colours that fade with every control's light
+      // (240 ms in, 360 ms out; 2026-11-29).
+      assert.match(source, /\.sample-missions :is\(\.mission-selector button, \.mission-story li button, \.mission-transport \.icon-button, \.mission-share \.button\)\s*\{[^}]*--hl-rest: var\(--obs-pool\);[^}]*background-image: linear-gradient\(90deg, var\(--hl-a\), var\(--hl-b\)\), radial-gradient\(closest-side, var\(--hl-pool\), transparent\), radial-gradient\(closest-side, var\(--hl-rest\), transparent\);[^}]*transition: var\(--hl-out\);\s*transition-property: var\(--hl-props\)/, "the controls' pools fade with every control's light");
     }
   },
   {
-    name: "the Origins switch slides its old highlighted block as a 2 px brass beam with its glow in 220 ms under two equal text options; the icon buttons ease their beam and glow in 160 ms (the old metal hover face is the warm pool of surface-light); the track fills with brass to the chapter's progress (E036, E037, 2026-11-26)",
+    name: "the Origins switch slides its old highlighted block as a 2 px brass beam with its glow in 220 ms under two equal text options; the icon buttons fade their beam and glow in over 240 ms and out over 360 ms (the old metal hover face is the warm pool of surface-light); the track fills with brass to the chapter's progress (E036, E037, 2026-11-26)",
     has: [
       rule(".segmented", "position: relative", "isolation: isolate", "display: grid", "grid-auto-columns: 1fr", "background: linear-gradient(var(--obs-control-border), var(--obs-control-border)) 0 100% / 100% 1px no-repeat"),
       rule(".segmented::before", "position: absolute", "inset: auto auto 0 0", "width: 50%", "height: 2px", "background: var(--obs-accent)", "box-shadow: 0 0 9px var(--obs-gold-glow)", "transition: transform 220ms cubic-bezier(.2, 0, .38, .9)", { media: null }),
       rule(".segmented:has(> :last-child[aria-pressed=\"true\"])::before", "transform: translateX(100%)"),
-      rule(".observatory .icon-button", "transition: color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease, background-color 160ms ease"),
+      // The icon buttons' beam, glow and warm pool fade with every control's light (components/surface-light.css, 2026-11-29).
+      rule(".icon-button", "transition: var(--hl-out)", "transition-property: var(--hl-props)", { media: null }),
       rule(".transport input", "appearance: none", "background: linear-gradient(to right, var(--obs-accent) calc(var(--chapter-progress, 0) * 100%), var(--obs-hairline) 0) center / 100% 3px no-repeat", { media: "(forced-colors: none)" }),
       rule(".transport input::-webkit-slider-thumb", "background: var(--obs-accent)", "box-shadow: 0 0 0 1px var(--obs-accent)", { media: "(forced-colors: none)" }),
       // Firefox draws the same brass bead (restored once the size limit stopped removing effects, owner 2026-11-18).
@@ -250,7 +256,9 @@ export const contract = [
     name: "the image inspector's chosen region reads in brass on a warm pool and a hovered one lights a pool (its old brass edge, 2026-11-26); a gold beam stands at the chosen region and slides in 240 ms only with the effects on, motion allowed and from 761 px (E041, E108)",
     has: [
       rule('.inspector-regions [aria-pressed="true"]', "color: var(--obs-accent)"),
-      rule('.inspector-regions button:hover:not([aria-pressed="true"])', "background: var(--obs-fade-start) 0 100% / 100% 1px no-repeat, radial-gradient(closest-side, var(--obs-pool-hover), transparent) 0 50% / min(100%, 8rem) 100% no-repeat", { media: "(hover: hover) and (forced-colors: none)" }),
+      // The hovered region's pool is a registered colour that fades (2026-11-29).
+      rule(".inspector-regions button", "background: var(--obs-fade-start) 0 100% / 100% 1px no-repeat, radial-gradient(closest-side, var(--hl-pool), transparent) 0 50% / min(100%, 8rem) 100% no-repeat", "transition: var(--hl-out)", "transition-property: var(--hl-props)", { media: null }),
+      rule('.inspector-regions button:hover:not([aria-pressed="true"])', "--hl-pool: var(--obs-pool-hover)", "transition-duration: var(--hl-in)", { media: "(hover: hover) and (forced-colors: none)" }),
       rule(".research-scale .inspector-regions::after", "position: absolute", "top: calc(var(--i) * 44px)", "width: 2px", "background: var(--obs-accent)", "box-shadow: 0 0 9px var(--obs-gold-glow)", "pointer-events: none", { media: null }),
       rule(".research-scale .inspector-regions::after", "transition: top 240ms cubic-bezier(.2, .7, .2, 1), left 240ms cubic-bezier(.2, .7, .2, 1)", { media: "(prefers-reduced-motion: no-preference) and (min-width: 761px)" }),
       rule(".research-scale .inspector-regions::after", "display: none", { media: "(forced-colors: active), print" })

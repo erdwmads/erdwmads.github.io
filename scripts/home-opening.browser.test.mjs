@@ -5,7 +5,9 @@
 // - the h1 is the Largest Contentful Paint, and the plate never is, even after it has developed;
 // - under reduced motion no scroll-driven animation runs, the band and the running head wait while the name is in view
 //   (html[data-home-opening]) and come back once it has gone; without reduced motion the band waits by scroll;
-// - a block already in view when the page opens does not set in; a block reached by scrolling does.
+// - the path comes out of the dark once (2026-11-29): held at 0 below the window, each row rising from 0 as it is
+//   reached and never dimming afterwards; a block already in view, a jump or focus shows at once; reduced motion, FX
+//   off, forced colours and no script hold nothing.
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 
@@ -101,28 +103,91 @@ try {
     await context.close();
   }
 
-  // Without reduced motion the opening is scroll-driven (the sky, the lockup), and the path's blocks set in once: a
-  // block reached by scrolling sets in, never from hidden; a block already in view when the script runs (a reload part
-  // way down, or soft navigation back to Home, which runs the page script again) is left alone.
+  // Without reduced motion the opening is scroll-driven (the sky, the lockup), and the path comes out of the dark once
+  // (owner, 2026-11-29: "no pre-appearance at all"; the earlier set-ins started from 35 % on rows already showing): at
+  // the top of the page every word and picture of the path below the window waits at 0 (the blocks' ground shows, so
+  // it comes in with the scroll); a row rises from 0 as its top reaches 88 % of the window, the rows still below wait
+  // at 0, and nothing dims afterwards, scrolling up or down. A block in view when the
+  // script runs (a reload part way down, soft navigation back to Home, which runs the page script again) shows at once,
+  // as do rows brought in at a jump (find-in-page) and a held block that takes focus.
   {
     const { context, page, errors } = await open({ viewport: { width: 1440, height: 900 }, theme: "space" });
     await page.waitForTimeout(600);
     const driven = await page.evaluate(() => document.getAnimations().filter((animation) => animation.timeline && !(animation.timeline instanceof DocumentTimeline)).length);
     assert.ok(driven >= 4, `the opening answers the scroll (${driven} scroll-driven animations)`);
-    const rows = () => page.evaluate(() => [...document.querySelectorAll(".home-explore-list > li")].map((row) => ({ moving: row.getAnimations().length > 0, opacity: Number(getComputedStyle(row).opacity) })));
+    const blocks = () => page.evaluate(() => [...document.querySelectorAll(".home-title, .current-focus-section, .home-explore, .home-timeline")].map((block) => ({ path: block.dataset.path, opacity: Number(getComputedStyle(block).opacity) })));
+    // Each row: moving (a set-in running), its opacity times its block's, where its top lies (in windows), waiting.
+    const rows = (selector) => page.evaluate((selector) => [...document.querySelectorAll(selector)].map((row) => { const block = row.closest("[data-path]"); return { moving: row.getAnimations().length > 0, opacity: +(Number(getComputedStyle(row).opacity) * Number(getComputedStyle(block).opacity)).toFixed(3), top: +(row.getBoundingClientRect().top / innerHeight).toFixed(3), waiting: row.dataset.pathPart === "wait" }; }), selector);
+    const explore = ".home-explore > :not(ol), .home-explore-list > li";
+    const atRest = await blocks();
+    assert.ok(atRest.every((block) => block.path === "ready" && block.opacity === 1), `at the top every block of the path is ready, its ground showing (${JSON.stringify(atRest)})`);
+    const parts = await rows(`.home-title .kicker, .home-title .masthead__meta, .home-lead, .home-portrait, .current-focus-section > :not(dl), .focus-list > div, ${explore}, .home-timeline > :not(ul), .home-timeline-list > li`);
+    assert.ok(parts.every((part) => part.waiting && part.opacity === 0), `and every word and picture in it waits in the dark (${JSON.stringify(parts)})`);
+    // Explore just below the window (what lies above was passed at a jump), then approached in 60 px steps until its top
+    // is at 80 % of the window: each row is first seen dark, rising from 0, never bright; rows below the line wait at 0.
+    await page.evaluate(() => scrollTo({ top: document.querySelector(".home-explore").getBoundingClientRect().top + scrollY - innerHeight * 1.02, behavior: "instant" }));
+    await page.waitForTimeout(1600);
+    const first = new Map();
+    let rising = await rows(explore);
+    while (await page.evaluate(() => document.querySelector(".home-explore").getBoundingClientRect().top > innerHeight * .8)) {
+      await page.evaluate(() => scrollBy({ top: 60, behavior: "instant" }));
+      await page.waitForTimeout(40);
+      rising = await rows(explore);
+      rising.forEach((row, index) => { if (!first.has(index) && row.top < 1 && !row.waiting && (row.moving || row.opacity > 0)) first.set(index, row); });
+      assert.ok(rising.every((row) => row.top < .88 || row.opacity === 0), `nothing below the line shows before it is reached (${JSON.stringify(rising)})`);
+    }
+    const reached = rising.filter((row) => row.top < .88), below = rising.filter((row) => row.top >= .88);
+    assert.ok(first.size === reached.length && [...first.values()].every((row) => row.moving && row.opacity < .6), `each row is first seen rising from the dark, never bright first (${JSON.stringify([...first.values()])})`);
+    assert.ok(below.length && below.every((row) => row.waiting && row.opacity === 0), `rows still below the line wait at 0 (${JSON.stringify(rising)})`);
+    await page.waitForTimeout(1600);
+    const out = (await rows(explore)).filter((row) => !row.waiting);
+    assert.ok(out.length === reached.length && out.every((row) => row.opacity === 1 && !row.moving), `and come out once, to full (${JSON.stringify(out)})`);
+    // Up and down again past Explore: what has come out never dims, and only the waiting rows rise as they are reached.
+    for (const step of [-300, 300, 300]) {
+      await page.evaluate((step) => scrollBy({ top: step, behavior: "instant" }), step);
+      await page.waitForTimeout(40);
+      const now = await rows(explore);
+      assert.ok(now.every((row, index) => rising[index].top >= .88 || (row.opacity === 1 && !row.moving)), `what has come out never dims (${JSON.stringify(now)})`);
+    }
+    // Run again over the page as soft navigation does: Explore, in view, shows at once.
+    await page.waitForTimeout(1600);
     await page.locator(".home-explore").scrollIntoViewIfNeeded();
     await page.waitForTimeout(150);
-    const setting = await rows();
-    assert.ok(setting.some((row) => row.moving), "Explore sets in when it is reached");
-    assert.ok(Math.min(...setting.map((row) => row.opacity)) >= .35, `a setting-in row is never hidden (${JSON.stringify(setting)})`);
-    await page.waitForTimeout(1800);
     await page.evaluate(() => new Promise((resolve) => { const script = document.createElement("script"); script.src = document.querySelector("script[src*=\"home-path.js\"]").src; script.onload = resolve; document.body.append(script); }));
     await page.waitForTimeout(500);
-    assert.ok((await rows()).every((row) => !row.moving && row.opacity === 1), "a block already in view is left alone");
+    assert.ok((await rows(".home-explore-list > li")).every((row) => !row.moving && row.opacity === 1), "a block already in view shows at once");
+    // The timeline, brought into view at one jump from the top of the page (as find-in-page does): shown at once.
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await page.waitForTimeout(200);
+    await page.evaluate(() => document.querySelector(".home-timeline").scrollIntoView({ block: "center", behavior: "instant" }));
+    await page.waitForTimeout(80);
+    const jumped = (await rows(".home-timeline > :not(ul), .home-timeline-list > li")).filter((row) => row.top >= 0 && row.top < .88);
+    assert.ok(jumped.length && jumped.every((row) => !row.moving && row.opacity === 1), `rows reached at a jump show at once (${JSON.stringify(jumped)})`);
+    // Opened again at the top, the who block waits; when it takes focus it shows at once.
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await page.reload({ waitUntil: "load" });
+    await page.waitForTimeout(600);
+    assert.ok((await rows(".home-title .kicker, .home-actions, .home-portrait")).every((part) => part.waiting && part.opacity === 0), "the who block's words and portrait wait below the opening");
+    await page.evaluate(() => document.querySelector(".home-actions a").focus());
+    await page.waitForTimeout(40);
+    const focused = await rows(".home-title .kicker, .home-actions, .home-portrait");
+    assert.ok(focused.every((row) => !row.moving && row.opacity === 1), `a held block that takes focus shows at once (${JSON.stringify(focused)})`);
     assert.deepEqual(errors, [], "set-in page errors");
     await context.close();
   }
-  console.log("Home opening: fills the first window at 1440 and 390 in both themes, the h1 is the LCP and the plate never is, reduced motion runs nothing scroll-driven, set-ins skip what is already in view.");
+
+  // No hold where the path must simply be there: reduced motion, FX off, forced colours, no script.
+  for (const [label, options, init] of [["reduced motion", { reducedMotion: "reduce" }, {}], ["FX off", {}, { fx: "0" }], ["forced colours", { forcedColors: "active" }, {}], ["no script", { javaScriptEnabled: false }, {}]]) {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...options });
+    await context.addInitScript((init) => { sessionStorage.setItem("mads-cosmic-arrival-v1", "done"); if (init.fx) localStorage.setItem("madsAmbientFxEnabled", init.fx); }, init);
+    const page = await context.newPage();
+    await page.goto(`${base}/index.html`, { waitUntil: "load" });
+    await page.waitForTimeout(400);
+    const shown = await page.evaluate(() => [...document.querySelectorAll(".home-title, .current-focus-section, .home-explore, .home-timeline")].map((block) => Number(getComputedStyle(block).opacity)));
+    assert.ok(shown.every((opacity) => opacity === 1), `${label}: every block of the path is simply there (${shown})`);
+    await context.close();
+  }
+  console.log("Home opening: fills the first window at 1440 and 390 in both themes, the h1 is the LCP and the plate never is, reduced motion runs nothing scroll-driven, the path comes out of the dark once and never dims.");
 } finally {
   await browser.close();
 }

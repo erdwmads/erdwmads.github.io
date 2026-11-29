@@ -88,11 +88,13 @@
   .ui-page-not-found .archive-index::after {
     background: radial-gradient(closest-side, var(--obs-pool-hover), transparent) 50% 50% / 100% 100% no-repeat;
     opacity: 0;
-    transition: opacity .18s;
+    --motion-fade: 120ms;
+    transition: opacity var(--hl-out);
   }
 
   .ui-page-not-found .archive-index:hover::after {
     opacity: 1;
+    transition-duration: var(--hl-in);
   }
 }
 

@@ -60,27 +60,38 @@
    secondary controls rest on a pool in the glass tones; their beams and glows ease in 160 ms, and under a hovering
    pointer the beam lights brass to steel (components/surface-light.css). Play stays the view's one primary. */
 .sample-missions :is(.mission-selector button, .mission-story li button, .mission-transport .icon-button, .mission-share .button) {
-  background-image: radial-gradient(closest-side, var(--obs-pool), transparent);
-  transition: color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease, background-color 160ms ease;
+  --hl-rest: var(--obs-pool);
+  background-image: linear-gradient(90deg, var(--hl-a), var(--hl-b)), radial-gradient(closest-side, var(--hl-pool), transparent), radial-gradient(closest-side, var(--hl-rest), transparent);
+  background-position: 0 100%, var(--hl-pool-at, 0 0), var(--hl-pool-at, 0 0);
+  background-size: 100% 1px, var(--hl-pool-size, 100% 100%), var(--hl-pool-size, 100% 100%);
+  background-repeat: no-repeat;
+  background-origin: border-box, padding-box, padding-box;
+  transition: var(--hl-out);
+  transition-property: var(--hl-props);
 }
 
-/* The chosen mission (the old brass wash and full brass edge): a warm pool and a 2 px brass beam, in 180 ms. */
+/* The chosen mission (the old brass wash and full brass edge): a warm pool and a 2 px brass beam. */
 .sample-missions .mission-selector [aria-selected="true"] {
+  --hl-rest: var(--obs-pool-warm);
   border-bottom-color: var(--obs-accent);
-  background-image: radial-gradient(closest-side, var(--obs-pool-warm), transparent);
   box-shadow: inset 0 -1px var(--obs-accent);
 }
 
 @media (hover: hover) and (forced-colors: none) {
   .sample-missions .mission-selector button:hover:not(:disabled, [aria-selected="true"]) {
+    --hl-a: var(--obs-accent);
+    --hl-b: var(--obs-edge-cool);
+    --hl-pool: var(--obs-pool-warm);
+    --hl-rest: transparent;
     border-bottom-color: transparent;
-    background: var(--obs-beam-lit) 0 100% / 100% 1px no-repeat border-box, radial-gradient(closest-side, var(--obs-pool-warm), transparent) 4rem 50% / min(100%, 10rem) 100% no-repeat;
+    transition-duration: var(--hl-in);
   }
 
   /* The chosen mission still answers the pointer: the gold glow under its brass beam and a deeper pool. */
   .sample-missions .mission-selector [aria-selected="true"]:hover {
-    background-image: radial-gradient(closest-side, var(--obs-pool-warm), transparent), radial-gradient(closest-side, var(--obs-pool-hover), transparent);
+    --hl-pool: var(--obs-pool-hover);
     box-shadow: inset 0 -1px var(--obs-accent), var(--obs-beam-glow);
+    transition-duration: var(--hl-in);
   }
 }
 
@@ -93,7 +104,11 @@
   margin-block-start: var(--ed-space-2);
 }
 
+/* Its pools lie behind the title, clear of the agency label, not in the middle of the wide caption, where they read as
+   a stain (the shared layers above read --hl-pool-at and --hl-pool-size). */
 .mission-selector button {
+  --hl-pool-at: 4rem 50%;
+  --hl-pool-size: min(100%, 10rem) 100%;
   position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -107,16 +122,10 @@
   border-bottom-color: var(--obs-control-border);
   border-radius: 0;
   background-color: transparent;
-  /* Its pools lie behind the title, clear of the agency label, not in the middle of the wide caption, where they read
-     as a stain. */
-  background-position: 4rem 50%;
-  background-size: min(100%, 10rem) 100%;
-  background-repeat: no-repeat;
   color: var(--obs-muted);
   font-size: var(--ed-label);
   line-height: 1.5;
   text-align: start;
-  transition: color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
 }
 
 .mission-selector button > :not(.mission-agency) {
@@ -217,12 +226,13 @@
 }
 
 :is(.mission-story li, .mission-chapters) button:hover {
-  background: radial-gradient(closest-side, var(--obs-pool-hover), transparent);
+  --hl-pool: var(--obs-pool-hover);
+  transition-duration: var(--hl-in);
 }
 
-.mission-story li [aria-current="step"] {
+.sample-missions .mission-story li [aria-current="step"] {
+  --hl-rest: var(--obs-pool-warm);
   border-left-color: var(--obs-text);
-  background: radial-gradient(closest-side, var(--obs-pool-warm), transparent);
 }
 
 /* 6 px of padding keeps a focus ring inside the strip's clip. */
@@ -269,12 +279,14 @@
   padding: 10px 13px;
   border: 0;
   border-radius: 0;
-  background: none;
+  background: radial-gradient(closest-side, var(--hl-pool), transparent), radial-gradient(closest-side, var(--hl-rest), transparent);
   font-size: var(--ed-label);
   font-weight: 600;
   line-height: 1.2;
   text-align: start;
   white-space: nowrap;
+  transition: var(--hl-out);
+  transition-property: var(--hl-props);
 }
 
 .mission-chapters button > strong {
@@ -282,7 +294,7 @@
 }
 
 .mission-chapters [aria-current="step"] {
-  background: radial-gradient(closest-side, var(--obs-pool-warm), transparent);
+  --hl-rest: var(--obs-pool-warm);
   box-shadow: inset 0 -2px var(--obs-text);
 }
 

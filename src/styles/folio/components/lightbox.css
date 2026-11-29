@@ -1,4 +1,4 @@
-/* @owner WP6 · @budget 7KB · @important 0 · Mission Log lightbox (.mission-lightbox) and the Mobile Mission Log: Disable Large Image Lightbox block */
+/* @owner WP6 · @budget 7.5KB · @important 0 · Mission Log lightbox (.mission-lightbox) and the Mobile Mission Log: Disable Large Image Lightbox block */
 .mission-lightbox { position: fixed; inset: 0; z-index: var(--z-lightbox); display: grid; padding: var(--ed-space-5); background: var(--obs-lightbox-veil); opacity: 0; visibility: hidden; pointer-events: none; touch-action: none; overscroll-behavior: contain; transition: opacity var(--ed-dur-3) var(--ed-ease-out), visibility 0s var(--ed-dur-3); }
 .mission-lightbox.is-open { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity var(--ed-dur-3) var(--ed-ease-out); }
 .mission-lightbox__viewer { display: grid; grid-template: auto minmax(0, 1fr) / 44px minmax(0, 1fr) 44px; gap: var(--ed-space-3) var(--ed-space-5); align-items: center; min-height: 0; }
@@ -14,13 +14,13 @@
 .mission-lightbox__counter { color: var(--obs-muted); font-variant-numeric: lining-nums tabular-nums; }
 /* Controls over an image or the atlas map keep a glass face, the one place boxes stay (2026-11-26): they must read over
    any picture; 2 px corners, no capsule. */
-.mission-lightbox__btn, .atlas-close { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--obs-control-border); border-radius: var(--radius-record); background: transparent; }
-.atlas-close:hover { background: var(--obs-surface-hover); }
+.mission-lightbox__btn, .atlas-close { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--obs-control-border); border-radius: var(--radius-record); background: transparent; transition: var(--hl-out); transition-property: var(--hl-props); }
+.atlas-close:hover { background: var(--obs-surface-hover); transition-duration: var(--hl-in); }
 /* The old viewer (c4, E045): a veil that follows the theme (00-tokens.css), glass buttons that glow, and the image
    dimmed while it decodes; forced colours drop the gradient faces and shadows. Edge rendered no lift, no rounded or
    shadowed image and no fade on closing at 2f20d7e. */
-.mission-lightbox__btn { background: var(--obs-lightbox-button); box-shadow: var(--obs-touch-shadow); transition: box-shadow .16s; }
-.mission-lightbox__btn:is(:hover, :focus-visible) { background: var(--obs-lightbox-button-hover); box-shadow: var(--obs-lightbox-button-glow); }
+.mission-lightbox__btn { background: var(--obs-lightbox-button); box-shadow: var(--obs-touch-shadow); }
+.mission-lightbox__btn:is(:hover, :focus-visible) { background: var(--obs-lightbox-button-hover); box-shadow: var(--obs-lightbox-button-glow); transition-duration: var(--hl-in); }
 .mission-lightbox__img.is-decoding { opacity: .72; filter: saturate(.9) contrast(.94); }
 .mission-lightbox__close-icon { position: relative; width: 16px; height: 16px; }
 .mission-lightbox__close-icon::before, .mission-lightbox__close-icon::after { content: ""; position: absolute; top: 7px; left: -2px; width: 20px; border-top: 1.5px solid; rotate: 45deg; }
@@ -45,10 +45,12 @@
   .mission-photo-grid [role]::before { content: "Open" / ""; position: absolute; top: 10px; right: 10px; z-index: 2; padding: 5px 10px; background: radial-gradient(closest-side, var(--obs-scrim-deep), transparent); color: var(--obs-chip-text); font: 600 9px/normal var(--type-sans); letter-spacing: .11em; text-transform: uppercase; opacity: var(--lit, 0); transition: opacity .2s, transform .2s; pointer-events: none; }
   .mission-photo-grid [role]::after { content: ""; position: absolute; inset: 0 0 auto; z-index: 1; aspect-ratio: 4 / 3; border-radius: var(--radius-record); background: var(--obs-scanline) 0 0 / 100% 180%; mix-blend-mode: screen; opacity: calc(var(--lit, 0) * .72); transition: opacity .22s; pointer-events: none; }
   .mission-photo-grid [role]:is(:hover, :focus-visible) { --lit: 1; }
-  .mission-photo-grid [role]:is(:hover, :focus-visible) img { box-shadow: var(--obs-print-shadow), var(--obs-photo-hover-shadow); }
+  .mission-photo-grid [role] img { transition: box-shadow var(--hl-out); }
+  .mission-photo-grid [role]:is(:hover, :focus-visible) img { box-shadow: var(--obs-print-shadow), var(--obs-photo-hover-shadow); transition-duration: var(--hl-in); }
 }
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .mission-photo-grid [role]::before { transform: translateY(calc(var(--lit, 0) * 4px - 4px)); }
+  .mission-photo-grid [role] { transition: transform .2s; }
   .mission-photo-grid [role]:is(:hover, :focus-visible) { transform: translateY(-2px); }
   :where(html:not(.ambient-fx-disabled, .mads-power-low, .mads-power-idle, .mads-page-hidden)) .mission-photo-grid [role]:hover::after { animation: mission-scanline 1.8s linear infinite; }
 }

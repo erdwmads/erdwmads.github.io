@@ -106,6 +106,7 @@
   color: var(--obs-muted);
   font-weight: 600;
   text-align: start;
+  transition: border-color var(--hl-out), color var(--hl-out);
 }
 
 .planetary-steps > button,
@@ -122,6 +123,7 @@
 .planetary-question-tabs > button:hover {
   border-color: var(--obs-control-border);
   color: var(--obs-text);
+  transition-duration: var(--hl-in);
 }
 
 .planetary-steps > [aria-selected="true"],
@@ -156,15 +158,14 @@
    eases its beam in 180 ms and its glow in 140 ms; under a hovering pointer the beam lights brass to steel and the pool
    warms, and a pressed control holds a 2 px beam over a press pool (components/surface-light.css). */
 .planetary :is(.planetary-materials, .planetary-toolbar, .planetary-mineral-tabs) :is(.button, .icon-button) {
-  background-image: radial-gradient(closest-side, var(--obs-pool), transparent);
-  transition: border-color 180ms ease-out, box-shadow 140ms ease-out, background-color 180ms ease-out;
+  --hl-rest: var(--obs-pool);
 }
 
 /* The chosen one (the old active face under a brass border): brass words over the 2 px brass beam on a warm pool. */
 .planetary .button[aria-pressed="true"],
 .planetary .icon-button[aria-pressed="true"] {
+  --hl-rest: var(--obs-pool-warm);
   border-bottom-color: var(--obs-accent);
-  background-image: radial-gradient(closest-side, var(--obs-pool-warm), transparent);
   box-shadow: inset 0 -1px var(--obs-accent);
   color: var(--obs-accent);
 }
@@ -349,9 +350,11 @@
   padding: 1px 6px;
   border: 1px solid transparent;
   border-radius: var(--radius-record);
-  background: var(--obs-surface);
+  background: radial-gradient(closest-side, var(--hl-pool), transparent) var(--obs-surface);
   color: var(--obs-text);
   font-size: var(--ed-label);
+  transition: var(--hl-out);
+  transition-property: var(--hl-props);
   line-height: 1.4;
   white-space: nowrap;
   pointer-events: auto;
@@ -368,7 +371,8 @@
 
 @media (hover: hover) and (forced-colors: none) {
   button.planetary-label:hover {
-    background: radial-gradient(closest-side, var(--obs-pool-warm), transparent), var(--obs-surface);
+    --hl-pool: var(--obs-pool-warm);
+    transition-duration: var(--hl-in);
   }
 }
 

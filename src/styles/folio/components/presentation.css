@@ -1,4 +1,4 @@
-/* @owner WP5 · @budget 4.5KB · @important 0 · Photo presentation dialog (dialog.obs-presentation) and the photo flight (img.obs-photo-flight) */
+/* @owner WP5 · @budget 5KB · @important 0 · Photo presentation dialog (dialog.obs-presentation) and the photo flight (img.obs-photo-flight) */
 /* A night screen in both themes: 00-tokens.css gives .obs-presentation the Space colours with .on-night. */
 
 /* A native modal filling the viewport; closed, it never displays (02-reset.css). */
@@ -98,10 +98,13 @@
   background: var(--obs-screen);
   color: var(--obs-text);
   font-weight: 600;
+  transition: var(--hl-out);
+  transition-property: var(--hl-props);
 }
 
 .obs-presentation button:hover {
   background: var(--obs-surface-hover);
+  transition-duration: var(--hl-in);
 }
 
 .obs-presentation button:disabled {
@@ -142,11 +145,14 @@
     background: var(--obs-surface);
     font: 400 .75rem/1.4 var(--type-sans);
     opacity: 0;
+    --motion-fade: 120ms;
+    transition: opacity var(--hl-out);
     pointer-events: none;
   }
 
   .obs-present-fullscreen:is(:hover, :focus-visible)::after {
     opacity: 1;
+    transition-duration: var(--hl-in);
   }
 }
 

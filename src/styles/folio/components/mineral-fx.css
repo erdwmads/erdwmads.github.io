@@ -65,8 +65,8 @@
 }
 
 :where(html[data-polarising]) main :is(.button, .button.secondary) {
+  --hl-rest: color-mix(in srgb, var(--mineral-colour) 26%, transparent);
   border-bottom-color: var(--mineral-colour);
-  background-image: radial-gradient(closest-side, color-mix(in srgb, var(--mineral-colour) 26%, transparent), transparent);
 }
 
 :where(html[data-polarising]) .obs-nav-beam {

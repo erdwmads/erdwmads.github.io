@@ -77,7 +77,7 @@ export const contract = [
   {
     name: "the Mission Log viewer keeps the old light (owner, 2026-11-18): glass buttons that glow under the pointer, and the image dimmed while it decodes, with no blur and no lift (E045)",
     has: [
-      rule(".mission-lightbox__btn", "background: var(--obs-lightbox-button)", "box-shadow: var(--obs-touch-shadow)", "transition: box-shadow .16s"),
+      rule(".mission-lightbox__btn", "background: var(--obs-lightbox-button)", "box-shadow: var(--obs-touch-shadow)", "transition: var(--hl-out)", "transition-property: var(--hl-props)"),
       rule(".mission-lightbox__btn:is(:hover, :focus-visible)", "background: var(--obs-lightbox-button-hover)", "box-shadow: var(--obs-lightbox-button-glow)"),
       rule(".mission-lightbox__img.is-decoding", "opacity: .72", "filter: saturate(.9) contrast(.94)")
     ],
@@ -100,7 +100,9 @@ export const contract = [
   {
     name: "the current Mission Index record (its old brass edge and glow, 2026-11-26) reads in brass beside a 2 px brass rule on a warm pool, with a glowing bead on its rule, and the index scrolls on a thin brass bar (E046)",
     has: [
-      rule(".mission-jump-card[aria-current=\"true\"]", "position: relative", "border-left-color: var(--obs-accent)", "color: var(--obs-accent)", "background: var(--obs-fade-start) 0 100% / 100% 1px no-repeat, radial-gradient(closest-side, var(--obs-pool-warm), transparent)"),
+      // The warm pool is a registered colour that fades in and out (2026-11-29).
+      rule(".mission-jump-card", "background: var(--obs-fade-start) 0 100% / 100% 1px no-repeat, radial-gradient(closest-side, var(--hl-pool), transparent)", "transition: var(--hl-out)", "transition-property: var(--hl-props)"),
+      rule(".mission-jump-card[aria-current=\"true\"]", "--hl-pool: var(--obs-pool-warm)", "position: relative", "border-left-color: var(--obs-accent)", "color: var(--obs-accent)"),
       rule(".mission-jump-card[aria-current=\"true\"]::before", "width: 8px", "height: 8px", "border-radius: 50%", "background: var(--obs-accent)", "box-shadow: 0 0 10px var(--obs-accent)"),
       rule(".mission-jump-grid", "scrollbar-width: thin", "scrollbar-color: var(--obs-accent) var(--obs-paper)", { media: "(min-width: 1200px)" })
     ]
@@ -108,8 +110,9 @@ export const contract = [
   {
     name: "unlocked, the project context and the pathway lie on the sheet (2026-11-26): each under a head hairline with a resting light pool (in Light with the old face's faint brass sheen, 2026-11-28), no frame, corner or face, their words on the column's edge; under a hovering pointer the pool warms to the record glow and the head lights brass to steel (E105); the session line and the lock section between fading lines; forced colours and print keep plain rules",
     has: [
-      rule(".ui-page-research-graduation :is(.graduation-context, .graduation-pathway)", "padding: 22px 0", "background: var(--obs-head-line) 0 0 / 100% 1px no-repeat, var(--obs-sheen-pool) 50% 50% / 100% 100% no-repeat, radial-gradient(closest-side, var(--obs-pool), transparent) 50% 50% / 100% 100% no-repeat", { media: null }),
-      rule(".ui-page-research-graduation :is(.graduation-context, .graduation-pathway):hover", "background: linear-gradient(90deg, var(--obs-accent), var(--obs-edge-cool) 45%, transparent) 0 0 / 100% 1px no-repeat, radial-gradient(closest-side, var(--obs-row-glow), transparent) 50% 50% / 100% 100% no-repeat", { media: "(hover: hover) and (forced-colors: none)" }),
+      // The head's lit line and the warmed pool are registered colours that fade in and out (2026-11-29).
+      rule(".ui-page-research-graduation :is(.graduation-context, .graduation-pathway)", "--hl-rest: var(--obs-pool)", "padding: 22px 0", "background: linear-gradient(90deg, var(--hl-a), var(--hl-b) 45%, transparent) 0 0 / 100% 1px no-repeat, radial-gradient(closest-side, var(--hl-pool), transparent) 50% 50% / 100% 100% no-repeat, var(--obs-head-line) 0 0 / 100% 1px no-repeat, var(--obs-sheen-pool) 50% 50% / 100% 100% no-repeat, radial-gradient(closest-side, var(--hl-rest), transparent) 50% 50% / 100% 100% no-repeat", { media: null }),
+      rule(".ui-page-research-graduation :is(.graduation-context, .graduation-pathway):hover", "--hl-a: var(--obs-accent)", "--hl-b: var(--obs-edge-cool)", "--hl-pool: var(--obs-row-glow)", "--hl-rest: transparent", { media: "(hover: hover) and (forced-colors: none)" }),
       rule(".ui-page-research-graduation .research-unlocked-session", "background: var(--obs-fade-line) 0 0 / 100% 1px no-repeat, var(--obs-fade-line) 0 100% / 100% 1px no-repeat", { media: null }),
       rule(".ui-page-research-graduation .research-lock-section", "background: var(--obs-fade-line) 0 0 / 100% 1px no-repeat", { media: null }),
       rule(".ui-page-research-graduation :is(.research-lock-section, .graduation-context, .graduation-pathway)", "border-top: 1px solid var(--obs-line)", "background: none", { media: "(forced-colors: active), print" })

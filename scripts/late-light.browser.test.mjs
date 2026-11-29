@@ -118,7 +118,7 @@ try {
       assert.match(lit.size, /^100% 1px/, t(`${path}: the lit rule is 1 px`));
       assert.match(lit.position, edge === 'top' ? /^0(px|%) 0(px|%),/ : /^0(px|%) 100%,/, t(`${path}: on the record's ${edge} rule (${lit.position})`));
       assert.equal(lit.z, '-1', t(`${path}: behind the text`));
-      assert.match(lit.transition, /opacity 0\.18s/, t(`${path}: easing in over 180 ms`));
+      assert.match(lit.transition, /opacity 0\.24s/, t(`${path}: easing in over 240 ms (the light's fade since 2026-11-29)`));
       const text = await record.locator(edge === 'top' ? '.paper-summary' : '.cv-edu-body > p').first().boundingBox();
       assert.equal(await page.evaluate(([x, y, sel]) => Boolean(document.elementFromPoint(x, y)?.closest(sel)), [text.x + 10, text.y + text.height / 2, selector.split(' ~ ').at(-1)]), true, t(`${path}: the text stays on top`));
       assert.deepEqual(await record.boundingBox(), box, t(`${path}: the record does not move`));

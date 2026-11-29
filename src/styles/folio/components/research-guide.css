@@ -95,11 +95,12 @@
   position: absolute;
   inset: auto calc(50% - 16px) 5px;
   border-top: 2px solid transparent;
-  transition: border-color var(--ed-dur-1) var(--ed-ease-out);
+  transition: border-color var(--hl-out);
 }
 
 .research-guide a:hover::after {
   border-color: var(--obs-control-border);
+  transition-duration: var(--hl-in);
 }
 
 @media (forced-colors: active), print {
@@ -117,7 +118,7 @@
 
 /* The old bar's cells (owner, 2026-11-18; E039) as pools: a soft pool behind the link under the pointer and a warm one
    on the current section, which turns brass over a short centred brass bar with its glow. The pool and the bar lie
-   outside the flow, so marking a section moves nothing; both ease in 180 ms. */
+   outside the flow, so marking a section moves nothing; the pools fade in over 240 ms and out over 360 ms. */
 .research-guide a {
   transition: color 180ms ease;
 }
@@ -127,11 +128,13 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  transition: background-color 180ms ease;
+  background: radial-gradient(closest-side, var(--hl-pool), transparent);
+  transition: --hl-pool var(--hl-out);
 }
 
 .research-guide a:hover::before {
-  background: radial-gradient(closest-side, var(--obs-pool-hover), transparent);
+  --hl-pool: var(--obs-pool-hover);
+  transition-duration: var(--hl-in);
 }
 
 .research-guide a[aria-current] {
@@ -143,7 +146,7 @@
 }
 
 .research-guide a[aria-current]::before {
-  background: radial-gradient(closest-side, var(--obs-pool-warm), transparent);
+  --hl-pool: var(--obs-pool-warm);
 }
 
 /* On the band its warm pool reaches past the cell, so the light fades outside the words, not across them. */
