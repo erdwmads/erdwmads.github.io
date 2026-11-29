@@ -393,10 +393,11 @@ html.cosmic-arrival-active .ui-page-home .home-opening__sky::before {
 }
 
 /* The who block lies on the sheet's rise: its shade pool fades in over 150 px, so it merges with the rise instead of
-   starting as an edge. */
+   starting as an edge. Its top and right fades follow e^(-3t²), so where they meet, at the top right, they multiply into
+   a round corner; linear fades met in a cut corner (owner, 2026-11-30). */
 .ui-page-home .home-title__main::after {
   inset-block-start: -150px;
-  mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 110px), transparent), linear-gradient(transparent, #000 150px, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 110px), rgb(0 0 0 / .89) calc(100% - 88px), rgb(0 0 0 / .62) calc(100% - 66px), rgb(0 0 0 / .34) calc(100% - 44px), rgb(0 0 0 / .15) calc(100% - 22px), transparent), linear-gradient(transparent, rgb(0 0 0 / .15) 30px, rgb(0 0 0 / .34) 60px, rgb(0 0 0 / .62) 90px, rgb(0 0 0 / .89) 120px, #000 150px, #000 calc(100% - 36px), transparent);
 }
 
 /* The caption number's hairline draws from its left when its block sets in (home-path.js). */
