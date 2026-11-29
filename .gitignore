@@ -10,3 +10,7 @@ npm-debug.log*
 desktop.ini
 mission-log.private.json
 *.mission-log.private.json
+# The owner's local files: agent entry point and machine paths (see AGENTS.md), design studies
+/CLAUDE.md
+/AGENTS.local.md
+docs/design-study/
