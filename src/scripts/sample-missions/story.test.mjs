@@ -10,9 +10,9 @@ function fixture(){
  const name={},phase={};
  return {panels,name,phase,root:{querySelectorAll:()=>panels,querySelector:s=>s==='[data-mission-story-name]'?name:phase}};
 }
-test('each mission overview preserves all chapters in order across three phases',()=>{
+test('the asteroid mission overviews preserve all chapters in order across three phases',()=>{
  assert.equal(typeof story.missionStory,'function');
- for(const mission of Object.values(missions)){
+ for(const mission of [missions.hayabusa2,missions['osiris-rex']]){
   const groups=story.missionStory(mission);
   assert.deepEqual(groups.map(g=>g.title),['Earth to asteroid','At the asteroid','Return to Earth']);
   assert.deepEqual(groups.flatMap(g=>g.chapters.map(c=>c.stage)),mission.stages);
@@ -21,15 +21,24 @@ test('each mission overview preserves all chapters in order across three phases'
   assert.deepEqual(groups[2].chapters.map(c=>c.stage.kind),['depart','return','landing']);
  }
 });
+test('the Stardust overview follows launch, Earth gravity assist and Wild 2 encounter',()=>{
+ const groups=story.missionStory(missions.stardust);
+ assert.deepEqual(groups.map(g=>g.title),['Earth to comet','At Wild 2']);
+ assert.deepEqual(groups.map(g=>g.chapters.map(c=>[c.stage.id,c.index])),[[['launch',0],['earth-gravity-assist',1]],[['wild-2-flyby',2]]]);
+});
 test('switching mission replaces overview visibility and clears the previous current chapter',()=>{
  assert.equal(typeof story.updateStory,'function');
  const f=fixture();story.updateStory(f.root,missions.hayabusa2,6);
- assert.deepEqual(f.panels.map(p=>p.hidden),[false,true]);assert.equal(f.phase.textContent,'At the asteroid');
+ assert.deepEqual(f.panels.map(p=>p.hidden),[false,true,true]);assert.equal(f.phase.textContent,'At the asteroid');
  assert.equal(f.panels[0].buttons[6].attributes.get('aria-current'),'step');
  story.updateStory(f.root,missions['osiris-rex'],8);
- assert.deepEqual(f.panels.map(p=>p.hidden),[true,false]);assert.equal(f.name.textContent,'OSIRIS-REx');assert.equal(f.phase.textContent,'Return to Earth');
+ assert.deepEqual(f.panels.map(p=>p.hidden),[true,false,true]);assert.equal(f.name.textContent,'OSIRIS-REx');assert.equal(f.phase.textContent,'Return to Earth');
  assert.ok(f.panels[0].buttons.every(b=>!b.attributes.has('aria-current')));
  assert.deepEqual(f.panels[1].buttons.filter(b=>b.attributes.has('aria-current')).map(b=>b.dataset.missionStage),['8']);
+ story.updateStory(f.root,missions.stardust,2);
+ assert.deepEqual(f.panels.map(p=>p.hidden),[true,true,false]);assert.equal(f.phase.textContent,'At Wild 2');
+ assert.ok(f.panels[1].buttons.every(b=>!b.attributes.has('aria-current')));
+ assert.equal(f.panels[2].buttons[2].attributes.get('aria-current'),'step');
 });
 test('overview chapter selection uses the existing paused loader path before and after 3D loads',()=>{
  assert.equal(typeof story.updateStory,'function');

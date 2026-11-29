@@ -54,3 +54,24 @@ Recovery geometry distinguishes JAXA's polyester **cruciform** Hayabusa2 parachu
 - NASA OSIRIS-REx entry/descent/landing description (7.3 m triconic main canopy): https://ntrs.nasa.gov/api/citations/20240014280/downloads/OREX_FM_SciTech2025_v2.pdf
 
 The global asteroid shapes retain their existing JAXA / NASA mesh geometry. Added surface boulders, albedo variation, local sampling terrain and crater geometry are procedural illustrations, not measured surface maps. The model explicitly separates historical mission milestones from these authored presentation details.
+
+## Stardust spacecraft and Wild 2 nucleus
+
+**Spacecraft.** NASA credits Brian E. Kumanchik and Christian A. Lopez for the original Stardust model. The display keeps all 14,456 triangles, source transforms, material assignments, and five original WebP textures. The geometry file is 117,472 bytes and the textures total 233,208 bytes. Repackaging omits the alternate PNG copies. A unit of display length spans the solar arrays from tip to tip, corresponding to 4.8 m. The model has a fixed instrument configuration. The display lighting and spacecraft attitude are illustrative. [NASA model and credits](https://science.nasa.gov/3d-resources/stardust/) · [NASA/JPL dimensions, p. 4](https://www.jpl.nasa.gov/news/press_kits/Stardust-NExT-PressKit.pdf) · [NASA media usage](https://www.nasa.gov/nasa-brand-center/images-and-media/)
+
+**Nucleus.** T. L. Farnham, T. Duxbury and J.-Y. Li (2005), *Shape Models of Comet Wild 2*, NASA Planetary Data System, SDU-C-NAVCAM-5-WILD2-SHAPE-MODEL-V2.1. During the flyby, NAVCAM could image about half the surface in sunlight. The 212,100-byte display mesh uses all 8,761 vertices and 17,518 plates from the Cartesian full-surface product. It preserves the PDS body-fixed origin and axes. The X, Y and Z extents of this mesh are 5.355, 4.275 and 2.742 km. The display scales its X extent to one unit. [PDS dataset description](https://pds.nasa.gov/ds-view/pds/viewProfile.jsp?dsid=SDU-C-NAVCAM-5-WILD2-SHAPE-MODEL-V2.1) · [Original table](https://pdssbn.astro.umd.edu/holdings/sdu-c-navcam-5-wild2-shape-model-v2.1/data/wild2_cart_full.tab) · [PDS field definitions](https://pdssbn.astro.umd.edu/holdings/sdu-c-navcam-5-wild2-shape-model-v2.1/data/wild2_cart_full.lbl)
+
+| PDS plate flag | Plates | Display |
+| --- | ---: | --- |
+| 0 | 12,364 | Warm grey. Stereo-derived terrain on the observed surface. |
+| 1 | 4,338 | Slate blue. Best-fitting ellipsoid on the unobserved surface. |
+| 2 | 816 | Darker slate. Connecting triangles between the two surfaces. PDS assigns these faces no physical interpretation. |
+
+The colours identify the provenance of the plates. The illumination is chosen to show relief. The distinct visible-only PDS product contains 12,514 plates and uses its own triangulation. [PDS visible-only file label](https://pdssbn.astro.umd.edu/holdings/sdu-c-navcam-5-wild2-shape-model-v2.1/data/wild2_cart_vis.lbl)
+
+**Rebuild.** Run `python scripts/build-stardust-models.py` from the website root (Python 3.10+). The script retrieves the two public inputs, checks their SHA-256 digests, and writes `public/assets/data/missions/stardust/`. Offline, supply `--craft Stardust.glb --shape wild2_cart_full.tab`. Run `node --test scripts/stardust-models.test.mjs` to decode the bundled spacecraft geometry and verify all source texture, position and per-class index bytes.
+
+| Input | Bytes | SHA-256 |
+| --- | ---: | --- |
+| NASA Stardust.glb | 3,800,544 | `1293ce064d66ae0ae288a4278ec2801b22a1a8e4858fe881382c6b1451ab9741` |
+| PDS wild2_cart_full.tab | 1,392,840 | `e3950d0afae8b0c1ede31f64197ec68c215d9814bb41c101158912edbaa61e80` |

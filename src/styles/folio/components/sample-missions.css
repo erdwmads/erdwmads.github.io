@@ -95,11 +95,10 @@
   }
 }
 
-/* The missions: two captions side by side over their beam, the agency behind a vertical fading line at the left, the
-   chosen one in brass. */
+/* Three mission captions share a row. The selected mission has a brass underline. */
 .mission-selector {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin-block-start: var(--ed-space-2);
 }
@@ -675,6 +674,11 @@
   overflow-wrap: anywhere;
 }
 
+.mission-copy-content > [data-mission-additional-source] {
+  display: block;
+  width: fit-content;
+}
+
 .mission-notebook :is(small, time) {
   color: var(--obs-muted);
   font-size: var(--ed-caption);
@@ -847,7 +851,7 @@
 
 .mission-source-columns {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--ed-space-4) var(--grid-gap);
   margin-block: var(--ed-space-4);
 }

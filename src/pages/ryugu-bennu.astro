@@ -11,20 +11,20 @@ import { getPageScripts } from "../data/site";
 const scriptHtml = getPageScripts("ryugu-bennu");
 const sections: [string, string][] = [
   ["missions-title", "Sample-return missions"],
-  ["planetary-title", "Materials & orbits"],
-  ["research-scale-title", "Published microscopy"]
+  ["planetary-title", "Ryugu, Bennu & Orgueil"],
+  ["research-scale-title", "Bennu microscopy"]
 ];
 // Plates I and II: capture dates, credits and reuse terms as recorded in public/assets/img/research-scale/PROVENANCE.md.
 // Both images are shown whole, at their own aspect ratio (no crop or colour change); no-break spaces keep each date
 // on one line.
 ---
 
-<SiteShell title='Ryugu & Bennu | I. Mads Lieu' description='Sample-return missions, orbits, shapes and published microscopy of asteroids Ryugu and Bennu, comparison materials for my Orgueil CI1 research.' current='ryugu-bennu' mainClass='main' path="ryugu-bennu.html" scriptHtml={scriptHtml}>
+<SiteShell title='Returned samples | I. Mads Lieu' description='How Hayabusa2, OSIRIS-REx and Stardust collected samples from Ryugu, Bennu and comet Wild 2, with asteroid comparisons for my Orgueil CI1 research.' current='ryugu-bennu' mainClass='main' path="ryugu-bennu.html" scriptHtml={scriptHtml}>
   <div class="page">
     {/* Version 1's intro with Plates I and II (version 3) beside it in the right column from 1200 px, as small image
         cards under it on narrower screens. */}
-    <Masthead kicker="Comparison materials" title="Ryugu & Bennu">
-      Samples returned from two carbon-rich asteroids provide independent comparisons for the mineral record of water in my <a href="research.html#research-focus-title">Orgueil research</a>. They do not establish Orgueil’s parent body.
+    <Masthead kicker="Comparison materials" title="Returned samples">
+      Hayabusa2 and OSIRIS-REx collected grains from the surfaces of Ryugu and Bennu. Comet Wild 2 shed dust into the cloud around its nucleus, so Stardust could catch grains in flight. The asteroid samples help me compare the mineral record of water in <a href="research.html#research-focus-title">Orgueil</a>. Its parent body remains unknown.
       <div class="plate-pair" slot="aside">
       <Plate label="Plate I" caption={"(162173) Ryugu · Hayabusa2 ONC-T, 26 June 2018"} credit="Image: JAXA, University of Tokyo and collaborators" evidence="literature" evidenceText="Published JAXA mission image. Ryugu is a comparison body, not my sample." ground="night">
         <img src="/assets/img/research-scale/ryugu-jaxa.jpg" width="512" height="512" fetchpriority="high" decoding="async" alt="Asteroid Ryugu seen by Hayabusa2: a dark, top-shaped body with a ridge around its equator." />
@@ -34,7 +34,7 @@ const sections: [string, string][] = [
       </Plate>
       </div>
     </Masthead>
-    <ResearchGuide label="On this page" ariaLabel="Ryugu and Bennu sections" sections={sections} />
+    <ResearchGuide label="On this page" ariaLabel="Returned samples sections" sections={sections} />
     <SampleMissions />
     <PlanetaryExplorer />
     <ResearchScaleJourney />

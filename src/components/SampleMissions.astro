@@ -7,16 +7,16 @@ const first=missions.hayabusa2,stage=first.stages[0];
 ---
 <section class="sample-missions folio" data-sample-missions aria-labelledby="missions-title">
   <p class="kicker"><span class="folio-section__number tabular">01</span> Sample-return missions</p>
-  <h2 id="missions-title">How asteroid samples reach Earth</h2>
-  <EvidenceStatus kind="model">Illustrative reconstruction from published mission records: solar-system paths use heliocentric navigation vectors with enlarged bodies and spacecraft; launch and return paths interpolate published events, and local sampling scenes are illustrative.</EvidenceStatus>
-  <p class="mission-intro">Two journeys, one question: what can returned material tell us about an asteroid? Follow the flight and sampling, then compare the mineral record with Orgueil.</p>
+  <h2 id="missions-title">How the samples were collected</h2>
+  <EvidenceStatus kind="model">These reconstructions use published mission records. Navigation data give the flight paths near Earth and the target bodies. The launch and surface sampling scenes illustrate the sequence of events.</EvidenceStatus>
+  <p class="mission-intro">Follow Hayabusa2 and OSIRIS-REx from launch to sample return. The three Stardust chapters follow its launch, Earth gravity assist and flight through the dust of Wild 2.</p>
   <div class="mission-selector span-full" role="tablist" aria-label="Sample-return mission">
     {Object.values(missions).map((mission,i)=><button type="button" role="tab" data-mission={mission.id} id={'mission-tab-'+mission.id} aria-controls="mission-player" aria-selected={i===0?'true':'false'} tabindex={i===0?0:-1}><span class="mission-agency kicker">{mission.agency}</span><strong>{mission.title}</strong><span>{mission.target} <span aria-hidden="true">·</span> {mission.years}</span></button>)}
   </div>
   <div class="mission-player span-full" id="mission-player" role="tabpanel" aria-labelledby="mission-tab-hayabusa2">
     <details class="mission-story">
       <summary>Mission overview <span aria-hidden="true">·</span> <span data-mission-story-name>{first.title}</span><small>Current phase: <span data-mission-story-phase>Earth to asteroid</span></small></summary>
-      <p class="mission-story-intro">Follow the whole journey. Select a chapter to explore it from the start.</p>
+      <p class="mission-story-intro">Select a chapter to explore it from the start.</p>
       <noscript><p class="mission-story-intro">Chapter selection requires JavaScript. The Hayabusa2 overview and mission sources remain readable.</p></noscript>
       {Object.values(missions).map(mission=><div class="mission-story-phases" data-mission-story-panel={mission.id} hidden={mission.id!==first.id}>
         {missionStory(mission).map((phase,phaseIndex)=><section aria-labelledby={'story-'+mission.id+'-'+phaseIndex}>
@@ -47,7 +47,7 @@ const first=missions.hayabusa2,stage=first.stages[0];
             <aside class="mission-flight-cue" data-mission-flight-cue aria-label="Current motion"><strong data-mission-cue-title></strong><span data-mission-cue-detail></span></aside>
             <aside class="mission-solar-context" data-mission-solar-context hidden aria-label="Location of this Earth encounter in the Solar System">
               <span>Solar context · same encounter</span>
-              <svg viewBox="0 0 220 170" role="img" aria-label="Sun, Earth orbit and target asteroid orbit at the encounter">
+              <svg viewBox="0 0 220 170" role="img" aria-label="Sun, Earth orbit and target orbit at the encounter">
                 <path data-mission-solar-earth-orbit fill="none" stroke="#a4b9d0" stroke-width="1"/>
                 <path data-mission-solar-target-orbit fill="none" stroke="#d5c096" stroke-width="1" opacity=".6"/>
                 <circle cx="110" cy="80" r="7" fill="#e9d0a0"/><text x="120" y="84">Sun</text>
@@ -95,7 +95,7 @@ const first=missions.hayabusa2,stage=first.stages[0];
             <div class="mission-location"><strong data-mission-range></strong><small data-mission-utc></small><details class="mission-orbit-details"><summary>Dimensions &amp; orbit source</summary><small data-mission-dimensions></small><a data-mission-trajectory-source target="_blank" rel="noopener"></a></details></div>
             <div role="group" aria-label="Camera framing"><button type="button" class="button secondary" data-mission-action="both" aria-pressed="true">Distance overview</button><button type="button" class="button secondary" data-mission-action="asteroid" aria-pressed="false">Target close-up</button><button type="button" class="button secondary" data-mission-action="spacecraft" aria-pressed="false">Spacecraft close-up</button></div>
           </div>
-          <div class="mission-range-chart" data-mission-range-chart hidden><div><strong data-mission-range-direction></strong><small data-mission-range-summary></small></div><svg viewBox="0 0 360 70" role="img" aria-label="Source distance from asteroid centre through this chapter"><path class="mission-range-axis" d="M12 5 V60 H348" fill="none"/><path data-mission-range-line fill="none" stroke-width="2"/><circle data-mission-range-dot r="4"/></svg><small>Range from centre · left to right: chapter time</small></div>
+          <div class="mission-range-chart" data-mission-range-chart hidden><div><strong data-mission-range-direction></strong><small data-mission-range-summary></small></div><svg viewBox="0 0 360 70" role="img" aria-label="Range from the target centre over the course of the chapter"><path class="mission-range-axis" d="M12 5 V60 H348" fill="none"/><path data-mission-range-line fill="none" stroke-width="2"/><circle data-mission-range-dot r="4"/></svg><small>Range from centre · chapter time increases to the right</small></div>
           <div class="mission-journey-info" data-mission-journey-info hidden><strong data-mission-journey-range></strong><time data-mission-journey-time></time><p data-mission-journey-note></p><a href="/assets/data/missions/JOURNEY-SOURCES.md" target="_blank" rel="noopener">Trajectory sources &amp; chapter boundaries</a></div>
           <div class="mission-frame" data-mission-frame hidden>
             <div><div class="mission-frame-tabs" role="group" aria-label="Flyby reference frame"><button type="button" class="button secondary" data-mission-action="frame-earth" aria-pressed="true">Relative to Earth</button><button type="button" class="button secondary" data-mission-action="frame-sun" aria-pressed="false">Relative to the Sun</button></div>
@@ -106,7 +106,8 @@ const first=missions.hayabusa2,stage=first.stages[0];
           </div>
           <aside class="mission-copy"><div class="mission-copy-content">
             <p data-mission-description>{stage.description}</p>
-            <a data-mission-source href={stage.source} target="_blank" rel="noopener">{stage.sourceLabel}</a></div><div class="mission-explanation">
+            <a data-mission-source href={stage.source} target="_blank" rel="noopener">{stage.sourceLabel}</a>
+            <a data-mission-additional-source target="_blank" rel="noopener" hidden></a></div><div class="mission-explanation">
             <span class="kicker">What happens</span><p data-mission-detail>{stage.detail}</p>
           </div></aside>
         </div>
@@ -121,12 +122,14 @@ const first=missions.hayabusa2,stage=first.stages[0];
       </div>
     </div>
   </div>
-  <div class="mission-footnote span-full"><p>Earth and asteroid-proximity views preserve physical vehicle sizes. Orbit vectors anchor flyby, rendezvous and departure; event times anchor launch and return. Playback compresses time. Solar-system paths use heliocentric navigation vectors with enlarged bodies and spacecraft; local sampling scenes are illustrative.</p><a class="quiet-link" data-mission-samples href="#observe=1&amp;view=sample&amp;material=ryugu">Inspect the returned samples <span aria-hidden="true">→</span></a></div>
+  <div class="mission-footnote span-full"><p>Playback compresses time. Close-encounter views preserve the relative sizes and distances of the bodies and spacecraft. In the solar-system views, both are enlarged so their paths remain visible.</p><a class="quiet-link" data-mission-samples href="#observe=1&amp;view=sample&amp;material=ryugu"><span data-mission-sample-label>Inspect the Ryugu sample</span> <span aria-hidden="true">→</span></a></div>
   <details class="mission-sources"><summary>Mission sources &amp; model fidelity</summary>
-    <p>Both missions entered heliocentric cruise before returning near Earth about a year later for gravity assist. This was a circuit around the Sun, not a full orbit around Earth. Orbit sources distinguish navigation solutions, reconstructed approach data and mission predictions. The displayed UTC and range follow those vectors. Five-minute samples are interpolated. Launch and return paths interpolate published events, altitudes and entry speeds; they are explanatory paths rather than flight telemetry. Hayabusa2 launch times follow the postflight report; OSIRIS-REx launch times follow the nominal ascent timeline. Spacecraft attitudes, local terrain and recovery-region markers are illustrative.</p>
+    <p>Hayabusa2 and OSIRIS-REx each circled the Sun for about a year before their Earth gravity assists. Stardust took nearly two years. The displayed encounter times and ranges follow each mission’s navigation data. Both Stardust flybys use reconstructions from the NASA Planetary Data System.</p>
+    <p>Launch and return paths interpolate published events and altitudes. Hayabusa2 launch times follow its postflight report. OSIRIS-REx and Stardust ascents follow their respective launch timelines. Spacecraft attitudes, local terrain and recovery-region markers are illustrative.</p>
     <p>During Earth flybys, the globe rotates with the displayed UTC and shares the orbit vectors' inertial frame. Its orientation uses <a href="https://gssc.esa.int/navipedia/index.php/CEP_to_ITRF" target="_blank" rel="noopener">mean sidereal rotation</a> and <a href="https://gssc.esa.int/navipedia/index.php/ICRF_to_CEP" target="_blank" rel="noopener">IAU 1976 precession</a>. UTC approximates UT1; nutation, polar motion and Earth flattening are omitted. This gives geographic context, not a precise ground track.</p>
     <p>The Hayabusa2 return illustration uses its cruciform parachute; its displayed span is illustrative. OSIRIS-REx uses a triconic main parachute with a published nominal diameter of 7.3 m. The return sequence reflects the reported drogue deployment anomaly.</p>
     <p>Hayabusa2 uses a sampler horn and projectile; OSIRIS-REx uses nitrogen-assisted TAGSAM collection. Only the sample capsules land on Earth. The spacecraft continue into space.</p>
+    <p>On Wild 2, warm grey marks terrain reconstructed from overlapping navigation camera images. Slate blue marks the ellipsoid estimate for the unseen surface and the plates joining it to the mapped terrain. The shape model spans approximately 5.36 × 4.28 × 2.74 km along its three axes.</p>
     <div class="mission-source-columns">{Object.values(missions).map(mission=><div><h3>{mission.agency} · {mission.title}</h3><ul>{mission.sources.map(source=><li><a href={source.href} target="_blank" rel="noopener">{source.label}</a></li>)}</ul></div>)}</div>
     <p>OSIRIS-REx spacecraft: NASA / Christopher R. Meaney. Hayabusa2 geometry, deployed TAGSAM movement, local terrain, launch vehicles and parachutes are authored illustrations. The Ryugu and Bennu shapes reuse the public JAXA and NASA meshes used below; added boulders and surface shading are illustrative, not measured surface maps. Earth maps come from the Three.js examples. <a href="/assets/data/missions/SPACECRAFT-CREDITS.md">Spacecraft model credits</a> · <a href="/assets/img/arrival/ASSET-CREDITS.md">Earth map credits</a>.</p>
   </details>

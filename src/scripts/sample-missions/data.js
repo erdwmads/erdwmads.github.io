@@ -1,5 +1,5 @@
 // Historical dates and source event anchors; Earth-flight paths and attitude are explanatory.
-// Scope ends at each original mission's sample return, before extended-mission exploration.
+// The asteroid missions end at sample return. Stardust follows launch through the Wild 2 encounter.
 export const missions = {
   "hayabusa2": {
     "id": "hayabusa2",
@@ -337,6 +337,90 @@ export const missions = {
       {
         "label": "Entry, descent and landing; triconic main parachute (PDF)",
         "href": "https://ntrs.nasa.gov/api/citations/20240014280/downloads/OREX_FM_SciTech2025_v2.pdf"
+      }
+    ]
+  },
+  "stardust": {
+    "id": "stardust",
+    "title": "Stardust",
+    "agency": "NASA",
+    "target": "Wild 2",
+    "years": "1999–2006",
+    "stages": [
+      {
+        "id": "launch",
+        "kind": "launch",
+        "label": "Launch",
+        "date": "7 Feb 1999",
+        "title": "Leaving Cape Canaveral",
+        "purpose": "Follow the Delta II from liftoff into its parking orbit.",
+        "description": "A Delta II lifts Stardust from Launch Complex 17A at Cape Canaveral. The spacecraft carries an aerogel collector for its flight through comet Wild 2.",
+        "detail": "Liftoff was at 21:04:15 UTC. The illustrated ascent ends at the first shutdown of the second-stage engine. From a parking orbit about 185 km above Earth, the rocket later sent Stardust into its first orbit around the Sun.",
+        "source": "https://science.nasa.gov/mission/stardust/",
+        "sourceLabel": "NASA · Launch record",
+        "additionalSource": "https://www.jpl.nasa.gov/news/press_kits/stardust.pdf#page=16",
+        "additionalSourceLabel": "JPL · Planned Delta II ascent (PDF)"
+      },
+      {
+        "id": "earth-gravity-assist",
+        "kind": "flyby",
+        "label": "Earth gravity assist",
+        "date": "15 Jan 2001",
+        "title": "Earth turns the flight path",
+        "description": "Nearly two years after launch, Stardust passes 6,008 km above Earth. Earth’s gravity turns its path and sends it into a larger orbit around the Sun, within reach of Wild 2.",
+        "detail": "JPL reported 6,008 km as the altitude at closest approach. Its advance estimate put Stardust’s speed near 10 km/s relative to Earth. The distance shown in the model is measured from Earth’s centre.",
+        "source": "https://www.jpl.nasa.gov/news/press_kits/stardust-return.pdf#page=7",
+        "sourceLabel": "JPL · Flyby altitude (PDF)",
+        "additionalSource": "https://www.jpl.nasa.gov/news/stardust-prepares-to-pick-up-speed-from-earths-gravity-assist/",
+        "additionalSourceLabel": "JPL · Pre-encounter speed estimate"
+      },
+      {
+        "id": "wild-2-flyby",
+        "kind": "comet-flyby",
+        "label": "Wild 2 flyby",
+        "date": "2 Jan 2004",
+        "title": "Through the dust of Wild 2",
+        "purpose": "Follow the spacecraft past the nucleus with its dust collector open.",
+        "description": "Stardust crosses the coma, the cloud of gas and dust around comet 81P/Wild 2. Grains released from the nucleus strike the collector’s aerogel as the spacecraft flies past.",
+        "detail": "At closest approach Stardust passed about 237 km from the nucleus at a relative speed of 6.1 km/s. The collector was already open on approach. Both the spacecraft and the comet continued around the Sun.",
+        "source": "https://naif.jpl.nasa.gov/pub/naif/pds/data/sdu-c-spice-6-v1.0/sdsp_1000/catalog/mission.cat",
+        "sourceLabel": "NASA PDS · Wild 2 encounter record",
+        "additionalSource": "https://issfd.org/ISSFD_2004/papers/P1100.pdf",
+        "additionalSourceLabel": "JPL navigation team · Flight reconstruction (PDF)"
+      }
+    ],
+    "sources": [
+      {
+        "label": "NASA mission chronology and launch record",
+        "href": "https://science.nasa.gov/mission/stardust/"
+      },
+      {
+        "label": "JPL Delta II ascent profile and parking orbit (PDF)",
+        "href": "https://www.jpl.nasa.gov/news/press_kits/stardust.pdf#page=16"
+      },
+      {
+        "label": "JPL mission history, flyby altitude and aerogel collector (PDF)",
+        "href": "https://www.jpl.nasa.gov/news/press_kits/stardust-return.pdf#page=7"
+      },
+      {
+        "label": "JPL pre-encounter Earth flyby speed estimate",
+        "href": "https://www.jpl.nasa.gov/news/stardust-prepares-to-pick-up-speed-from-earths-gravity-assist/"
+      },
+      {
+        "label": "Wild 2 encounter distance, speed and optical navigation (PDF)",
+        "href": "https://issfd.org/ISSFD_2004/papers/P1100.pdf"
+      },
+      {
+        "label": "NASA PDS mission and encounter record",
+        "href": "https://naif.jpl.nasa.gov/pub/naif/pds/data/sdu-c-spice-6-v1.0/sdsp_1000/catalog/mission.cat"
+      },
+      {
+        "label": "NASA PDS Wild 2 nucleus shape models",
+        "href": "https://pdssbn.astro.umd.edu/holdings/sdu-c-navcam-5-wild2-shape-model-v2.1/data/"
+      },
+      {
+        "label": "NASA PDS archived Stardust flight geometry",
+        "href": "https://naif.jpl.nasa.gov/pub/naif/pds/data/sdu-c-spice-6-v1.0/sdsp_1000/"
       }
     ]
   }

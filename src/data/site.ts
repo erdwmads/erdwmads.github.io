@@ -86,7 +86,7 @@ export const homeStructuredData = {
 // draws a quiet divider where the group changes.
 export const navItems = [
   { href: "research.html", label: "Research", key: "research", group: "research" },
-  { href: "ryugu-bennu.html", label: "Ryugu & Bennu", key: "ryugu-bennu", group: "research" },
+  { href: "ryugu-bennu.html", label: "Returned samples", key: "ryugu-bennu", group: "research" },
   { href: "origins-study.html", label: "Origins", key: "origins", group: "research" },
   { href: "paper-shelf.html", label: "Paper Shelf", key: "paper-shelf", group: "research" },
   { href: "cv.html", label: "CV", key: "cv", group: "personal" },
@@ -104,7 +104,7 @@ export const researchLogGate = {
 export const contentPages = [
   { href: "index.html", title: "Home", key: "home" },
   { href: "research.html", title: "Research", key: "research" },
-  { href: "ryugu-bennu.html", title: "Ryugu & Bennu", key: "ryugu-bennu" },
+  { href: "ryugu-bennu.html", title: "Returned samples", key: "ryugu-bennu" },
   { href: "origins-study.html", title: "Origins", key: "origins" },
   { href: "research-log.html", title: "Research Log", key: "research-log" },
   { href: "paper-shelf.html", title: "Paper Shelf", key: "paper-shelf" },

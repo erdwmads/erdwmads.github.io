@@ -1,7 +1,14 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
 import {missions} from './data.js';import {sampleTrack} from './proximity.js';
 const tracks=JSON.parse(readFileSync(new URL('../../../public/assets/data/missions/ephemeris.json',import.meta.url)));
-test('Earth flyby is a distinct chapter between solar cruise and outbound transfer',()=>{for(const m of Object.values(missions)){const i=m.stages.findIndex(s=>s.id==='flyby');assert.equal(m.stages[i].kind,'flyby');assert.equal(m.stages[i-1].kind,'cruise');assert.equal(m.stages[i+1].kind,'outbound');}});
+test('the asteroid missions have a distinct Earth flyby between solar cruise and outbound transfer',()=>{for(const m of [missions.hayabusa2,missions['osiris-rex']]){const i=m.stages.findIndex(s=>s.id==='flyby');assert.equal(m.stages[i].kind,'flyby');assert.equal(m.stages[i-1].kind,'cruise');assert.equal(m.stages[i+1].kind,'outbound');}});
+test('Stardust has separate Earth gravity assist and comet encounter chapters',()=>{
+ assert.deepEqual(missions.stardust.stages.map(s=>s.kind),['launch','flyby','comet-flyby']);
+ const [,earth,comet]=missions.stardust.stages;
+ assert.match(earth.detail,/6,008 km as the altitude at closest approach/);
+ assert.match(earth.detail,/estimate.*10 km\/s relative to Earth/);
+ assert.match(comet.detail,/237 km from the nucleus.*6\.1 km\/s/);
+});
 for(const id of ['hayabusa2','osiris-rex'])test(id+' source flyby approaches Earth once and departs without impact',()=>{
  const t=tracks[id].earthFlyby,range=p=>Math.hypot(...sampleTrack(t,p).position),start=sampleTrack(t,0),end=sampleTrack(t,1);let min=Infinity,index=-1;
  for(let i=0;i<=1000;i++){const r=range(i/1000);assert(r>6371);if(r<min){min=r;index=i;}}

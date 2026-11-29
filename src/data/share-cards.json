@@ -19,10 +19,10 @@
     },
     "ryugu-bennu.html": {
       "file": "ryugu-bennu.jpg",
-      "title": "Ryugu & Bennu",
+      "title": "Returned samples",
       "picture": { "mask": "backdrops/asteroid-ryugu-mask-1600.webp", "at": "100% 0", "k": 1 },
       "credit": "Asteroid Ryugu: ISAS/JAXA, processed by Anonymsiy, CC BY 4.0, cropped and toned",
-      "alt": "I. Mads Lieu, Ryugu & Bennu: the name and the page title beside a pale toned image of the asteroid Ryugu."
+      "alt": "I. Mads Lieu, Returned samples. The page title appears beside a pale toned image of the asteroid Ryugu."
     },
     "origins-study.html": {
       "file": "origins.jpg",

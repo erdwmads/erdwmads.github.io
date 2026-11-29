@@ -28,14 +28,14 @@ test("the component renders the tag as text and the sentence from its slot", asy
   assert.match(component, /throw new Error/, "an unknown kind must fail the build, not render an empty tag");
 });
 
-test("Ryugu & Bennu label each scene: mission records, the ephemeris model and published microscopy", async () => {
+test("Returned samples labels the mission reconstructions, ephemeris model and published microscopy", async () => {
   const lines = [
     ...statuses(await source("src/components/SampleMissions.astro")),
     ...statuses(await source("src/components/PlanetaryExplorer.astro")),
     ...statuses(await source("src/components/ResearchScaleJourney.astro"))
   ];
   assert.deepEqual(lines.map((line) => line.kind), ["model", "model", "literature"]);
-  assert.match(lines[0].sentence, /^Illustrative reconstruction from published mission records:/);
+  assert.match(lines[0].sentence, /reconstructions use published mission records.*Navigation data give the flight paths.*launch and surface sampling scenes illustrate/i);
   assert.match(lines[1].sentence, /ephemerides/);
   assert.match(lines[1].sentence, /not to scale/);
   assert.match(lines[2].sentence, /not my Orgueil results/);

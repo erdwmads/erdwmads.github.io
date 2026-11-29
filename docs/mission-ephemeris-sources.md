@@ -1,5 +1,24 @@
 # Mission ephemeris source record
 
+## Stardust
+
+`public/assets/data/missions/stardust/tracks.json` contains two windows from the archived Stardust spacecraft navigation kernels. Both use spacecraft ID −29, J2000 equatorial axes, geometric states in km and km/s, and UTC labels. The generator converts UTC to ephemeris time with `naif0012.tls`. Each window uses one spacecraft solution throughout. [NASA PDS Stardust SPICE archive](https://pds.nasa.gov/ds-view/pds/viewDataset.jsp?dsid=SDU-C-SPICE-6-V1.0) · [NAIF kernel descriptions and priority](https://naif.jpl.nasa.gov/pub/naif/pds/data/sdu-c-spice-6-v1.0/sdsp_1000/data/spk/spkinfo.txt).
+
+| Body and UTC interval | Source and cadence | Reconstructed closest approach |
+| --- | --- | --- |
+| Earth (399), 15 January 2001, 08:14:28–14:14:28 | Stardust Navigation OD s01025 in `sdu_l_2001.bsp`, 60 seconds | 11:14:28.350 UTC, 12,376.747 km from Earth's center, 10.3157 km/s |
+| 81P/Wild 2 (1000107), 2 January 2004, 19:15:32–19:27:32 | Optical Navigation flyby reconstruction in `sdu_w2_opnav.bsp`, 2 seconds | 19:21:31.993 UTC, 236.490 km from the nucleus center, 6.1173 km/s |
+
+The Earth encounter remains within orbit solution s01025, identified by the embedded kernel comments. The Earth state relative to the Sun comes from the same kernel's DE405 planetary solution. At each epoch, adding Earth's heliocentric velocity to Stardust's geocentric velocity reproduces the direct heliocentric SPICE state. The spacecraft's heliocentric speed changes from 35.8166 to 37.0717 km/s between the window boundaries. The PDS mission catalog reports a closest altitude of 6,008 km. The animated range measures distance to the center of Earth. [Earth SPK label](https://naif.jpl.nasa.gov/pub/naif/pds/data/sdu-c-spice-6-v1.0/sdsp_1000/data/spk/sdu_l_2001.lbl) · [PDS mission catalog](https://naif.jpl.nasa.gov/pub/naif/pds/data/sdu-c-spice-6-v1.0/sdsp_1000/catalog/mission.cat).
+
+The Wild 2 OPNAV team fitted spacecraft images through the encounter to solve the spacecraft position relative to the nucleus. The kernel authors limit this solution to local encounter geometry. Camera pointing requires the paired attitude kernel. Only the relative position and velocity enter the animated trajectory. The PDS mission catalog reports 19:21:28 UTC, 237 ± 1 km and 6.1 km/s. The optical-navigation range minimum occurs about four seconds later and lies within that distance uncertainty. The twelve-minute chapter stays inside the two-hour OPNAV coverage. [OPNAV kernel label](https://naif.jpl.nasa.gov/pub/naif/pds/data/sdu-c-spice-6-v1.0/sdsp_1000/data/spk/sdu_w2_opnav.lbl) · [PDS mission catalog](https://naif.jpl.nasa.gov/pub/naif/pds/data/sdu-c-spice-6-v1.0/sdsp_1000/catalog/mission.cat).
+
+For an encounter-plane overview, take the unit closest-approach velocity as horizontal, the unit cross product of the closest-approach position and velocity as the plane normal, and complete the orthonormal basis with a cross product. Apply the same fixed rotation to all source vectors in the shot, including the light and any displayed Earth-velocity direction. The center-to-spacecraft vector is `position`; the spacecraft-to-center sightline is its negative. `sunDirectionAtClosestApproach` points from the target toward the Sun. The camera view is an explanatory perspective.
+
+Regenerate with Python 3.11 or later and SpiceyPy using `python scripts/fetch-stardust-tracks.py`. The download cache defaults to the operating system's temporary folder under `stardust-science-kernels`. Set `STARDUST_SPICE_CACHE` to reuse existing kernels. The script verifies three SHA-256 checksums, checks continuous spacecraft coverage, brackets the radial turning points and checks the cubic Hermite interpolation at every interval midpoint against SPICE. The largest midpoint differences are 0.146 m at Earth and 0.004 m at Wild 2. Run `node --test src/scripts/sample-missions/stardust-tracks.test.mjs` to verify the browser interpolation, flyby states and launch chronology.
+
+## Hayabusa2 and OSIRIS-REx
+
 Generated 2026-09-10 with `node scripts/fetch-mission-ephemeris.mjs`. The output is `public/assets/data/missions/ephemeris.json`. All positions are kilometres relative to the stated target center, all velocities are km/s, and timestamps are UTC. Sample spacing is 300 seconds. No light-time or stellar-aberration correction is applied. The JSON contains source URLs, source filenames, frame, time scale, units and provenance labels for each track.
 
 | Mission and phase | UTC interval | Source/provenance | Center range |

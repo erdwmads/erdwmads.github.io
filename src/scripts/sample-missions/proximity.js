@@ -2,9 +2,10 @@
 // Asteroid diameters: Ryugu https://www.hayabusa2.jaxa.jp/science/ryuugu/ ; Bennu https://www.asteroidmission.org/objectives/bennu/
 export const physicalSizes={
  'hayabusa2':{spanM:6,diameterM:900,target:'Ryugu',source:'https://global.jaxa.jp/projects/sas/hayabusa2/index.html'},
+ 'stardust':{spanM:4.8,diameterM:5355,target:'81P/Wild 2',source:'https://www.jpl.nasa.gov/news/press_kits/stardust.pdf'},
  'osiris-rex':{spanM:6.2,diameterM:500,target:'Bennu',source:'https://www.nasa.gov/wp-content/uploads/2016/06/osiris_rex_factsheet5-9.pdf'}
 };
-export const isProximity=kind=>kind==='rendezvous'||kind==='depart'||kind==='flyby';
+export const isProximity=kind=>kind==='rendezvous'||kind==='depart'||kind==='flyby'||kind==='comet-flyby';
 export const physicalScale=(nativeSpan,metres)=>metres/1000/nativeSpan;
 export function sampleTrack(track,p){
  p=Number.isFinite(p)?Math.max(0,Math.min(1,p)):0;

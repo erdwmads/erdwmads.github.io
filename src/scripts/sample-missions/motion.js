@@ -34,6 +34,8 @@ export function releasePaths(p){
  return {craft,capsule,separated:p>=.28};
 }
 export function phaseLabel(kind,p,id){
+ if(kind==='comet-flyby')return Math.abs(p-.5)<.001?'Closest approach to Wild 2':p<.5?'Approaching Wild 2':'Receding from Wild 2';
+ if(kind==='launch'&&id==='stardust')return p<.45?'Delta II ascent':p<1?'Upper stage to parking orbit':'Parking orbit insertion';
  if(kind==='sample')return p<.46?'Controlled descent':p<=.57?(id==='hayabusa2'?'Projectile sampling':'Nitrogen-assisted sampling'):'Back-away and ascent';
  if(kind==='impact')return p<.4?'Impactor descent':p<.6?'Impact and excavation':'Fresh ejecta on the surface';
  if(kind==='return')return p<.28?'Earth approach':'Capsule released · spacecraft diverts';
@@ -45,4 +47,4 @@ export function phaseLabel(kind,p,id){
  if(kind==='outbound')return 'Onward transfer to '+(id==='hayabusa2'?'Ryugu':'Bennu');
  return {rendezvous:'Surveying the asteroid',depart:'Leaving with samples'}[kind]||'';
 }
-export const durations={launch:18,cruise:10,flyby:12,outbound:10,rendezvous:9,sample:9,impact:8,stow:9,depart:9,return:12,landing:12};
+export const durations={'comet-flyby':12,launch:18,cruise:10,flyby:12,outbound:10,rendezvous:9,sample:9,impact:8,stow:9,depart:9,return:12,landing:12};

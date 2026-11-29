@@ -8,6 +8,7 @@ try{
  const failure=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
  await failure.addInitScript(()=>sessionStorage.setItem('mads-cosmic-arrival-v1','done'));
  await failure.route('**/assets/data/missions/ephemeris.packed.json',r=>r.abort());
+ await failure.route('**/assets/data/missions/stardust/tracks.json',r=>r.abort());
  await failure.goto(base+'/ryugu-bennu.html',{waitUntil:'networkidle'});
  await failure.locator('[data-mission-viewport]').scrollIntoViewIfNeeded();
  await failure.waitForFunction(()=>document.querySelector('[data-sample-missions]').dataset.ready==='error',null,{timeout:60000});
@@ -40,7 +41,8 @@ try{
  for(const id of Object.keys(missions)){
   await page.evaluate(id=>sampleMissions.choose(id),id);await ready();
   for(const p of [0,.5,1]){
-   await page.evaluate(p=>sampleMissions.select(4,p),p);
+   const index=missions[id].stages.findIndex(s=>s.kind==='rendezvous'||s.kind==='comet-flyby');
+   await page.evaluate(([i,p])=>sampleMissions.select(i,p),[index,p]);
    const utc=page.locator('[data-mission-utc]');assert(await utc.isVisible());
    const state=await page.evaluate(()=>sampleMissions.state);assert.equal(await utc.innerText(),state.proximity.time.slice(0,19).replace('T',' ')+' UTC');
   }

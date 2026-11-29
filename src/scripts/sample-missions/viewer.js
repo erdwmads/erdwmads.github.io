@@ -79,7 +79,7 @@ export function createViewer(host,{signal,onTick,onReady,onError}){
  function drawInset(){
   // In the distance overview both bodies are dots at true scale, so each gets its own close-up.
   const f=world?.earth(),physical=world?.proximity(),active=!!f||!!physical&&physical.kind!=='flyby',overview=active&&!f&&focus==='both';inset.hidden=!active;targetInset.hidden=!overview;legend.hidden=!(physical&&focus==='both');if(!active)return;
-  inset.querySelector('span').textContent=f?(context==='earth'?'Capsule · separate close-up':'Earth context'):focus==='spacecraft'?'Target · separate close-up':'Probe · separate close-up';
+  inset.querySelector('span').textContent=f?(context==='earth'?(f.kind==='launch'?'Launch vehicle · separate close-up':'Capsule · separate close-up'):'Earth context'):focus==='spacecraft'?'Target · separate close-up':'Probe · separate close-up';
   const shot=f?earthFlightShot(f,context==='earth'?'detail':'earth',1):proximityShot(physical,focus==='spacecraft'?'asteroid':'spacecraft',1);aimInset(shot);
   const anchors=f?[[0,-6371,0],f.positionKm]:[physical.targetPosition||[0,0,0],physical.position];
   ['target','vehicle'].forEach((name,i)=>{const label=inset.querySelector('[data-inset-'+name+']'),point=new T.Vector3(...anchors[i]).project(insetCamera);label.hidden=!f||context==='earth';label.textContent=i===0?(f?'Earth':physical.kind==='flyby'?'Earth':missions[mission].target):'Vehicle';label.style.left=Math.max(4,Math.min((point.x*.5+.5)*inset.clientWidth-14,inset.clientWidth-40))+'px';label.style.top=Math.max(4,Math.min((-point.y*.5+.5)*inset.clientHeight+7,inset.clientHeight-34))+'px';});

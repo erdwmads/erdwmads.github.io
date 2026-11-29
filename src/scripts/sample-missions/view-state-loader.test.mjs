@@ -6,7 +6,7 @@ import {missions} from './data.js';
 import {validateView,viewFromViewer,parseViewHash,viewURL,readSession,writeSession,restoreView} from './view-state.js';
 const source=await readFile(new URL('./loader.js',import.meta.url),'utf8');
 const section=(a,b)=>source.slice(source.indexOf(a),source.indexOf(b));
-const ready=source.match(/onReady:\(\)=>\{(.*?)\},\n    onError/)[1];
+const ready=source.match(/onReady:\(\)=>\{(.*?)\},\r?\n    onError/)[1];
 const first={mission:'hayabusa2',stage:4,progress:.43,playing:false,reference:'earth',context:'detail',focus:'spacecraft',cutaway:false};
 function harness(){
  const nodes=new Map(),events=[];let stored;

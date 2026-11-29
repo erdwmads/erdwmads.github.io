@@ -29,9 +29,9 @@ export type DetailPart = string | { struck: string };
 export const explore: readonly { number: string; title: string; href: string; detail: readonly DetailPart[] }[] = [
   {
     number: "01",
-    title: "Ryugu & Bennu",
+    title: "Returned samples",
     href: "ryugu-bennu.html",
-    detail: ["Sample-return missions and published microscopy of asteroids Ryugu and Bennu, read as comparison materials."]
+    detail: ["Surface grains from Ryugu and Bennu, and dust captured as Stardust flew past comet Wild 2."]
   },
   {
     number: "02",

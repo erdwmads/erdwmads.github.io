@@ -51,7 +51,7 @@ try {
   await soft.goto(`${base}/index.html`,{waitUntil:'networkidle'});
   const share=encodeObservation({material:'ryugu',view:'sample',day:614},`${base}/ryugu-bennu.html`);
   await soft.locator('.nav a[href="ryugu-bennu.html"]').evaluate((link,href)=>link.href=href,share);
-  await soft.locator('.nav a').filter({hasText:'Ryugu & Bennu'}).first().click();
+  await soft.locator('.nav a').filter({hasText:'Returned samples'}).first().click();
   await soft.waitForFunction(()=>document.querySelector('[data-share-status]')?.textContent==='Saved observation restored');
   assert.equal(await soft.locator('.planetary').getAttribute('data-mode'),'sample');
   assert.equal(await soft.locator('.planetary').getAttribute('data-active-material'),'ryugu');

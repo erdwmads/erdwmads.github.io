@@ -63,9 +63,29 @@ async function asteroid(id,signal){
  object.traverse(o=>{if(o.isMesh){for(const m of [o.material].flat())m?.dispose();o.material=rockMaterial(id==='ryugu'?0x454846:0x474542);o.castShadow=true;o.receiveShadow=true;}});
  augmentAsteroid(unit,id);return unit;
 }
+function configureDepth(group){
+ // Custom 3D effects must write the same logarithmic depth as the physical meshes.
+ const depthMaterials=new Set();group.traverse(o=>{for(const m of [o.material].flat())if(m?.isShaderMaterial)depthMaterials.add(m);});
+ for(const m of depthMaterials){
+  m.vertexShader='#include <common>\n#include <logdepthbuf_pars_vertex>\n'+m.vertexShader.trim().replace(/}$/, '\n#include <logdepthbuf_vertex>\n}');
+  m.fragmentShader='#include <logdepthbuf_pars_fragment>\n'+m.fragmentShader.replace(/void main\(\)\s*{/, 'void main(){\n#include <logdepthbuf_fragment>\n');
+ }
+}
+const asteroidMissions = new Map([
+ ['hayabusa2', {body:'ryugu', name:'Hayabusa2'}],
+ ['osiris-rex', {body:'bennu', name:'OSIRIS-REx'}],
+]);
+
 export async function createMissionScene(id,signal){
+ if(id==='stardust'){
+  const {createStardustScene}=await import('./stardust-scene.js');
+  signal.throwIfAborted();
+  return createStardustScene(signal,{makeEarth,disposeGraph,configureDepth});
+ }
+ const profile=asteroidMissions.get(id);
+ if(!profile)throw new RangeError('Unknown sample-return mission: '+id);
  const loader=new T.TextureLoader();
- const results=await Promise.allSettled([createSpacecraft(id),asteroid(id==='hayabusa2'?'ryugu':'bennu',signal),loader.loadAsync('/assets/img/arrival/earth-day.jpg'),loader.loadAsync('/assets/img/arrival/earth-clouds.png'),loadPackedJson('/assets/data/missions/ephemeris.packed.json',signal,'Mission trajectory unavailable'),loadPackedJson('/assets/data/missions/journey.packed.json',signal,'Solar journey unavailable')]);
+ const results=await Promise.allSettled([createSpacecraft(id),asteroid(profile.body,signal),loader.loadAsync('/assets/img/arrival/earth-day.jpg'),loader.loadAsync('/assets/img/arrival/earth-clouds.png'),loadPackedJson('/assets/data/missions/ephemeris.packed.json',signal,'Mission trajectory unavailable'),loadPackedJson('/assets/data/missions/journey.packed.json',signal,'Solar journey unavailable')]);
  if(signal.aborted||results.some(r=>r.status==='rejected')){
   for(const r of results)if(r.status==='fulfilled'){if(r.value?.isTexture)r.value.dispose();else disposeGraph(r.value.group||r.value);}
   throw results.find(r=>r.status==='rejected')?.reason||new DOMException('Disposed','AbortError');
@@ -147,7 +167,7 @@ export async function createMissionScene(id,signal){
    sun.visible=earth.visible=body.visible=route.visible=craft.group.visible=true;sun.scale.setScalar(.24);earth.scale.setScalar(.075);earth.position.set(...transfer.earth);body.scale.setScalar(.07);body.position.set(...transfer.asteroid);
    craft.group.position.set(...transfer.craft);craft.group.scale.setScalar(.035);
    Object.entries(solarRoutes).forEach(([name,r])=>r.group.visible=name===kind);solarRoutes[kind].trail.geometry.setDrawRange(0,Math.max(1,transfer.travelledCount));
-   addLabel('Sun',sun.position);addLabel(kind==='cruise'?'Earth · return for flyby':'Earth · flyby completed',earth.position);addLabel(sizes.target+(kind==='outbound'?' · destination':''),body.position);addLabel(id==='hayabusa2'?'Hayabusa2':'OSIRIS-REx',craft.group.position);
+   addLabel('Sun',sun.position);addLabel(kind==='cruise'?'Earth · return for flyby':'Earth · flyby completed',earth.position);addLabel(sizes.target+(kind==='outbound'?' · destination':''),body.position);addLabel(profile.name,craft.group.position);
   }else if(isProximity(kind)){
    const view=proximityViews[kind],sample=sampleTrack(view.track,p),position=new T.Vector3(...sample.position).applyQuaternion(view.rotation),velocity=new T.Vector3(...sample.velocity).applyQuaternion(view.rotation);
    const target=kind==='flyby'?'Earth':sizes.target,diameterM=kind==='flyby'?12742000:sizes.diameterM;
@@ -166,13 +186,13 @@ export async function createMissionScene(id,signal){
    locatorGeometry.attributes.position.setXYZ(0,...targetPosition.toArray());locatorGeometry.attributes.position.setXYZ(1,position.x,position.y,position.z);locatorGeometry.attributes.position.needsUpdate=true;locatorGeometry.computeBoundingSphere();
    proximityState={position:position.toArray(),velocity:velocity.toArray(),rangeKm:Math.hypot(...sample.position),rangeRateKmS:sample.position.reduce((sum,x,i)=>sum+x*sample.velocity[i],0)/Math.hypot(...sample.position),targetPosition:targetPosition.toArray(),extent,center,diameterKm:diameterM/1000,spanKm:sizes.spanM/1000,kind,time:sample.time,rangeHistory:view.track.samples.map(s=>Math.hypot(...s.position)),source:view.track.source,sourceLabel:view.track.sourceLabel,dataKind:view.track.dataKind,target};
    addLabel(target+(kind==='flyby'?' · 12,742 km':' · ~'+diameterM+' m'),targetPosition);
-   addLabel((id==='hayabusa2'?'Hayabusa2':'OSIRIS-REx')+' · '+sizes.spanM+' m span',position);
+   addLabel((profile.name)+' · '+sizes.spanM+' m span',position);
   }else if(kind==='sample'){
    ground.visible=craft.group.visible=true;craft.setSampling(true);craft.setSamplingCutaway?.(cutaway);
    const scale=.9,tip=craft.samplerTip;craft.group.scale.setScalar(scale);craft.group.position.set(-tip.x*scale,samplingClearance(p,id)-tip.y*scale,-tip.z*scale);
    const contact=p>=.46&&p<=.57;
    addLabel(contact?(id==='hayabusa2'?'Sampler horn contact':'TAGSAM contact'):'Sampling target',new T.Vector3(0,.2,0));
-   addLabel(id==='hayabusa2'?'Hayabusa2':'OSIRIS-REx',craft.group.position);
+   addLabel(profile.name,craft.group.position);
    // The second touchdown sampled ejecta north of the SCI crater; keep the crater marked in view.
    if(stageId==='touchdown-2'){followGround(craterRing,terrain.markers.sciImpact,sciLayout.rimRadius);addLabel('SCI crater · 20 m south',terrain.markers.sciImpact);}
    const sampling=samplingState(p,id);projectile.visible=sampling.projectileVisible;projectile.position.set(0,sampling.projectileY,0);
@@ -214,12 +234,7 @@ export async function createMissionScene(id,signal){
   }
   group.updateMatrixWorld(true);
  }
- // Custom 3D effects must write the same logarithmic depth as the physical meshes.
- const depthMaterials=new Set();group.traverse(o=>{for(const m of [o.material].flat())if(m?.isShaderMaterial)depthMaterials.add(m);});
- for(const m of depthMaterials){
-  m.vertexShader='#include <common>\n#include <logdepthbuf_pars_vertex>\n'+m.vertexShader.trim().replace(/}$/, '\n#include <logdepthbuf_vertex>\n}');
-  m.fragmentShader='#include <logdepthbuf_pars_fragment>\n'+m.fragmentShader.replace(/void main\(\)\s*{/, 'void main(){\n#include <logdepthbuf_fragment>\n');
- }
+ configureDepth(group);
  update('launch',0,'launch');
  return {group,update,labels:()=>labels,kind:()=>currentKind,proximity:()=>proximityState,journey:()=>journeyState,flyby:()=>frameState,earth:()=>earthFlight.state(),contextHelpers(visible){if(earthFlight.state())earthFlight.helpers(visible);if(proximityState){proximityRoutes[currentKind].visible=proximityTrails[currentKind].visible=locators.visible=visible;rangeLink.visible=visible&&currentKind!=='flyby';}}};
 }
