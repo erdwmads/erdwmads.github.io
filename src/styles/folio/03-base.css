@@ -10,6 +10,19 @@ html {
   scroll-padding-top: var(--header-clearance);
 }
 
+/* The root's scrollbar in the theme (2026-11-29): a quiet thumb (the 3:1 control border) on a track of the ground, so
+   it returns to the gutter the entrance kept dark with little change. Inner scrollers keep the browser's, forced
+   colours the system's. */
+@media (forced-colors: none) {
+  html {
+    scrollbar-color: var(--obs-control-border) var(--obs-paper);
+  }
+
+  body {
+    scrollbar-color: auto;
+  }
+}
+
 /* Version 1's text: Montserrat 16 px on a 1.7 line (15.5 px on phones). No synthesised bold or italic: Montserrat has
    weights 400 to 800 and no italic file, so italic text is drawn upright. */
 body {

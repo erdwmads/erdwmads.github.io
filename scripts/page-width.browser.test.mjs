@@ -8,7 +8,9 @@
 // the scene's night (the first-paint style in SiteShell.astro), never a strip of the page ground, and the scene and
 // the sky still reach the gutter. In a tall window, where Contact and the 404 page are no taller than the window, the
 // root keeps its scrollbar (overflow-y: scroll), so soft navigation between short and long pages moves nothing. On a
-// phone (overlay scrollbars) the width is the window's throughout.
+// phone (overlay scrollbars) the width is the window's throughout. Once the lock lifts the root's scrollbar takes the
+// theme (2026-11-29): its track is the ground, so in Space the strip stays near the entrance's night, and its thumb
+// the control border; scrollers inside keep the browser's, forced colours the system's.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
@@ -87,7 +89,35 @@ try {
       const shot = await fresh.screenshot({ clip: { x: width - scrollbar, y: Math.round(height / 2), width: scrollbar, height: 1 }, scale: 'css' });
       const colour = await fresh.evaluate(async png => { const i = new Image(); i.src = 'data:image/png;base64,' + png; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = 1; const g = c.getContext('2d'); g.drawImage(i, 0, 0); return [...g.getImageData(Math.floor(i.width / 2), 0, 1, 1).data.slice(0, 3)]; }, shot.toString('base64'));
       assert.ok(colour.every((v, k) => Math.abs(v - [10, 15, 26][k]) <= 3), `${label}: the gutter shows the scene's night (rgb ${colour})`);
+      await fresh.keyboard.press('Escape');
+      await fresh.waitForFunction(() => !document.querySelector('#cosmic-arrival').open, null, { timeout: 5000 });
     }
+    // Once the lock lifts the scrollbar returns in the theme's colours (03-base.css, 2026-11-29): a track of the ground,
+    // so in Space the strip keeps nearly the entrance's night and only the thumb is new, and a thumb in the control
+    // border. Only the root's scrollbar (body resets it for the scrollers inside), and the system's in forced colours.
+    await fresh.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await fresh.waitForTimeout(300);
+    const theming = await fresh.evaluate(() => {
+      const probe = document.createElement('i'); document.body.append(probe);
+      const read = value => { probe.style.color = value; return getComputedStyle(probe).color; };
+      const tokens = { paper: read('var(--obs-paper)'), border: read('var(--obs-control-border)') }; probe.remove();
+      return { ...tokens, root: getComputedStyle(document.documentElement).scrollbarColor, body: getComputedStyle(document.body).scrollbarColor };
+    });
+    assert.equal(theming.root, `${theming.border} ${theming.paper}`, `${label}: the root's scrollbar takes the control border on the ground`);
+    assert.equal(theming.body, 'auto', `${label}: scrollers inside keep the browser's scrollbar`);
+    const strip = await fresh.screenshot({ clip: { x: width - scrollbar, y: 0, width: scrollbar, height } });
+    const column = await fresh.evaluate(async png => { const i = new Image(); i.src = 'data:image/png;base64,' + png; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); const d = g.getImageData(Math.floor(i.width / 2), 0, 1, i.height).data; const rows = []; for (let y = 0; y < i.height; y++) rows.push([d[y * 4], d[y * 4 + 1], d[y * 4 + 2]]); return rows; }, strip.toString('base64'));
+    const rgb = text => text.match(/\d+/g).slice(0, 3).map(Number);
+    const distance = (a, b) => Math.max(...a.map((v, k) => Math.abs(v - b[k])));
+    const lower = column.slice(Math.round(column.length * .6), Math.round(column.length * .9));
+    const track = lower.sort((a, b) => a.reduce((s, v) => s + v, 0) - b.reduce((s, v) => s + v, 0))[lower.length >> 1];
+    const thumb = Math.min(...column.map(px => distance(px, rgb(theming.border))));
+    assert.ok(distance(track, rgb(theming.paper)) <= 3, `${label}: the scrollbar's track is the ground (rgb ${track} vs ${theming.paper})`);
+    assert.ok(thumb <= 6, `${label}: the thumb is drawn in the control border (closest ${thumb} levels away)`);
+    if (theme === 'space') assert.ok(distance(track, [10, 15, 26]) <= 12, `${label}: the track stays near the entrance's night (rgb ${track})`);
+    await fresh.emulateMedia({ forcedColors: 'active' });
+    assert.equal(await fresh.evaluate(() => getComputedStyle(document.documentElement).scrollbarColor), 'auto', `${label}: forced colours keep the system's scrollbar`);
+    await fresh.emulateMedia({ forcedColors: 'none' });
     await fresh.close();
     assert.deepEqual(errors, [], `${label}: page errors`);
     console.log(`${label}: scrollbar ${scrollbar} px, layout ${samples[0].layout} px throughout (${samples.length} samples), anchors: name ${names[0]}, nav ${samples[0].nav}, brand ${samples[0].brand}, sheet ${samples[0].sheet}`);
@@ -121,7 +151,7 @@ try {
   while (Date.now() - started < 9000) { const s = await page.evaluate(snapshot); widths.add(s.layout); assert.ok(!s.overflow, 'phone: no sideways scroll'); await page.waitForTimeout(100); }
   assert.deepEqual([...widths], [390], `phone: the page keeps the window's width (${[...widths]})`);
   await phone.close();
-  console.log('Page width passed: the gutter is reserved, so nothing moves when the entrance closes or between pages; the empty gutter is night under the entrance; phones unchanged.');
+  console.log('Page width passed: the gutter is reserved, so nothing moves when the entrance closes or between pages; the empty gutter is night under the entrance and the scrollbar returns in the theme (a track of the ground); phones unchanged.');
 } finally {
   await browser.close();
 }

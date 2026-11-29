@@ -12,6 +12,11 @@
   background: var(--obs-plate-night);
 }
 
+/* An opaque plate: no UA backdrop to vanish at close() (a tone step, 2026-11-29). */
+.arrival::backdrop {
+  background: transparent;
+}
+
 .arrival-universe,
 .arrival-universe canvas,
 .celestial-labels {
@@ -22,8 +27,11 @@
   height: 100%;
 }
 
+/* Labels, words and name fade every frame (solar.js, entry.js): own layers, so no fade repaints a halo; a closed
+   dialog draws none (2026-11-29). */
 .celestial-labels {
   pointer-events: none;
+  will-change: opacity;
 }
 
 .celestial-labels span {
@@ -47,6 +55,7 @@
   /* No ground under the words (2026-11-29): the dust passes behind them; the halo of --obs-arrival-shadow, hugging the
      glyphs, keeps them legible over the brightest dust. */
   text-shadow: var(--obs-arrival-shadow);
+  will-change: opacity;
 }
 
 /* Short screens: just over the bottom bar. */
@@ -63,6 +72,7 @@
   font: 400 var(--ed-name)/1 var(--type-name);
   letter-spacing: -.02em;
   opacity: 0;
+  will-change: opacity;
 }
 
 /* The imprint in the one label style; "Interface 2046" word for word. */

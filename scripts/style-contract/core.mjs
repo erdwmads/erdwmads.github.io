@@ -21,6 +21,15 @@ export const contract = [
     has: ["html.cosmic-arrival-active", "html.mission-lightbox-open", "body.mission-lightbox-open", "html.obs-presenting", "html.mineral-atlas-open"].map((name) => rule(name, "overflow: hidden"))
   },
   {
+    name: "the root's scrollbar takes the theme (2026-11-29): a quiet thumb in the 3:1 control border on a track of the ground, the root's alone (scrollers inside keep the browser's), the system's in forced colours, and the browser's width, so the page keeps one width",
+    has: [
+      rule("html", "overflow-y: scroll", { media: null }),
+      rule("html", "scrollbar-color: var(--obs-control-border) var(--obs-paper)", { media: "(forced-colors: none)" }),
+      rule("body", "scrollbar-color: auto", { media: "(forced-colors: none)" })
+    ],
+    lacks: [rule("html", "scrollbar-width"), rule("body", "scrollbar-width"), rule("html", "scrollbar-color", { media: null })]
+  },
+  {
     name: "a closed dialog never displays",
     has: [rule("dialog:not([open])", "display: none")]
   },

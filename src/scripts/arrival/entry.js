@@ -20,13 +20,16 @@ if(gate){
  const quiet=()=>reduced.matches||Boolean(navigator.connection?.saveData);
  const allowed=()=>{try{return !quiet()&&localStorage.getItem('madsAmbientFxEnabled')!=='0';}catch{return !quiet();}};
  const syncReplay=()=>{const hidden=active||!isHome()||!allowed();for(const button of replays)button.hidden=hidden;};
- for(const [name,icon] of [['next',ArrowRight],['replay',RotateCcw]])document.querySelector(`[data-arrival-icon="${name}"]`).append(createElement(icon,{'aria-hidden':'true'}));
+ // The icons are in the page from the build (CosmicArrival.astro); fill a slot only if it is still empty.
+ for(const [name,icon] of [['next',ArrowRight],['replay',RotateCcw]]){const slot=document.querySelector(`[data-arrival-icon="${name}"]`);if(slot&&!slot.firstElementChild)slot.append(createElement(icon,{'aria-hidden':'true'}));}
  function finish(restarting){
   // The inline Skip handler may already have closed the dialog, so an active run also counts as shown.
   const shown=gate.open||active;
   serial++;active=false;cancelAnimationFrame(frame);clearTimeout(timer);clearTimeout(window.cosmicArrivalFallback);
-  scene?.dispose();scene=null;gate.close();gate.style.opacity='0';gate.dataset.state='complete';
-  root.classList.remove('cosmic-arrival-active');syncReplay();
+  // The class comes off before close(), so the one whole-page restyle that close() forces covers both changes (two
+  // restyles in the closing frame made the hand-over stutter, 2026-11-29).
+  root.classList.remove('cosmic-arrival-active');
+  scene?.dispose();scene=null;gate.close();gate.style.opacity='0';gate.dataset.state='complete';syncReplay();
   // The skip link follows the dialog, so after the first close the next Tab reaches it; after a replay, focus returns to Replay.
   const focused=document.activeElement;
   if(shown&&restarting!==true&&replayed&&!replaySource.hidden&&replaySource.getClientRects().length&&(!focused||focused===document.body||gate.contains(focused)))replaySource.focus({preventScroll:true});

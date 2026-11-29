@@ -329,6 +329,24 @@ export const contract = [
     }
   },
   {
+    name: "the entrance hands over without a stutter or a tone step (owner, 2026-11-29): the dialog, an opaque plate, has no backdrop of its own (the browser's 10 % black one vanished at close()), and the title, the name and the sky labels, whose opacity the scene writes every frame, are compositor layers, so a fade never repaints their halo; the scripts take the entrance class off before the dialog closes, so the closing frame restyles the page once",
+    has: [
+      rule(".arrival::backdrop", "background: transparent", { media: null }),
+      rule(".arrival-signature", "will-change: opacity", { media: null }),
+      rule(".arrival-name", "will-change: opacity", { media: null }),
+      rule(".celestial-labels", "will-change: opacity", { media: null })
+    ],
+    check(_source, { read }) {
+      const entry = read("src/scripts/arrival/entry.js");
+      const finish = entry.slice(entry.indexOf("function finish("), entry.indexOf("function draw("));
+      const off = finish.indexOf("root.classList.remove('cosmic-arrival-active')");
+      assert.ok(off >= 0 && off < finish.indexOf("gate.close()"), "entry.js finish() takes the class off before gate.close()");
+      const inline = read("src/scripts/inline/arrival-gate.js");
+      assert.ok(inline.includes("const release=()=>{document.documentElement.classList.remove('cosmic-arrival-active');gate.close();};"), "the inline opener takes the class off before it closes the dialog");
+      assert.ok(inline.includes("cosmicArrivalFallback=setTimeout(()=>{release();") && inline.includes("addEventListener('click',release)"), "the inline 3 s fallback and Skip both release that way");
+    }
+  },
+  {
     name: "the closed entrance dialog never displays and its canvas fills it",
     has: [
       rule("dialog:not([open])", "display: none", { media: null }),
@@ -517,6 +535,9 @@ export const contract = [
       const script = read("public/assets/js/observatory-interactions.js");
       assert.match(script, /classList\.add\('backdrop-ready'\)/, "observatory-interactions.js sets html.backdrop-ready");
       assert.match(script, /addEventListener\('load', showBackdrop/, "after the load event");
+      // While the entrance is open the class comes at load, not after an idle wait (2026-11-29: the wait ended as the
+      // scene's clock started, and the comet print's decode froze the scene's first frame).
+      assert.ok(script.includes("const showBackdrop = () => root.classList.contains('cosmic-arrival-active') ? addBackdrop() : (window.requestIdleCallback || setTimeout)(addBackdrop, { timeout: 1200 });"), "at load while the entrance is open, else after an idle wait");
     }
   },
   {

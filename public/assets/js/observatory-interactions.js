@@ -127,8 +127,12 @@
   reduced.addEventListener('change', clearEdge);
 
   // Backdrops (components/backdrop.css): Bennu waits until the page has loaded and the browser is idle, so its image
-  // never shares the first requests with the page's own largest image; then it fades in. Once per document.
-  const showBackdrop = () => (window.requestIdleCallback || setTimeout)(() => root.classList.add('backdrop-ready'), { timeout: 1200 });
+  // never shares the first requests with the page's own largest image; then it fades in. Once per document. While the
+  // entrance is open (2026-11-29) it comes at load instead: preparing the scene leaves no idle time until the scene's
+  // clock starts, so an idle wait landed the Home comet print's decode in the scene's first frame (a 50-230 ms freeze);
+  // at load the print decodes behind the opaque dialog.
+  const addBackdrop = () => root.classList.add('backdrop-ready');
+  const showBackdrop = () => root.classList.contains('cosmic-arrival-active') ? addBackdrop() : (window.requestIdleCallback || setTimeout)(addBackdrop, { timeout: 1200 });
   if (document.readyState === 'complete') showBackdrop();
   else window.addEventListener('load', showBackdrop, { once: true });
 
