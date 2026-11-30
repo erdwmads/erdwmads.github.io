@@ -167,11 +167,11 @@
     window.dispatchEvent(new CustomEvent(name, { detail }));
   }
 
-  function beginSoftNav(url) {
+  function beginSoftNav(url, headerLink) {
     softNavToken += 1;
     stopContentAnimation();
     const token = softNavToken;
-    const detail = { url };
+    const detail = { url, headerLink };
     document.documentElement.classList.add("mads-soft-nav-active");
     document.body.classList.add("mads-soft-nav-active");
     document.querySelector('main')?.setAttribute('aria-busy', 'true');
@@ -291,8 +291,8 @@
     return shellAssets(nextDoc, url).some(href => !loaded.has(href));
   }
 
-  async function navigate(url, pushState, restoreY) {
-    const token = beginSoftNav(url);
+  async function navigate(url, pushState, restoreY, headerLink) {
+    const token = beginSoftNav(url, headerLink);
     let pageName = pageNameFromUrl(url);
 
     try {
@@ -363,7 +363,7 @@
       // 2026-11-30); every other arrival focuses the page's h1, as before.
       const heading=(restoreY===undefined&&target&&(target.matches('h1,h2,h3,h4')?target:target.querySelector('h2,h3,h4')||target))||nextMain.querySelector('h1')||nextMain;
       if(!heading.matches('a[href],button,input,select,textarea,[tabindex]'))heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});
-      dispatchSoftNavEvent("mads:soft-nav-ready", { url, pageName });
+      dispatchSoftNavEvent("mads:soft-nav-ready", { url, pageName, headerLink });
       await fadeContent(nextMain, 1, 260);
     } catch {
       if (token === softNavToken) window.location.href = url;
@@ -384,6 +384,7 @@
 
     // A page that keeps its own state in the address (Paper Shelf's ?q=) is a new visit when the link names another
     // state, so the header's Paper Shelf opens the whole shelf (owner, 2026-11-30).
+    const headerLink = link.closest('header') ? link : null;
     if(documentKey(target.href)===renderedDocument&&target.search===location.search){
       cancelPendingNavigation();
       if(!target.hash){
@@ -392,13 +393,14 @@
         window.scrollTo({top:0,behavior:reducedMotion.matches?'instant':'smooth'});
         const heading=document.querySelector('main h1');
         heading?.setAttribute('tabindex','-1');heading?.focus({preventScroll:true});
+        if (headerLink) dispatchSoftNavEvent('mads:header-reselect', { headerLink });
       }
       return;
     }
     if(!softNavPages.has(pageNameFromUrl(target.href)))return;
     event.preventDefault();
     history.replaceState({...history.state,madsScrollY:scrollY},"",location.href);
-    navigate(target.href, true);
+    navigate(target.href, true, undefined, headerLink);
   });
 
   window.addEventListener("popstate", (event) => {

@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {loadStardustModels} from './stardust-models.js';
 import {sampleEncounter} from './stardust-tracks.js';
+import {closestApproach} from './proximity.js';
 import {createCollector,drawCaptureSection} from './stardust-collector.js';
 import {makeStardustReturn} from './stardust-return.js';
 import {makeStardustLaunch} from './stardust-launch.js';
@@ -39,6 +40,7 @@ function encounterView(track, sunFrame=false) {
   const extent=box.getSize(new T.Vector3()).length();
   const center=box.getCenter(new T.Vector3()).toArray();
   const rangeHistory=track.samples.map(s=>Math.hypot(...s.position));
+  const minimum=earth?closestApproach(track):null;
   const endpoints=earth?[0,1].map(p=>{
     const s=sampleEncounter(track,p);
     return {time:s.time,speedEarthKmS:s.speedKmS,speedSunKmS:s.speedSunKmS};
@@ -71,7 +73,7 @@ function encounterView(track, sunFrame=false) {
       velocity:renderVector(sunFrame?sample.heliocentricVelocity:sample.velocity).toArray(),
       diameterKm:earth?12742:targetBody.userData.longAxisKm,spanKm:.0048,extent,center,
       rangeHistory,time:sample.time,source:track.source,sourceLabel:'NASA PDS · SPICE reconstruction',dataKind:track.dataKind},
-      flyby:earth?{endpoints,time:sample.time,relativeVelocityKmS:sample.velocity,earthVelocityKmS:sample.earthVelocity,
+      flyby:earth?{endpoints,closestApproach:minimum,time:sample.time,relativeVelocityKmS:sample.velocity,earthVelocityKmS:sample.earthVelocity,
         heliocentricVelocityKmS:sample.heliocentricVelocity,speedEarthKmS:sample.speedKmS,speedSunKmS:sample.speedSunKmS}:null};
   }};
 }

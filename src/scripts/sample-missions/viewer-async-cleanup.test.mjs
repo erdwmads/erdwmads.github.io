@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 import * as Three from 'three';
 import {disposeGraph} from './scenes.js';
+import {createFlightLighting} from './atmosphere.js';
 
 const source=await readFile(new URL('./viewer.js',import.meta.url),'utf8');
 const threeSource=await readFile(new URL('../../../node_modules/three/src/renderers/WebGLRenderer.js',import.meta.url),'utf8');
@@ -43,7 +44,7 @@ function harness({fetchScene,compile}={}){
   matchMedia:()=>Object.assign(new EventTarget(),{matches:false}),document:{hidden:false,createElement:element},
   ResizeObserver:class{observe(){}disconnect(){events.push('observer-disconnect');}},requestAnimationFrame:()=>1,cancelAnimationFrame(){},
   createPresentation:()=>({resize(){},capture(){events.push('capture');},glow(){},dispose(){events.push('presentation-dispose');}}),
-  createMissionScene:id=>fetchScene?fetchScene(id,model):Promise.resolve(model(id)),disposeGraph,
+  createMissionScene:id=>fetchScene?fetchScene(id,model):Promise.resolve(model(id)),disposeGraph,createFlightLighting,
   missions:{a:{stages:[{kind:'test'}]},b:{stages:[{kind:'test'}]}},clampProgress:v=>v,isProximity:()=>false,hasEarthContext:()=>false,
   missionShot:()=>({position:[1,2,3],target:[0,0,0],fov:38}),cameraDamping:()=>1
  });

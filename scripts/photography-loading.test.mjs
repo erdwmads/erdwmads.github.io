@@ -176,7 +176,7 @@ test('unsupported dialog and modified clicks preserve native photograph links', 
 });
 
 test('page enhancement reveals presentation controls only with dialog support', () => {
-  const enhancement = source.slice(source.indexOf('  function enhancePage()'), source.indexOf('  let entrance;'));
+  const enhancement = source.match(/^  function enhancePage\(\) \{[\s\S]*?^  \}/m)[0];
   const launch = new Element(); launch.hidden = true;
   const context = vm.createContext({ route: '', routeOf() {}, activeLink() {}, lightOrbit() {}, moveBeam() {},
     document: { querySelector() { return null; }, querySelectorAll() { return [launch]; } },

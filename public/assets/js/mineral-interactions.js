@@ -16,37 +16,53 @@
   // Lucide share-2 and x, under the existing Lucide ISC licence.
   const networkIcon = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98m-.01-10.98-6.82 3.98"/></svg>';
 
-  const cleavage = document.createElementNS(svgNS, 'svg');
-  cleavage.classList.add('mineral-cleavage');
+  const cleavage = element('div', 'mineral-cleavage');
   cleavage.setAttribute('aria-hidden', 'true');
-  const fracture = document.createElementNS(svgNS, 'path');
-  fracture.setAttribute('pathLength', '1');
-  cleavage.append(fracture);
+  const segments = Array.from({ length: 6 }, () => {
+    const svg = document.createElementNS(svgNS, 'svg');
+    const path = document.createElementNS(svgNS, 'path');
+    svg.append(path);
+    cleavage.append(svg);
+    return { svg, path };
+  });
   document.body.append(cleavage);
-  let fractureAnimation;
+  let traceAnimations = [];
   function stopCleavage() {
-    fractureAnimation?.cancel();
-    fractureAnimation = null;
+    for (const animation of traceAnimations) animation.cancel();
+    traceAnimations = [];
     cleavage.classList.remove('is-running');
   }
-  function runCleavage() {
+  function runCleavage(target) {
     stopCleavage();
-    if (!fxAllowed()) return;
-    const target = document.querySelector('.site-header [aria-current="page"]');
-    if (!target) return;
+    if (!target || !fxAllowed()) return;
     const box = target.getBoundingClientRect();
-    const w = innerWidth, h = innerHeight;
+    const w = cleavage.clientWidth, h = cleavage.clientHeight;
     const x = box.left + box.width / 2, y = Math.min(box.bottom + 4, h - 70);
-    cleavage.setAttribute('viewBox', `0 0 ${w} ${h}`);
-    fracture.setAttribute('d', `M ${x} ${y} L ${x + 24} ${y + 24} L ${w - 38} ${y + 24} L ${w - 18} ${y + 44} L ${w - 18} ${h - 64} L ${w - 58} ${h - 24} L 40 ${h - 24}`);
-    fractureAnimation = fracture.animate([
-      { strokeDashoffset: 1, opacity: 0 },
-      { strokeDashoffset: .75, opacity: .85, offset: .18 },
-      { strokeDashoffset: 0, opacity: .6, offset: .7 },
-      { strokeDashoffset: 0, opacity: 0 }
-    ], { duration: 620, easing: 'ease-out' });
+    const points = [[x, y], [x + 24, y + 24], [w - 38, y + 24], [w - 18, y + 44],
+      [w - 18, h - 64], [w - 58, h - 24], [40, h - 24]];
+    const lengths = points.slice(1).map(([endX, endY], i) => Math.hypot(endX - points[i][0], endY - points[i][1]));
+    const total = lengths.reduce((sum, length) => sum + length, 0);
+    const timing = { duration: 620, easing: 'ease-out', fill: 'both' };
+    // Each glowing stroke is painted once. Its transform keeps advancing while the new page is laid out.
+    let offset = 0;
+    segments.forEach(({ svg, path }, i) => {
+      const [startX, startY] = points[i], [endX, endY] = points[i + 1];
+      svg.style.left = `${startX}px`;
+      svg.style.top = `${startY - 1}px`;
+      svg.style.width = `${lengths[i]}px`;
+      svg.style.rotate = `${Math.atan2(endY - startY, endX - startX)}rad`;
+      path.setAttribute('d', `M 0 1 H ${lengths[i]}`);
+      const end = offset + .7 * lengths[i] / total;
+      traceAnimations.push(svg.animate([
+        { transform: 'scaleX(0)', offset: 0 }, { transform: 'scaleX(0)', offset },
+        { transform: 'scaleX(1)', offset: end }, { transform: 'scaleX(1)', offset: 1 }
+      ], timing));
+      offset = end;
+    });
+    const glow = cleavage.animate([{ opacity: 0 }, { opacity: .85, offset: .18 }, { opacity: .6, offset: .7 }, { opacity: 0 }], timing);
+    traceAnimations.push(glow);
     cleavage.classList.add('is-running');
-    fractureAnimation.onfinish = stopCleavage;
+    glow.onfinish = () => { if (traceAnimations.includes(glow)) stopCleavage(); };
   }
 
   let polarTarget = null;
@@ -371,8 +387,19 @@
     if (button) openAtlas(button, button.hasAttribute('data-private-atlas') ? button.closest('.mission-log-entry') : null);
   });
   function stopEffects() { stopCleavage(); stopPolarisation(); linkAnimation?.cancel(); }
-  window.addEventListener('mads:soft-nav-start', () => { stopEffects(); closeAtlas(); });
-  window.addEventListener('mads:soft-nav-ready', () => { enhance(); runCleavage(); });
+  window.addEventListener('mads:soft-nav-start', ({ detail }) => {
+    stopEffects();
+    closeAtlas();
+    if (detail.headerLink) runCleavage(detail.headerLink);
+  });
+  window.addEventListener('mads:header-reselect', ({ detail }) => runCleavage(detail.headerLink));
+  window.addEventListener('mads:soft-nav-ready', ({ detail }) => {
+    enhance();
+    if (!detail.headerLink) {
+      const current = document.querySelector('.site-header [aria-current="page"]');
+      runCleavage(current || (detail.pageName === 'index.html' && document.querySelector('header a[href$="index.html"]')));
+    }
+  });
   document.addEventListener('mads:mission-log-rendered', () => { if (privateAtlas) closeAtlas(); enhance(); });
   document.addEventListener('mads:research-locked', closeAtlas);
   window.addEventListener('pagehide', () => { stopEffects(); closeAtlas(); });

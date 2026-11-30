@@ -225,7 +225,7 @@ export function makeStardustReturn(group,earth,craft) {
         aim.addScaledVector(radial,(1-collapse)*canopyScale*1.45);
         aim.x+=collapse*canopyScale*.65;span=lerp(.009,.006,collapse);
       }
-      state.phase=landed?(p>=.98?'Recovery team located the capsule by beacon 44 min later':'Touchdown · Utah Test and Training Range'):mainDeployed?'Main parachute descent':
+      state.phase=landed?'Touchdown · Utah Test and Training Range':mainDeployed?'Main parachute descent':
         drogueDeployed?'Drogue parachute descent':'Heat-shield-first entry';
       labels=[{text:landed?'Capsule · Utah salt flats':mainDeployed?'7.3 m main parachute':
         drogueDeployed?'Drogue parachute':'Stardust sample return capsule',point:landed?capsule.position.clone():aim.clone()}];

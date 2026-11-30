@@ -1,6 +1,5 @@
 /* @owner WP4 · @budget 24KB · @important 0 · Ryugu & Bennu sample-mission workspace (.mission-* under .sample-missions) */
-/* Three mission captions share a gold selection line. The notebook starts open above 960 px;
-   after that, the reader controls it. The mounted scene is styled in scene.css. */
+/* The notebook uses 960 px for its initial state only. Mounted scene: scene.css. */
 .sample-missions {
   margin-block-start: var(--section-gap);
   padding-block-start: var(--section-pad);
@@ -421,11 +420,18 @@
   left: 16px;
   width: 144px;
   height: 144px;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
   border: 1px solid var(--obs-control-border);
 }
 
 .mission-inset-target {
   top: 176px;
+}
+
+.mission-inset-view {
+  position: relative;
+  min-height: 0;
 }
 
 .mission-inset b {
@@ -442,8 +448,8 @@
 }
 
 .mission-inset span {
-  position: absolute;
-  inset: auto 0 0;
+  white-space: nowrap;
+  line-height: 1.25;
   padding: 2px var(--ed-space-1);
   background: var(--scene-veil);
   font-size: .6875rem;
@@ -840,6 +846,7 @@
 }
 
 .mission-footnote p,
+.mission-recovery-note,
 .mission-sources {
   font-size: var(--ed-small);
 }

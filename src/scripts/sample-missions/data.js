@@ -129,7 +129,12 @@ export const missions = {
         "label": "Entry & landing",
         "date": "6 Dec 2020 · Australia",
         "title": "Ryugu reaches Earth",
-        "description": "The capsule enters the atmosphere and descends under a parachute. Recovery teams retrieve it in the Woomera Prohibited Area, South Australia.",
+        "afterLanding": {
+          "text": "A helicopter crew later located the capsule and its parachute. The ground team then collected the capsule.",
+          "source": "https://www.hayabusa2.jaxa.jp/en/enjoy/material/press/Hayabusa2_Press_20201206_ver3_en2.pdf",
+          "label": "JAXA recovery timeline"
+        },
+        "description": "The capsule enters the atmosphere and lands by parachute in the Woomera Prohibited Area, South Australia.",
         "detail": "The 40 cm capsule enters near 120 km altitude at about 12 km/s. Both heat shields separate before parachute descent near 10 km. Landing was 6 December locally and in JST, but 5 December in UTC; the locator marks the recovery region.",
         "source": "https://global.jaxa.jp/press/2020/12/20201206-1_e.html",
         "sourceLabel": "JAXA · Capsule recovery"
@@ -442,8 +447,13 @@ export const missions = {
         "label": "Utah recovery",
         "date": "15 Jan 2006 UTC",
         "title": "The capsule reaches Utah",
+        "afterLanding": {
+          "text": "Search crews located the capsule by its beacon 44 minutes after touchdown.",
+          "source": "https://science.nasa.gov/mission/stardust/",
+          "label": "NASA mission record"
+        },
         "purpose": "Follow entry, the two parachutes and recovery on the ground.",
-        "description": "The capsule enters the atmosphere, descends under its drogue and then its main parachute, and lands at the Utah Test and Training Range. The recovery team locates it by beacon.",
+        "description": "The capsule enters the atmosphere, descends under its drogue and then its main parachute, and lands at the Utah Test and Training Range. The flight clock stops at touchdown.",
         "detail": "The postflight reconstruction places entry at 09:56:42.3 UTC, drogue deployment at 09:59:00.2 and main deployment at 10:04:31.5. NASA reports touchdown around 10:10 UTC. The ground view is illustrative.",
         "source": "https://ntrs.nasa.gov/api/citations/20080008567/downloads/20080008567.pdf",
         "sourceLabel": "NASA · Postflight entry reconstruction",

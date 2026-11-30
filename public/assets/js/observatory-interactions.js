@@ -505,14 +505,8 @@
       button.hidden = typeof dialog.showModal !== 'function';
     });
   }
-  let entrance;
-  window.addEventListener('mads:soft-nav-start', () => { closePresentation(); entrance?.cancel(); });
-  window.addEventListener('mads:soft-nav-ready', () => {
-    enhancePage();
-    if (!reduced.matches && !window.__madsPowerState?.lowPower) {
-      entrance = document.querySelector('main').animate([{ opacity: .5 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
-    }
-  });
+  window.addEventListener('mads:soft-nav-start', closePresentation);
+  window.addEventListener('mads:soft-nav-ready', enhancePage);
   document.addEventListener('mads:mission-log-rendered', enhancePage);
   enhancePage();
 })();

@@ -1,5 +1,28 @@
 import * as T from 'three';
 
+const spaceSky=new T.Color(0x050d15),launchSky=new T.Color(0x789db5);
+const landingSkies={
+ hayabusa2:new T.Color(0x19273b),
+ 'osiris-rex':new T.Color(0x8fa8b5),
+ stardust:new T.Color(0x030711),
+};
+
+export function createFlightLighting(scene,key,rim){
+ const fog=new T.FogExp2(spaceSky,0);
+ return (mission,kind,altitudeKm=Infinity)=>{
+  // An illustrative thinning column of air. Fade its last trace out before the space view.
+  const height=Math.max(0,altitudeKm);
+  const air=Math.exp(-height/12)*(1-T.MathUtils.smoothstep(height,50,80));
+  const groundSky=kind==='landing'?landingSkies[mission]:launchSky;
+  scene.background.lerpColors(spaceSky,groundSky,air);
+  fog.color.copy(scene.background);fog.density=.05*air;scene.fog=air>0?fog:null;
+  // Woomera and the Stardust landing in Utah were both before sunrise.
+  const predawn=kind==='landing'&&(mission==='hayabusa2'||mission==='stardust');
+  const night=predawn?1-T.MathUtils.smoothstep(height,0,55):0;
+  key.intensity=2.1-1.82*night;rim.intensity=.85-.61*night;scene.environmentIntensity=.28-.19*night;
+ };
+}
+
 // Soft screen-facing corona: the outer boundary reaches zero opacity.
 export function createCorona(){
  const material=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,

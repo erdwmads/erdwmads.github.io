@@ -8,23 +8,40 @@ Until 2026-11-30 the agents kept this record in a local handoff note outside the
 
 ## Now
 
+- Codex is releasing the approved three-mission player corrections and header gold trace on top of 9406584. Scope: the 27 verified source and test files plus this log.
 
-- Updated: 2026-11-30 by Claude Code.
-- Active editor: Claude Code, on `7c31c92`: the photo viewer's focus on close, the Paper Shelf without its script, a shared mission link opening at its chapter on a fresh load, DOI search on the shelf (from Codex's second review). Reserved: `public/assets/js/legacy-navigation.js`, `public/assets/js/observatory-interactions.js` (the photo viewer), `src/scripts/sample-missions/loader.js` (its own first scroll only), `public/assets/js/paper-shelf.js`, `src/components/PaperShelf.astro`, and their tests.
+
+- Updated: 2026-11-30 by Claude Code (released).
+- Active editor: none. Claude Code's rounds are deployed (`c155536`, `9406584`); nothing of theirs is left uncommitted except this log's last edit.
 - Codex release batch: deployed at 7c31c92 (run 46355733224); no mission-player work pending in this batch.
-- Live site: 7c31c92, Stardust phase 2 and mission-player corrections, deployed on top of c155536.
+- Live site: `9406584` (run 46361783986), on top of Codex's `7c31c92` (Stardust phase 2 and mission-player corrections) and `c155536`.
 - Stardust phase 1 (built by Codex) was published at the owner's request so that it can be reviewed on the live site.
 - Waiting for the owner:
   - Deferred ideas, not started: Talks & Posters, a favicon, a Japanese edition.
+
+## 2026-11-30 — Codex — Mission close-ups, flyby timing and header transitions
+
+- Did: computed the Earth flyby minimum per mission and made it inspectable; blended the launch and reentry sky with altitude; handed focus between the mobile overview and chapter; moved inset captions below both models; separated landing and later recovery at Woomera and in Utah. Header feedback now starts at the activated control, even on Home or a rapid reselect; the perimeter uses transform animations and the new page fades in once.
+- Checks in an independent copy: all 756 unit tests, production build, PPT-data export, site check and CSS audit passed. Compared actual pixels at all six 30 km crossings, checked all three landing endpoints, both themes, 320/390 px mobile controls, and the header trace along the right and bottom screen edges. The features style snapshot matched. The production CSS bundle is 263,784 bytes.
+- Commit: uncommitted.
+- Status: ready for owner review. The four earlier Claude fixes remain intact.
+- Next: wait for the owner's release instruction.
+
+## 2026-11-30 — Codex — Live mission player review
+
+- Did: reviewed all 28 mission chapters on the released 7c31c92 on desktop and emulated touch. Reproduced the flyby status window, sky colour change at 30 km, mobile overview navigation, close-up caption coverage and recovery presentation. Cold mission switching and six automatic chapter handovers passed.
+- Commit: review only.
+- Status: reported to the owner. Supporting measurements and screenshots are in the local handoff.
+- Next: owner can prioritise these findings separately from the four Claude items already listed in Now.
 
 ## 2026-11-30 — Claude Code — Four items from Codex's second review
 
 - Did: the photograph viewer closes onto a tile brought into view first, so after stepping to a later photograph the focus lands on a visible tile (observatory-interactions.js); Paper Shelf's search, filters and Copy reference wait hidden, keeping their place, until paper-shelf.js runs them, and every card's search text carries its DOI, so a bare DOI, a doi: reference or a https://doi.org/ link finds the paper; a shared mission link opens with its chapter heading under the header and the model below it on a fresh load (legacy-navigation.js; the player's own scroll to the top of the section is removed from sample-missions/loader.js).
 - Checks, in a separate copy (the shared dist/ untouched): 744 unit tests (repo), build, site check, CSS lint (bundle 263,600 B); browser tests photo-return-focus, paper-shelf-fallback and the new mission-link case of 
 avigation-state pass here and fail against the live 7c31c92; 20 related tests (photo, paper shelf, navigation, sample missions, Stardust, Returned samples) pass. Back to a mission link keeps the text being read; its pixel offset moves as the mission section settles, here and on the live site.
-- Commit: uncommitted.
-- Status: uncommitted, waiting for the owner.
-- Next: the owner's "上線".
+- Commit: `9406584` Return focus to a visible photo, let the shelf read without its script, open mission links at their chapter, find papers by DOI.
+- Status: deployed (run 46361783986); checked live: the shelf controls ship hidden with the DOI placeholder, the new navigation and viewer code is served.
+- Next: none.
 
 ## 2026-11-30 — Codex — Publish Stardust collection and Earth return
 

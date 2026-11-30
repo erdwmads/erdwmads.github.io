@@ -36,6 +36,17 @@ export function sampleTrack(track,p){
  const velocity=a.position.map((v,i)=>((6*u*u-6*u)*v+(3*u*u-4*u+1)*dt*a.velocity[i]+(-6*u*u+6*u)*b.position[i]+(3*u*u-2*u)*dt*b.velocity[i])/dt);
  return {position,velocity,time:new Date(timeMs).toISOString(),timeMs,travelledCount};
 }
+// Each Earth encounter contains one pass. At minimum geocentric range r · v changes sign.
+export function closestApproach(track){
+ let lo=0,hi=1;
+ for(let i=0;i<40;i++){
+  const mid=(lo+hi)/2,{position,velocity}=sampleTrack(track,mid);
+  if(position.reduce((dot,x,j)=>dot+x*velocity[j],0)<0)lo=mid;
+  else hi=mid;
+ }
+ const progress=(lo+hi)/2,{time,position}=sampleTrack(track,progress);
+ return {progress,time,rangeKm:Math.hypot(...position)};
+}
 export function proximityShot(state,focus,aspect=1.9){
  const {position,extent,diameterKm,spanKm}=state;let target,offset,near;
  if(focus==='asteroid'){target=state.targetPosition||[0,0,0];offset=[1.5,.9,2].map(v=>v*diameterKm);near=diameterKm*.002;}

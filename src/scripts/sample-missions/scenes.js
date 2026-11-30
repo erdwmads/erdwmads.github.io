@@ -4,7 +4,7 @@ import {ImprovedNoise} from 'three/addons/math/ImprovedNoise.js';
 import {rockMaterial,stoneGeometry,rng} from '../origins-study/materials.js';
 import {createSpacecraft,createCapsule} from './spacecraft.js';
 import {createLaunchVehicle} from './launch.js';
-import {physicalSizes,physicalScale,sampleTrack,trackSampleProgress,isProximity} from './proximity.js';
+import {physicalSizes,physicalScale,sampleTrack,trackSampleProgress,isProximity,closestApproach} from './proximity.js';
 import {transferState,transferPath,flybyFrameState,referenceOrbit,sampleJourneyBody,toSolarScene} from './transfer.js';
 import {hasEarthContext} from './locations.js';
 import {createEarthFlightScene} from './earth-scene.js';
@@ -27,9 +27,21 @@ export function disposeGraph(root){
 }
 const mesh=(geometry,material,parent,position=[0,0,0])=>{const m=new T.Mesh(geometry,material);m.position.set(...position);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;};
 function glow(color,opacity=.2){
- return new T.ShaderMaterial({uniforms:{color:{value:new T.Color(color)},opacity:{value:opacity}},transparent:true,depthWrite:false,side:T.BackSide,blending:T.AdditiveBlending,
+ return new T.ShaderMaterial({fog:true,uniforms:T.UniformsUtils.merge([T.UniformsLib.fog,{color:{value:new T.Color(color)},opacity:{value:opacity}}]),transparent:true,depthWrite:false,side:T.BackSide,blending:T.AdditiveBlending,
  vertexShader:'varying vec3 n; varying vec3 p; void main(){ n=normalize(mat3(modelMatrix)*normal);p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',
- fragmentShader:'varying vec3 n;varying vec3 p;uniform vec3 color;uniform float opacity;void main(){float angle=abs(dot(normalize(n),normalize(cameraPosition-p)));float r=pow(1.-angle,3.)*smoothstep(0.,.18,angle);gl_FragColor=vec4(color,r*opacity);}'});
+ fragmentShader:`varying vec3 n;varying vec3 p;uniform vec3 color;uniform float opacity;
+ #ifdef FOG_EXP2
+ uniform float fogDensity;
+ #endif
+ void main(){
+  vec3 ray=cameraPosition-p;float angle=abs(dot(normalize(n),normalize(ray)));
+  float r=pow(1.-angle,3.)*smoothstep(0.,.18,angle);
+  #ifdef FOG_EXP2
+  // Extinguish the distant blue limb seen through the near-ground haze.
+  float depth=fogDensity*length(ray);r*=exp(-depth*depth);
+  #endif
+  gl_FragColor=vec4(color,r*opacity);
+ }`});
 }
 function makeEarth(day,clouds){
  const group=new T.Group();
@@ -143,6 +155,7 @@ export async function createMissionScene(id,signal){
  const flybySunRoute=line(flybySunPoints,0x83b8c7,.4),flybySunTrail=line(flybySunPoints,0xe8c782,.95),flybyEarthRoute=line(flybyEarthPoints,0x7cb9e5,.5);group.add(flybySunRoute,flybySunTrail,flybyEarthRoute);
  const sunFrameBox=new T.Box3().setFromPoints([...flybySunPoints,...flybyEarthPoints]);
  const flybyEnds=[0,1].map(p=>flybyFrameState(id,p,ephemeris,journeyData));
+ const flybyMinimum=closestApproach(proximityViews.flyby.track);
  const orbitMission=journeyData.missions[id],orbitEpoch=orbitMission.flyby.start,solarContext={earthOrbit:referenceOrbit(orbitMission,'earth',orbitEpoch),targetOrbit:referenceOrbit(orbitMission,'target',orbitEpoch)};
  const velocityArrows=[0x8cbedb,0xefd082,0x9ad4b0].map(color=>{const arrow=new T.ArrowHelper(new T.Vector3(1,0,0),new T.Vector3(),1,color);group.add(arrow);return arrow;});
  const rangeLink=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3()]),new T.LineDashedMaterial({color:0x8098a6,transparent:true,opacity:.35,dashSize:1,gapSize:.65}));group.add(rangeLink);
@@ -172,7 +185,7 @@ export async function createMissionScene(id,signal){
    const view=proximityViews[kind],sample=sampleTrack(view.track,p),position=new T.Vector3(...sample.position).applyQuaternion(view.rotation),velocity=new T.Vector3(...sample.velocity).applyQuaternion(view.rotation);
    const target=kind==='flyby'?'Earth':sizes.target,diameterM=kind==='flyby'?12742000:sizes.diameterM;
    let targetPosition=new T.Vector3(),extent=view.extent,center=view.center;
-   if(kind==='flyby'){frameState={...flybyFrameState(id,p,ephemeris,journeyData),solarContext:{...solarContext,earth:toSolarScene(sampleJourneyBody(orbitMission,'earth',sample.time).position),target:toSolarScene(sampleJourneyBody(orbitMission,'target',sample.time).position)},endpoints:flybyEnds.map(f=>({time:f.time,speedEarthKmS:f.speedEarthKmS,speedSunKmS:f.speedSunKmS}))};if(reference==='sun'){position.set(...frameState.heliocentricOffsetKm).applyQuaternion(view.rotation);velocity.set(...frameState.heliocentricVelocityKmS).applyQuaternion(view.rotation);targetPosition.set(...frameState.earthOffsetKm).applyQuaternion(view.rotation);extent=sunFrameBox.getSize(new T.Vector3()).length();center=sunFrameBox.getCenter(new T.Vector3()).toArray();}}
+   if(kind==='flyby'){frameState={...flybyFrameState(id,p,ephemeris,journeyData),closestApproach:flybyMinimum,solarContext:{...solarContext,earth:toSolarScene(sampleJourneyBody(orbitMission,'earth',sample.time).position),target:toSolarScene(sampleJourneyBody(orbitMission,'target',sample.time).position)},endpoints:flybyEnds.map(f=>({time:f.time,speedEarthKmS:f.speedEarthKmS,speedSunKmS:f.speedSunKmS}))};if(reference==='sun'){position.set(...frameState.heliocentricOffsetKm).applyQuaternion(view.rotation);velocity.set(...frameState.heliocentricVelocityKmS).applyQuaternion(view.rotation);targetPosition.set(...frameState.earthOffsetKm).applyQuaternion(view.rotation);extent=sunFrameBox.getSize(new T.Vector3()).length();center=sunFrameBox.getCenter(new T.Vector3()).toArray();}}
    body.visible=kind!=='flyby';earth.visible=kind==='flyby';if(earth.visible){earth.scale.setScalar(6371);earth.quaternion.copy(earthInertialOrientation(sample.time,view.rotation));}craft.group.visible=true;body.scale.setScalar(bodyPhysicalScale);craft.group.scale.setScalar(craftPhysicalScale);craft.group.position.copy(position);earth.position.copy(targetPosition);craft.group.quaternion.setFromUnitVectors(new T.Vector3(0,id==='osiris-rex'?1:-1,0),targetPosition.clone().sub(position).normalize());
    const route=proximityRoutes[kind],travelled=proximityTrails[kind];route.visible=travelled.visible=focus==='both'&&reference!=='sun';locators.visible=focus==='both';if(kind==='flyby'&&reference==='sun'){flybySunRoute.visible=flybySunTrail.visible=flybyEarthRoute.visible=focus==='both';flybySunTrail.geometry.setDrawRange(0,sample.travelledCount);}travelled.geometry.setDrawRange(0,sample.travelledCount);stars.scale.setScalar(Math.max(1,extent/6));
    if(focus==='both'&&kind==='flyby'){

@@ -1,6 +1,33 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
-import {missions} from './data.js';import {sampleTrack} from './proximity.js';
+import {missions} from './data.js';import {closestApproach,sampleTrack} from './proximity.js';
+import {phaseLabel} from './motion.js';
+import {flightCue} from './flight-cues.js';
 const tracks=JSON.parse(readFileSync(new URL('../../../public/assets/data/missions/ephemeris.json',import.meta.url)));
+const stardust=JSON.parse(readFileSync(new URL('../../../public/assets/data/missions/stardust/tracks.json',import.meta.url)));
+for(const [id,track,utc] of [
+ ['hayabusa2',tracks.hayabusa2.earthFlyby,'2015-12-03T10:07:52'],
+ ['osiris-rex',tracks['osiris-rex'].earthFlyby,'2017-09-22T16:51:46'],
+ ['stardust',stardust.earthFlyby,'2001-01-15T11:14:28'],
+])test(id+' marks a single minimum between source epochs and reports each side in both frames',()=>{
+ const event=closestApproach(track),at=sampleTrack(track,event.progress);
+ assert.equal(event.time.slice(0,19),utc);
+ assert.equal(event.time,at.time);
+ assert.ok(Math.abs(at.position.reduce((dot,x,i)=>dot+x*at.velocity[i],0)/Math.hypot(...at.position))<1e-7);
+ for(const p of [.46,.499,.5,event.progress,.501,.54,.499]){
+  const sample=sampleTrack(track,p),radial=sample.position.reduce((dot,x,i)=>dot+x*sample.velocity[i],0);
+  const phase=p===event.progress?'closest approach':radial<0?'incoming approach':'outgoing departure';
+  assert.equal(phaseLabel('flyby',p,id,event),'Earth flyby · '+phase);
+  for(const reference of ['sun','earth']){
+   const ends=[{speedSunKmS:30},{speedSunKmS:33}];
+   const state={progress:p,reference,flyby:{endpoints:ends,closestApproach:event}};
+   const [title,note]=flightCue(state,'flyby',id);
+   assert.ok(title.includes(phase),reference);
+   if(phase==='outgoing departure')assert.ok(note.includes('Passed closest approach at '+utc.slice(11)+' UTC'));
+   else if(phase==='closest approach')assert.ok(note.includes('Closest approach at '+utc.slice(11)+' UTC'));
+   else assert.doesNotMatch(note,/Passed closest approach/);
+  }
+ }
+});
 test('the asteroid missions have a distinct Earth flyby between solar cruise and outbound transfer',()=>{for(const m of [missions.hayabusa2,missions['osiris-rex']]){const i=m.stages.findIndex(s=>s.id==='flyby');assert.equal(m.stages[i].kind,'flyby');assert.equal(m.stages[i-1].kind,'cruise');assert.equal(m.stages[i+1].kind,'outbound');}});
 test('Stardust has separate Earth gravity assist and comet encounter chapters',()=>{
  assert.deepEqual(missions.stardust.stages.map(s=>s.kind),['launch','flyby','collector','comet-flyby','collector','return','landing']);

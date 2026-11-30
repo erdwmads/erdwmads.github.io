@@ -49,7 +49,12 @@ export function releasePaths(p){
  const capsule=p<.28?[craft[0],craft[1]-.3,0]:[mix(-2.2,.65,separation),mix(2.7,.45,separation),mix(0,1.85,separation)];
  return {craft,capsule,separated:p>=.28};
 }
-export function phaseLabel(kind,p,id){
+export function earthFlybyPhase(p,closest){
+ // Shared links preserve six decimal places of progress (at most 22 ms in these encounters).
+ if(Math.abs(p-closest.progress)<=.5e-6)return 'closest approach';
+ return p<closest.progress?'incoming approach':'outgoing departure';
+}
+export function phaseLabel(kind,p,id,closest){
  if(kind==='comet-flyby')return Math.abs(p-.5)<.001?'Closest approach to Wild 2':p<.5?'Approaching Wild 2':'Receding from Wild 2';
  if(kind==='launch'&&id==='stardust')return p<.45?'Delta II ascent':p<1?'Upper stage to parking orbit':'Parking orbit insertion';
  if(kind==='sample'&&id==='osiris-rex'){
@@ -69,7 +74,7 @@ export function phaseLabel(kind,p,id){
  if(kind==='launch')return p<.12?'Initial climb':p<.5?'Pitch-over and ascent':p<.78?'Stage separation':p<.88?'Spacecraft separation':p<1?'Solar array deployment':'Solar arrays deployed';
  if(kind==='stow')return p<.16?'Opening the return capsule':p<.57?'Placing the sampling head':p<.64?'Head seated in capture ring':p<.82?'Head retained · arm withdraws':p<1?'Closing the return capsule':'Samples secured for return';
  if(kind==='cruise')return '~1 year orbiting the Sun';
- if(kind==='flyby')return p<.46?'Earth flyby · incoming approach':p>.54?'Earth flyby · outgoing departure':'Earth flyby · closest approach';
+ if(kind==='flyby')return closest?'Earth flyby · '+earthFlybyPhase(p,closest):'Earth flyby';
  if(kind==='outbound')return 'Onward transfer to '+(id==='hayabusa2'?'Ryugu':'Bennu');
  return {rendezvous:'Surveying the asteroid',depart:'Leaving with samples'}[kind]||'';
 }

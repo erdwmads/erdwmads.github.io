@@ -7,6 +7,7 @@ import {durations,clampProgress} from './motion.js';
 import {missionShot,cameraDamping} from './camera.js';
 import {hasEarthContext} from './locations.js';
 import {earthFlightShot} from './earth-scene.js';
+import {createFlightLighting} from './atmosphere.js';
 import {createPresentation} from './presentation.js';
 import {isProximity,proximityShot} from './proximity.js';
 import {placeLabel} from './label-layout.js';
@@ -22,6 +23,7 @@ export function createViewer(host,{signal,onTick,onReady,onError}){
  scene.add(new T.HemisphereLight(0xbfd6e5,0x40332a,.45));
  const key=new T.DirectionalLight(0xffefcf,2.1);key.position.set(5,10,7);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-12;key.shadow.camera.right=12;key.shadow.camera.top=12;key.shadow.camera.bottom=-12;key.shadow.normalBias=.04;scene.add(key,key.target);
  const rim=new T.DirectionalLight(0x87c4ef,.85);rim.position.set(-6,4,-5);scene.add(rim);
+ const setLighting=createFlightLighting(scene,key,rim);
  const camera=new T.PerspectiveCamera(38,1,.05,150),controls=new OrbitControls(camera,renderer.domElement);
  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
  controls.enableDamping=false;controls.dampingFactor=.12;controls.enablePan=false;controls.minDistance=3;controls.maxDistance=32;controls.maxPolarAngle=Math.PI*.86;
@@ -59,18 +61,13 @@ export function createViewer(host,{signal,onTick,onReady,onError}){
   // Keep the camera in the vehicle's translating frame, including after manual orbit.
   if(previous){const delta=new T.Vector3(...(isProximity(s.kind)?(focus==='spacecraft'?world.proximity().position:world.proximity().targetPosition):world.earth().cameraTarget)).sub(new T.Vector3(...previous));camera.position.add(delta);controls.target.add(delta);}
   presentation.glow(context!=='earth'&&(['launch','cruise','return'].includes(s.kind)||s.kind==='landing'&&progress<.48));
-  scene.background.set('#050d15');
-  if(context!=='earth'&&s.kind==='landing')scene.background.lerp(new T.Color(mission==='hayabusa2'?'#09151d':'#728791'),T.MathUtils.smoothstep(progress,.30,.54));
   const f=world.earth();
-  // The Utah recovery took place before sunrise. Ramp the inspection light down during descent.
-  const night=mission==='stardust'&&s.kind==='landing'&&context==='detail'?1-T.MathUtils.smoothstep(f.altitudeKm,0,55):0;
-  key.intensity=2.1-1.82*night;rim.intensity=.85-.61*night;scene.environmentIntensity=.28-.19*night;
+  setLighting(mission,s.kind,context==='detail'?f?.altitudeKm:undefined);
   key.castShadow=!isProximity(s.kind)&&context==='detail';
   if(f&&context==='detail'){
    const target=new T.Vector3(...f.cameraTarget),size=f.displaySpanKm;key.position.copy(target).add(new T.Vector3(4,8,5).multiplyScalar(size));key.target.position.copy(target);key.target.updateMatrixWorld();
    key.shadow.camera.left=key.shadow.camera.bottom=-size*3;key.shadow.camera.right=key.shadow.camera.top=size*3;key.shadow.camera.near=size*.02;key.shadow.camera.far=size*30;key.shadow.normalBias=size*.002;key.shadow.camera.updateProjectionMatrix();
-   if(f.altitudeKm<30){scene.background.set(s.kind==='launch'?'#789db5':mission==='stardust'?'#030711':'#8fa8b5');scene.fog=new T.FogExp2(scene.background,Math.max(0,1-f.altitudeKm/30)*.05);}else scene.fog=null;
-  }else{key.position.set(5,10,7);key.target.position.set(0,0,0);key.target.updateMatrixWorld();key.shadow.camera.left=key.shadow.camera.bottom=-12;key.shadow.camera.right=key.shadow.camera.top=12;key.shadow.camera.near=.5;key.shadow.camera.far=500;key.shadow.normalBias=.04;key.shadow.camera.updateProjectionMatrix();scene.fog=null;}
+  }else{key.position.set(5,10,7);key.target.position.set(0,0,0);key.target.updateMatrixWorld();key.shadow.camera.left=key.shadow.camera.bottom=-12;key.shadow.camera.right=key.shadow.camera.top=12;key.shadow.camera.near=.5;key.shadow.camera.far=500;key.shadow.normalBias=.04;key.shadow.camera.updateProjectionMatrix();}
   if(s.kind==='impact'||s.id==='touchdown-2'){
    key.target.position.set(0,0,7);key.position.set(-8,10,-3);key.target.updateMatrixWorld();key.shadow.camera.left=key.shadow.camera.bottom=-25;key.shadow.camera.right=key.shadow.camera.top=25;key.shadow.camera.near=.1;key.shadow.camera.far=90;key.shadow.normalBias=.018;key.shadow.camera.updateProjectionMatrix();
   }
@@ -78,21 +75,29 @@ export function createViewer(host,{signal,onTick,onReady,onError}){
  }
  function setStage(index,p=0,transition=true){
   if(!world)return;if(transition)presentation.capture();stage=Math.max(0,Math.min(missions[mission].stages.length-1,index));progress=clampProgress(p);autoCamera=true;focus='both';context=missions[mission].stages[stage].kind==='return'?'earth':'detail';reference='earth';cutaway=false;ending=0;
+  inset.hidden=targetInset.hidden=legend.hidden=scaleBar.hidden=true;
   setScene();positionCamera(true);controls.update();last=0;request();
  }
- function aimInset(shot){insetCamera.position.set(...shot.position);insetCamera.near=shot.near;insetCamera.far=shot.far;insetCamera.fov=shot.fov;insetCamera.up.set(...(shot.up||[0,1,0]));insetCamera.lookAt(new T.Vector3(...shot.target));insetCamera.updateProjectionMatrix();insetCamera.updateMatrixWorld();}
+ function aimInset(shot,pane){insetCamera.aspect=pane.clientWidth/Math.max(1,pane.clientHeight);insetCamera.position.set(...shot.position);insetCamera.near=shot.near;insetCamera.far=shot.far;insetCamera.fov=shot.fov;insetCamera.up.set(...(shot.up||[0,1,0]));insetCamera.lookAt(new T.Vector3(...shot.target));insetCamera.updateProjectionMatrix();insetCamera.updateMatrixWorld();}
  function renderInset(element,h){const r=element.getBoundingClientRect();renderer.setScissor(r.left-h.left,h.bottom-r.bottom,r.width,r.height);renderer.setViewport(r.left-h.left,h.bottom-r.bottom,r.width,r.height);renderer.clear();renderer.render(scene,insetCamera);}
  function drawInset(){
   // In the distance overview both bodies are dots at true scale, so each gets its own close-up.
   const f=world?.earth(),physical=world?.proximity(),active=!!f||!!physical&&physical.kind!=='flyby',overview=active&&!f&&focus==='both';inset.hidden=!active;targetInset.hidden=!overview;legend.hidden=!(physical&&focus==='both');if(!active)return;
-  inset.querySelector('span').textContent=f?(context==='earth'?(f.kind==='launch'?'Launch vehicle · separate close-up':'Capsule · separate close-up'):'Earth context'):focus==='spacecraft'?'Target · separate close-up':'Probe · separate close-up';
-  const shot=f?earthFlightShot(f,context==='earth'?'detail':'earth',1):proximityShot(physical,focus==='spacecraft'?'asteroid':'spacecraft',1);aimInset(shot);
+  const pane=inset.firstElementChild, targetPane=targetInset.firstElementChild;
+  const caption=f?(context==='earth'?(f.kind==='launch'?'Launch vehicle':'Capsule'):'Earth'):focus==='spacecraft'?physical.target:missions[mission].title;
+  if(inset.lastElementChild.textContent!==caption)inset.lastElementChild.textContent=caption;
+  if(overview&&targetInset.lastElementChild.textContent!==physical.target)targetInset.lastElementChild.textContent=physical.target;
+  const shot=f?earthFlightShot(f,context==='earth'?'detail':'earth',1):proximityShot(physical,focus==='spacecraft'?'asteroid':'spacecraft',1);aimInset(shot,pane);
   const anchors=f?[[0,-6371,0],f.positionKm]:[physical.targetPosition||[0,0,0],physical.position];
-  ['target','vehicle'].forEach((name,i)=>{const label=inset.querySelector('[data-inset-'+name+']'),point=new T.Vector3(...anchors[i]).project(insetCamera);label.hidden=!f||context==='earth';label.textContent=i===0?(f?'Earth':physical.kind==='flyby'?'Earth':missions[mission].target):'Vehicle';label.style.left=Math.max(4,Math.min((point.x*.5+.5)*inset.clientWidth-14,inset.clientWidth-40))+'px';label.style.top=Math.max(4,Math.min((-point.y*.5+.5)*inset.clientHeight+7,inset.clientHeight-34))+'px';});
-  const h=host.getBoundingClientRect(),savedViewport=new T.Vector4();renderer.getViewport(savedViewport);const fog=scene.fog,background=scene.background.clone();scene.fog=null;scene.background.set('#050d15');if(f||physical)world.contextHelpers(f?context==='detail':false);
-  renderer.setScissorTest(true);const updateShadows=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;renderInset(inset,h);
-  if(overview){aimInset(proximityShot(physical,'asteroid',1));renderInset(targetInset,h);}
-  renderer.shadowMap.autoUpdate=updateShadows;renderer.setScissorTest(false);renderer.setViewport(savedViewport);scene.fog=fog;scene.background.copy(background);if(f||physical)world.contextHelpers(f?context==='earth':focus==='both');
+  ['target','vehicle'].forEach((name,i)=>{const label=inset.querySelector('[data-inset-'+name+']'),point=new T.Vector3(...anchors[i]).project(insetCamera);label.hidden=!f||context==='earth';label.textContent=i===0?(f?'Earth':physical.kind==='flyby'?'Earth':missions[mission].target):'Vehicle';label.style.left=Math.max(4,Math.min((point.x*.5+.5)*pane.clientWidth-14,pane.clientWidth-40))+'px';label.style.top=Math.max(4,Math.min((-point.y*.5+.5)*pane.clientHeight+7,pane.clientHeight-label.offsetHeight-2))+'px';});
+  const h=host.getBoundingClientRect(),savedViewport=new T.Vector4();renderer.getViewport(savedViewport);
+  if(f)setLighting(mission,f.kind,context==='earth'?f.altitudeKm:undefined);
+  if(f||physical)world.contextHelpers(f?context==='detail':false);
+  renderer.setScissorTest(true);const updateShadows=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;renderInset(pane,h);
+  if(overview){aimInset(proximityShot(physical,'asteroid',1),targetPane);renderInset(targetPane,h);}
+  renderer.shadowMap.autoUpdate=updateShadows;renderer.setScissorTest(false);renderer.setViewport(savedViewport);
+  if(f)setLighting(mission,f.kind,context==='detail'?f.altitudeKm:undefined);
+  if(f||physical)world.contextHelpers(f?context==='earth':focus==='both');
  }
  // A scale bar at the midpoint's depth: true distances are readable even when both bodies are dots.
  function drawScale(rect){

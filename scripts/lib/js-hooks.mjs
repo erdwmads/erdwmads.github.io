@@ -322,7 +322,7 @@ export const scripts = {
   },
   "src/scripts/sample-missions/loader.js": {
     queried: [
-      "#mission-player", ".mission-copy", ".mission-selector", "[data-initialized]", "[data-mission-action]",
+      "#mission-player", ".mission-copy", ".mission-selector", ".mission-story", "[data-initialized]", "[data-mission-action]",
       "[data-mission-icon]", "[data-mission-progress], [data-mission-action]", "[data-mission-stage]",
       "[data-mission]", "[data-overflow]", "[data-ready]", "[data-sample-missions]", "[data-scene-poster]",
       "[data-touch-active]"
@@ -377,9 +377,9 @@ export const builtSelectors = [
     names: [
       "announcement", "chapter-position", "chapters", "context", "date", "description", "detail", "dimensions", "frame",
       "frame-explanation", "frame-summary", "hint", "journey-info", "journey-note", "journey-range", "journey-time",
-      "loading", "location", "location-note", "notebook", "number", "percent", "percent-short", "physical",
+      "loading", "location", "location-note", "notebook", "number", "overview-return", "percent", "percent-short", "physical",
       "play-label", "play-short", "progress", "purpose", "range", "range-chart", "range-direction", "range-dot",
-      "range-line", "range-summary", "samples", "scene", "share-manual", "share-status", "share-url", "site-map",
+      "range-line", "range-summary", "recovery-note", "samples", "scene", "share-manual", "share-status", "share-url", "site-map",
       "source", "speed-earth", "speed-relative", "speed-sun", "status", "title", "touch-label", "trajectory-source",
       "utc", "vector-earth", "vector-relative", "vector-sun", "viewport"
     ]

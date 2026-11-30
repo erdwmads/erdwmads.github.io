@@ -142,7 +142,7 @@ export function createEarthFlightScene(id,{group,earth,craft,launch,capsule,cano
     state.cameraTarget=new T.Vector3(...state.cameraTarget).lerp(recoveryBounds.getCenter(new T.Vector3()),settle).toArray();
     state.displaySpanKm*=T.MathUtils.lerp(1,.72,settle);
    }
-   labels.push({text:state.landed?'Recovered capsule':state.detachedDrogue?state.label:state.parachute>0?'Parachute descent':'Heat shield faces the airflow · '+Math.round(profile.capsule.diameterKm*1e5)+' cm capsule',point:capsule.position.clone()});
+   labels.push({text:state.landed?'Landed capsule':state.detachedDrogue?state.label:state.parachute>0?'Parachute descent':'Heat shield faces the airflow · '+Math.round(profile.capsule.diameterKm*1e5)+' cm capsule',point:capsule.position.clone()});
   }
   const position=markerGeometry.attributes.position;position.setXYZ(0,0,.001,0);position.setXYZ(1,...state.positionKm);position.setXYZ(2,...(state.spacecraft?.positionKm||state.positionKm));position.needsUpdate=true;markerGeometry.computeBoundingSphere();
   if(context==='earth'){labels=kind==='return'?[{text:'Earth · recovery region',point:new T.Vector3(0,0,0)},...labels]:[{text:locationFor(id,kind).label,point:new T.Vector3(0,0,0)},...labels];}

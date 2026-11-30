@@ -46,7 +46,9 @@ test('observed parachute order, ground contact and rewinding are independent of 
   const end=states.at(-1);
   assert.equal(end.landed,true);
   assert.equal(end.altitudeKm,0);
-  assert.match(end.phase,/beacon/i);
+  assert.match(end.phase,/Touchdown/);
+  assert.equal(states[93].phase,end.phase);
+  assert.equal(states[93].elapsedSeconds,end.elapsedSeconds);
   assert.equal(group.getObjectByName('Stardust main chute').userData.nominalDiameterM,7.3);
   assert.ok(distance(end.positionKm,[0,0,0])<1e-6);
   assert.match(chapter.labels().map(l=>l.text).join(' '),/Utah/);

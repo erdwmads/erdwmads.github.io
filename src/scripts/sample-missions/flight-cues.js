@@ -1,4 +1,4 @@
-import {phaseLabel} from './motion.js';
+import {earthFlybyPhase,phaseLabel} from './motion.js';
 const distance=km=>km<1?Math.round(km*1000)+' m':km>=1e6?(km/1e6).toFixed(2)+' million km':km.toLocaleString('en-US',{maximumFractionDigits:1})+' km';
 // The chart, camera cue and spoken readout use the same radial-speed deadband (km/s).
 export function rangeMotion({rangeRateKmS, target}) {
@@ -6,11 +6,23 @@ export function rangeMotion({rangeRateKmS, target}) {
  if(rangeRateKmS > .000001) return {arrow:'→ ', label:'Receding from '+target};
  return {arrow:'', label:'Holding range near '+target};
 }
+export function flybyEventNote(progress,event){
+ if(!event)return '';
+ const phase=earthFlybyPhase(progress,event);
+ if(phase==='incoming approach')return '';
+ const time=event.time.slice(11,19)+' UTC';
+ return (phase==='outgoing departure'?'Passed closest approach at ':'Closest approach at ')+time+' · '+distance(event.rangeKm)+' from Earth’s centre';
+}
 export function flightCue(state,kind,mission){
  const j=state?.journey,v=state?.proximity,f=state?.earth;
  if(state?.mechanism)return [state.mechanism,'Collector mechanism · illustrated motion'];
  if(j)return kind==='cruise'?['Earth → solar loop → Earth flyby','One year around the Sun · next: close Earth encounter']:['Earth flyby → '+j.targetName,distance(j.rangeToTargetKm)+' to '+j.targetName+' · gold ring marks arrival'];
- if(state?.flyby&&kind==='flyby'){const [a,b]=state.flyby.endpoints;return [state.reference==='sun'?'Sun frame · Earth is moving':'Earth frame · one open flyby',state.reference==='sun'?'Probe / Sun: '+a.speedSunKmS.toFixed(2)+' → '+b.speedSunKmS.toFixed(2)+' km/s · blue + gold = green':'Gold: probe velocity turns · far-field Earth-relative speed nearly unchanged'];}
+ if(state?.flyby&&kind==='flyby'){
+  const {endpoints:[a,b],closestApproach:event}=state.flyby,sun=state.reference==='sun';
+  const title=(sun?'Sun frame':'Earth frame')+' · '+earthFlybyPhase(state.progress,event);
+  const cue=sun?'Probe / Sun: '+a.speedSunKmS.toFixed(2)+' → '+b.speedSunKmS.toFixed(2)+' km/s · blue + gold = green':'Gold: probe velocity turns · far-field Earth-relative speed nearly unchanged';
+  return [title,flybyEventNote(state.progress,event)||cue];
+ }
  if(v&&kind==='comet-flyby')return [phaseLabel(kind,state.progress,mission),distance(v.rangeKm)+' from nucleus centre · '+Math.hypot(...v.velocity).toFixed(1)+' km/s relative to Wild 2'];
  if(v){
   const delta=v.rangeKm-v.rangeHistory[0];

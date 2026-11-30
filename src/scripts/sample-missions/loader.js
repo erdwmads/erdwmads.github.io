@@ -1,4 +1,4 @@
-import {rangeMotion,updateFlightCues} from './flight-cues.js';
+import {flybyEventNote,rangeMotion,updateFlightCues} from './flight-cues.js';
 import {createElement,Play,Pause,ArrowLeft,ArrowRight,ZoomIn,ZoomOut,RotateCcw,Hand} from 'lucide';
 import {missions} from './data.js';
 import {updateStory} from './story.js';
@@ -11,6 +11,7 @@ function enter(){
  const root=document.querySelector('[data-sample-missions]');if(!root||root.dataset.initialized)return;leave();root.dataset.initialized='true';
  const abort=new AbortController(),{signal}=abort,el=n=>root.querySelector('[data-mission-'+n+']'),reduced=matchMedia('(prefers-reduced-motion:reduce)');
  const coarse=matchMedia('(pointer:coarse)');
+ const overview=root.querySelector('.mission-story'), overviewReturn=el('overview-return'), recoveryNote=el('recovery-note');
  const notebook=el('notebook');
  if(!notebook.hasAttribute('data-initialized')){
   notebook.open=!matchMedia('(max-width:960px)').matches;
@@ -75,6 +76,11 @@ function enter(){
  function chapterUI(deferCentering){
   const m=missions[mission],s=m.stages[stage],position=String(stage+1).padStart(2,'0')+' / '+String(m.stages.length).padStart(2,'0');el('number').textContent=position;el('chapter-position').textContent=position;
   el('date').textContent=s.date;el('title').textContent=s.title;el('description').textContent=s.description;el('detail').textContent=s.detail;el('source').textContent=s.sourceLabel;el('source').href=s.source;
+  if(s.afterLanding){
+   recoveryNote.querySelector('span').textContent=s.afterLanding.text;
+   const citation=recoveryNote.querySelector('a');
+   citation.href=s.afterLanding.source;citation.textContent=s.afterLanding.label;
+  }
   const extraSource=el('additional-source');
   extraSource.hidden=!s.additionalSource;
   if(s.additionalSource){extraSource.href=s.additionalSource;extraSource.textContent=s.additionalSourceLabel;}
@@ -95,6 +101,7 @@ function enter(){
   const kind=missions[mission].stages[stage].kind;
   const current=ready?viewer?.state:null;
   const state=current?.mission===mission&&current.stage===stage?current:null;
+  recoveryNote.hidden=!(state?.earth?.landed && progress===1 && missions[mission].stages[stage].afterLanding);
   const near=state?.proximity, motion=near?rangeMotion(near):null;
   el('physical').hidden=!near||!isProximity(kind);
   el('range-chart').hidden=!near||!['rendezvous','depart','comet-flyby'].includes(kind);
@@ -114,6 +121,7 @@ function enter(){
    for(const name of ['both','asteroid','spacecraft'])action(name).setAttribute('aria-pressed',String(state.focus===name));
    if(kind!=='comet-flyby')el('scene').textContent=state.focus==='both'?'Physical sizes and distances · dots mark positions':state.focus==='asteroid'?'Target close-up · camera zoom only':'Spacecraft close-up · camera zoom only';
   }
+  if(near&&state.focus==='both'&&kind!=='flyby')el('scene').textContent+=' · Close-ups enlarged separately';
   if(state?.proximity&&['rendezvous','depart','comet-flyby'].includes(kind)){const v=state.proximity,h=v.rangeHistory,min=Math.min(...h),max=Math.max(...h),height=Math.max(.0001,max-min),point=(r,p)=>[12+p*336,56-(r-min)/height*46];el('range-line').setAttribute('d',h.map((r,i)=>(i?'L':'M')+point(r,v.rangeProgress?.[i]??i/(h.length-1)).join(' ')).join(' '));const dot=point(v.rangeKm,progress);el('range-dot').setAttribute('cx',dot[0]);el('range-dot').setAttribute('cy',dot[1]);el('range-direction').textContent=kind==='comet-flyby'&&Math.abs(progress-.5)<.001?'Closest approach to '+v.target:motion.arrow+motion.label;el('range-summary').textContent='Start '+h[0].toFixed(2)+' km → now '+v.rangeKm.toFixed(2)+' km → end '+h.at(-1).toFixed(2)+' km';}
   action('cutaway').setAttribute('aria-pressed',String(state?.cutaway||false));
   if(kind==='sample'&&mission==='hayabusa2')el('scene').textContent=state?.cutaway?'Sampler cutaway · inside the horn':'Complete sampler horn · local surface';
@@ -126,7 +134,9 @@ function enter(){
   el('percent-short').textContent=Math.floor(progress*100)+'%';el('play-short').textContent=playing?'Pause':'Play';
   const label=playing?'Pause mission':'Play mission';action('play').setAttribute('aria-label',label);if(el('play-label').textContent!==label){el('play-label').textContent=label;action('play').querySelector('[data-mission-icon]').replaceChildren(createElement(playing?Pause:Play,{'aria-hidden':'true'}));}
   action('play').setAttribute('aria-pressed',String(playing));
-  el('status').setAttribute('aria-live',playing?'off':'polite');const announcement=playing?missions[mission].stages[stage].label+' · '+(state?.earth?.phase||phaseLabel(kind,progress,mission)):'';if(el('announcement').textContent!==announcement)el('announcement').textContent=announcement;const flight=state?.earth,radial=near?near.rangeRateKmS*1000:0,status=state?.mechanism || (flight?flight.phase+' · Model altitude '+(flight.altitudeKm<1?Math.round(flight.altitudeKm*1000)+' m':flight.altitudeKm.toLocaleString('en-US',{maximumFractionDigits:1})+' km')+' · T+ '+Math.floor(flight.elapsedSeconds/60)+'m '+Math.floor(flight.elapsedSeconds%60)+'s':near&&kind==='comet-flyby'?phaseLabel(kind,progress,mission)+' · '+Math.hypot(...near.velocity).toFixed(1)+' km/s relative to Wild 2':near&&kind!=='flyby'?motion.label+' · radial speed '+Math.abs(radial).toFixed(3)+' m/s'+(kind==='depart'?' · next destination: Earth':' · source approach / station-keeping'):phaseLabel(missions[mission].stages[stage].kind,progress,mission));el('progress').setAttribute('aria-valuetext',missions[mission].stages[stage].label+', '+Math.floor(progress*100)+'% — '+status);if(lastStatus!==status){el('status').textContent=status;lastStatus=status;}
+  const event=state?.flyby?.closestApproach,phase=phaseLabel(kind,progress,mission,event);
+  const spokenPhase=[state?.earth?.phase||phase,flybyEventNote(progress,event)].filter(Boolean).join(' · ');
+  el('status').setAttribute('aria-live',playing?'off':'polite');const announcement=playing?missions[mission].stages[stage].label+' · '+spokenPhase:'';if(el('announcement').textContent!==announcement)el('announcement').textContent=announcement;const flight=state?.earth,radial=near?near.rangeRateKmS*1000:0,status=state?.mechanism || (flight?flight.phase+' · Model altitude '+(flight.altitudeKm<1?Math.round(flight.altitudeKm*1000)+' m':flight.altitudeKm.toLocaleString('en-US',{maximumFractionDigits:1})+' km')+' · T+ '+Math.floor(flight.elapsedSeconds/60)+'m '+Math.floor(flight.elapsedSeconds%60)+'s':near&&kind==='comet-flyby'?phase+' · '+Math.hypot(...near.velocity).toFixed(1)+' km/s relative to Wild 2':near&&kind!=='flyby'?motion.label+' · radial speed '+Math.abs(radial).toFixed(3)+' m/s'+(kind==='depart'?' · next destination: Earth':' · source approach / station-keeping'):phase);el('progress').setAttribute('aria-valuetext',missions[mission].stages[stage].label+', '+Math.floor(progress*100)+'% — '+status);if(lastStatus!==status){el('status').textContent=status;lastStatus=status;}
  }
  function animateChapter(){if(!reduced.matches){root.querySelector('.mission-copy').getAnimations().forEach(a=>a.cancel());root.querySelector('.mission-copy').animate([{opacity:.25,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'});}}
  function select(index,p=0){
@@ -145,6 +155,7 @@ function enter(){
   }catch(e){if(!signal.aborted){console.error(e);error();}}finally{starting=false;}
  }
  function missionUI(id){
+  overviewReturn.hidden=true;
   root.querySelectorAll('[data-mission]').forEach(b=>{const active=b.dataset.mission===id;b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;});
   root.querySelector('#mission-player').setAttribute('aria-labelledby','mission-tab-'+id);
   el('chapters').replaceChildren(...missions[id].stages.map((s,i)=>{const b=document.createElement('button');b.type='button';b.dataset.missionStage=i;const number=document.createElement('span');number.textContent=String(i+1).padStart(2,'0');b.append(number,document.createTextNode(s.label));return b;}));
@@ -171,9 +182,24 @@ function enter(){
  root.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
   if(b.dataset.mission){choose(b.dataset.mission);return;}
-  if(b.hasAttribute('data-mission-stage')){select(Number(b.dataset.missionStage));return;}
+  if(b===overviewReturn){
+   overview.open=true;overviewReturn.hidden=true;
+   const chapter=overview.querySelector('[aria-current="step"]');
+   chapter.focus({preventScroll:true});chapter.scrollIntoView({block:'center',behavior:'instant'});
+   return;
+  }
+  if(b.hasAttribute('data-mission-stage')){
+   select(Number(b.dataset.missionStage));
+   if(overview.contains(b)&&matchMedia('(max-width:960px)').matches){
+    overview.open=false;overviewReturn.hidden=false;
+    el('title').focus({preventScroll:true});
+    el('title').scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});
+   }
+   return;
+  }
   const a=b.dataset.missionAction;
   if(a==='copy'){copyView();return;}
+  if(a==='closest-approach'){setProgress(viewer.state.flyby.closestApproach.progress);return;}
   if(a)clearShare();
   if(a==='play'){playing=!playing;viewer.play(playing);controlsUI();}
   else if(a==='previous'||a==='next')select(stage+(a==='next'?1:-1));

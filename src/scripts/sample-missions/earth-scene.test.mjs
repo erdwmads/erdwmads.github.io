@@ -44,6 +44,18 @@ async function setup(id){
  return {group,craft,launch,capsule,canopy,update,labels:()=>labels,foldedFraction:foldedWidth/nativeSpan};
 }
 
+for(const id of ['hayabusa2','osiris-rex'])test(id+': touchdown stays labelled throughout canopy settling and returns to descent on rewind',async()=>{
+ const fixture=await setup(id);
+ try{
+  for(const p of [.92,1,.91]){
+   const state=fixture.update('landing',p),[label]=fixture.labels();
+   assert.equal(label.text,state.landed?'Landed capsule':'Parachute descent');
+   assert.equal(state.elapsedSeconds===state.durationSeconds,p>=.92,'the descent clock stops at touchdown');
+   assert(label.point.distanceTo(fixture.capsule.position)<1e-9);
+  }
+ }finally{disposeGraph(fixture.group);}
+});
+
 for(const id of ['hayabusa2','osiris-rex']){
  test(`${id}: exposed upper stage retains a folded physical spacecraft until deployment`,async()=>{
   const fixture=await setup(id),{craft,launch,update}=fixture;
