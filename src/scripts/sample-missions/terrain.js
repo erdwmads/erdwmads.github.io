@@ -2,7 +2,7 @@ import * as T from 'three';
 import {ConvexGeometry} from 'three/addons/geometries/ConvexGeometry.js';
 import {ImprovedNoise} from 'three/addons/math/ImprovedNoise.js';
 import {rng} from '../origins-study/materials.js';
-import {smooth,samplingSink,sciLayout,sciFlight} from './motion.js';
+import {smooth,samplingSink,tagDepth,sciLayout,sciFlight} from './motion.js';
 
 // An illustrative local sampling site, not a reconstruction of measured topography.
 function surfaceMaterial(color,grain,ejecta=null){
@@ -142,10 +142,13 @@ export function createSamplingTerrain(id){
    const x=position.getX(i)-cx,z=position.getZ(i)-cz,r=Math.hypot(x,z);
    const edge=r*(1+n(x,z,2.1,44)*.055);
    const bowl=-.76*Math.exp(-((edge/1.02)**4)),rim=.27*Math.exp(-(((edge-1.48)/.27)**2));
-   const R=sciLayout.apparentRadius,craterBowl=-1.7*sciLayout.unitsPerMeter*Math.exp(-((edge/R)**4));
-   const craterRim=.4*sciLayout.unitsPerMeter*Math.exp(-(((edge-sciLayout.rimRadius)/(R*.12))**2));
+   // The apparent diameter crosses the old surface. The crest lies farther out.
+   const R=sciLayout.apparentRadius,Rrim=sciLayout.rimRadius;
+   const craterBowl=-1.7*sciLayout.unitsPerMeter*(1-smooth(edge/R));
+   const crest=edge<Rrim?smooth((edge-R)/(Rrim-R)):Math.exp(-(((edge-Rrim)/(R*.22))**2));
+   const craterRim=.4*sciLayout.unitsPerMeter*crest;
    const southBoundary=1-smooth((z+R*.15)/(R*.5));
-   const depth=tag?-.27*(1-smooth((r-.14)/.35)):ryugu?(craterBowl+craterRim)*southBoundary:bowl+rim;
+   const depth=tag?-tagDepth*(1-smooth((r-.14)/.35)):ryugu?(craterBowl+craterRim)*southBoundary:bowl+rim;
    delta[i*3+1]=depth;position.setY(i,position.getY(i)+depth);
   }
   crater.computeVertexNormals();
@@ -212,7 +215,7 @@ export function createSamplingTerrain(id){
   ground.morphTargetInfluences[0]=kind==='impact'?sciFlight(p).excavation:0;
   ground.morphTargetInfluences[1]=kind!=='impact'&&stageId==='touchdown-2'?1:0;
   ejecta.value=kind==='impact'?sciFlight(p).excavation:stageId==='touchdown-2'?1:0;
-  if(!ryugu)ground.morphTargetInfluences[2]=kind==='sample'?samplingSink(p)/.27:0;
+  if(!ryugu)ground.morphTargetInfluences[2]=kind==='sample'?samplingSink(p)/tagDepth:0;
  }
  return {group,update,markers,heightAt};
 }

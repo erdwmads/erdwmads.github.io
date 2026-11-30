@@ -11,7 +11,7 @@ const dot = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0);
 
 export const EARTH_FLIGHT_PROFILES = {
   hayabusa2: {
-    rocket: { type: 'rocket', name: 'H-IIA 202', lengthKm: .053, diameterKm: .004 },
+    rocket: { type: 'rocket', name: 'H-IIA 202', solidBoosters: 2, lengthKm: .053, diameterKm: .004 },
     spacecraft: { type: 'spacecraft', name: 'Hayabusa2', spanKm: .006 },
     capsule: { type: 'capsule', name: 'Hayabusa2 capsule', diameterKm: .0004 },
     releaseAltitudeKm: 220000, releaseDurationSeconds: 43107, divertSeconds: 3600, divertDurationSeconds: 3600,
@@ -27,12 +27,12 @@ export const EARTH_FLIGHT_PROFILES = {
     note: 'Entry and parachute anchors from JAXA; intermediate motion and attitude are explanatory.',
   },
   'osiris-rex': {
-    rocket: { type: 'rocket', name: 'Atlas V 411', lengthKm: .0576072, diameterKm: .004 },
+    rocket: { type: 'rocket', name: 'Atlas V 411', solidBoosters: 1, lengthKm: .0576072, diameterKm: .004 },
     spacecraft: { type: 'spacecraft', name: 'OSIRIS-REx', lengthKm: .00315, spanKm: .0062 },
     capsule: { type: 'capsule', name: 'OSIRIS-REx capsule', diameterKm: .00081 },
     releaseAltitudeKm: 102000, releaseDurationSeconds: 14400, divertSeconds: 1200, divertDurationSeconds: 120,
-    entryAltitudeKm: 133, entrySpeedKmS: 44500 / 3600, entryDurationSeconds: 600,
-    chuteAltitudeKm: 2.7432, chuteSeconds: 240, touchdownSpeedKmS: .005,
+    entryAltitudeKm: 133, entrySpeedKmS: 44500 / 3600, entryDurationSeconds: 615.1,
+    drogueMortarSeconds: 330.358, chuteAltitudeKm: 2.7432, chuteSeconds: 332.228, touchdownSpeedKmS: .005,
     launchDurationSeconds: 3398.6,
     events: { boosterBurnout: 94, boosterSeparation: 139, fairingSeparation: 266.8,
       mainEngineCutoff: 242.8, stageSeparation: 248.8, upperIgnition: 258.8, upperCutoff: 742.5,
@@ -80,11 +80,21 @@ function interpolate(t, knots, column) {
     ((6*u2-6*u)*a[column]+(3*u2-4*u+1)*dt*m0+(-6*u2+6*u)*b[column]+(3*u2-2*u)*dt*m1)/dt];
 }
 
+// Give each discard a readable interval on screen. The mission clock and geometry
+// stay in flight seconds; H-IIA sheds its fairing before the first stage.
+export function launchPlaybackTime(p,e,end) {
+  const first=Math.min(e.stageSeparation,e.fairingSeparation);
+  const last=Math.max(e.stageSeparation,e.fairingSeparation);
+  const coast=e.spacecraftSeparation
+    ? [[.76,e.upperCutoff],[.80,e.upperRestart],[.84,e.upperFinalCutoff],[.92,e.spacecraftSeparation],[.97,e.spacecraftSeparation+10],[1,end]]
+    : [[1,end]];
+  return timeline(p,[[0,0],[.05,8],[.18,e.boosterSeparation],[.31,e.boosterSeparation+18],
+    [.39,first],[.51,Math.min(first+18,last-1)],[.56,last],[.69,last+18],[.73,last+55],...coast]);
+}
+
 function launch(profile, p) {
   const e = profile.events;
-  const elapsedSeconds = timeline(p, [[0,0],[.06,8],[.18,30],[.35,e.boosterSeparation],
-    [.56,e.upperIgnition],[.68,e.upperCutoff],[.76,e.upperRestart],[.83,e.upperFinalCutoff],
-    [.92,e.spacecraftSeparation],[1,profile.launchDurationSeconds]]);
+  const elapsedSeconds = launchPlaybackTime(p,e,profile.launchDurationSeconds);
   const [h, dh] = interpolate(elapsedSeconds, profile.launchAnchors, 1);
   const [s, ds] = interpolate(elapsedSeconds, profile.launchAnchors, 2);
   const spacecraftReleased = elapsedSeconds >= e.spacecraftSeparation;
@@ -92,13 +102,20 @@ function launch(profile, p) {
     boosters: elapsedSeconds < e.boosterBurnout,
     upper: (elapsedSeconds >= e.upperIgnition && elapsedSeconds < e.upperCutoff) ||
       (elapsedSeconds >= e.upperRestart && elapsedSeconds < e.upperFinalCutoff) };
-  const phase = spacecraftReleased ? 'Spacecraft separation' : elapsedSeconds >= e.upperFinalCutoff ? 'Earth-escape coast' :
+  const twin = profile.rocket.solidBoosters === 2;
+  const jettison = [
+    ['boosterSeparation', twin ? 'Twin boosters separate' : 'Solid booster separates'],
+    ['stageSeparation', 'First stage separates'],
+    ['fairingSeparation', 'Fairing halves open'],
+  ].filter(([key]) => elapsedSeconds >= e[key] && elapsedSeconds < e[key] + 18)
+    .sort(([a], [b]) => e[b] - e[a])[0];
+  const phase = jettison ? jettison[1] : spacecraftReleased ? 'Spacecraft separation' : elapsedSeconds >= e.upperFinalCutoff ? 'Earth-escape coast' :
     elapsedSeconds >= e.upperRestart ? 'Upper-stage restart' : elapsedSeconds >= e.upperCutoff ? 'Parking-orbit coast' :
     elapsedSeconds >= e.stageSeparation ? 'Upper-stage ascent' : elapsedSeconds >= e.fairingSeparation ? 'Fairing separated' :
-    elapsedSeconds >= e.boosterSeparation ? 'Boosters separated' : elapsedSeconds > 8 ? 'Pitch-over and ascent' : 'Vertical liftoff';
+    elapsedSeconds >= e.boosterSeparation ? (twin ? 'Boosters separated' : 'Booster separated') : elapsedSeconds > 8 ? 'Pitch-over and ascent' : 'Vertical liftoff';
   return { ...spherical(h, s, dh, ds), elapsedSeconds, durationSeconds: profile.launchDurationSeconds,
     vehicle: { ...(spacecraftReleased ? profile.spacecraft : profile.rocket) }, events: { ...e },
-    engineOn, spacecraftReleased, phase, label: phase, note: profile.launchProvenance };
+    engineOn, spacecraftReleased, jettisonEvent: jettison?.[0], phase, label: phase, note: profile.launchProvenance };
 }
 
 function entryAt(profile, t) {
@@ -132,11 +149,12 @@ function entryAt(profile, t) {
     state = spherical(h, s, dh, ds);
   }
   const parachute = clamp((t - tc) / 8);
+  const detachedDrogue = t >= profile.drogueMortarSeconds && t < tc;
   return { ...state, vehicle: { ...profile.capsule }, elapsedSeconds: t, durationSeconds: duration,
-    heatShieldDirection: [...state.forward], parachute, drogueDeployed: false, landed: t === duration,
+    heatShieldDirection: [...state.forward], parachute, drogueDeployed: false, detachedDrogue, landed: t === duration,
     heat: t < tc && state.altitudeKm < 100 ? Math.exp(-(((state.altitudeKm-60)/23)**2)) : 0,
-    phase: t === duration ? 'Capsule on Earth' : t >= tc ? 'Main parachute descent' : 'Heat-shield-first atmospheric entry',
-    label: t === duration ? 'Landed · recovery follows' : t >= tc ? 'Parachute descent' : 'Atmospheric entry',
+    phase: t === duration ? 'Capsule on Earth' : t >= tc ? 'Main parachute descent' : detachedDrogue ? 'Detached drogue extracts the main parachute' : 'Heat-shield-first atmospheric entry',
+    label: t === duration ? 'Landed · recovery follows' : t >= tc ? 'Parachute descent' : detachedDrogue ? 'Drogue ejected · already disconnected' : 'Atmospheric entry',
     note: profile.note };
 }
 
@@ -184,7 +202,7 @@ export function earthFlightState(id, kind, p) {
   if (kind === 'launch') state = launch(profile, p);
   else if (kind === 'separation') state = separation(profile, p);
   else if (kind === 'entry') state = entryAt(profile, timeline(p,
-    [[0,0],[.12,15],[.48,90],[.64,profile.chuteSeconds],[1,profile.entryDurationSeconds]]));
+    [[0,0],[.12,15],[.48,90],...(profile.drogueMortarSeconds ? [[.60,profile.drogueMortarSeconds]] : []),[.64,profile.chuteSeconds],[1,profile.entryDurationSeconds]]));
   else throw new RangeError(`Unknown Earth-flight phase: ${kind}`);
   if (kind === 'entry') state.approachDirection = entryAt(profile, 0).forward;
   return { ...state, provenance, frame: 'local east/up/south', units: { distance: 'km', velocity: 'km/s', time: 's' } };

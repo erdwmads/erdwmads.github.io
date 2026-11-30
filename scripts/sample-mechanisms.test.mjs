@@ -38,7 +38,8 @@ test('NASA array folding preserves the mesh and stowage captures the head before
   const head = craft.group.getObjectByName('tagsam-collector-head');
   const wrist = craft.group.getObjectByName('tagsam-wrist');
   const lid = craft.group.getObjectByName('src-lid-hinge');
-  const samplingHead = head.getWorldPosition(new THREE.Vector3());
+  const armFrame = craft.group.getObjectByName('spacecraft-body-frame');
+  const samplingHead = armFrame.worldToLocal(head.getWorldPosition(new THREE.Vector3()));
   const arm = craft.group.getObjectByName('illustrative-deployed-tagsam');
   const links = arm.children.filter(object => object.isMesh && object.geometry.parameters.radiusTop === .034);
   craft.setStowage(0);
@@ -64,9 +65,11 @@ test('NASA array folding preserves the mesh and stowage captures the head before
   craft.setSampling(1);
   craft.setStowage(0);
   craft.group.updateMatrixWorld(true);
-  assert.ok(head.getWorldPosition(new THREE.Vector3()).distanceTo(samplingHead) < 1e-9);
+  assert.ok(armFrame.worldToLocal(head.getWorldPosition(new THREE.Vector3())).distanceTo(samplingHead) < 1e-9);
   assert.equal(lid.rotation.z, 0);
   assert.equal(head.parent, arm);
+  craft.setSampling(1);
+  craft.group.updateMatrixWorld(true);
   const contact = bounds(head).min.y;
   assert.ok(Math.abs(contact - craft.samplerTip.y) < .001);
 });

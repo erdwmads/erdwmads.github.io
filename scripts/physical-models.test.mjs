@@ -3,10 +3,16 @@ import {createSpacecraft,assembleOsirisRex} from '../src/scripts/sample-missions
 import {physicalSizes,physicalScale} from '../src/scripts/sample-missions/proximity.js';
 import {loadNasaGeometry} from './nasa-geometry-fixture.mjs';
 import {createRecoveryCanopy} from '../src/scripts/sample-missions/recovery.js';
-for(const id of ['hayabusa2','osiris-rex'])test(id+' deployed source geometry retains its published span through mission configuration changes',async()=>{
+for(const id of ['hayabusa2','osiris-rex'])test(id+' deployed source geometry returns to its published span after sampling and stowage',async()=>{
  const craft=id==='hayabusa2'?await createSpacecraft(id):assembleOsirisRex(await loadNasaGeometry()),size=()=>new T.Box3().setFromObject(craft.group).getSize(new T.Vector3()),initial=Math.max(...size().toArray());
  craft.group.scale.setScalar(physicalScale(initial,physicalSizes[id].spanM));
- for(const configure of [()=>craft.setSolarDeployment(1),()=>craft.setSampling(true),()=>craft.setStowage?.(1),()=>{craft.setSampling(false);craft.setSolarDeployment(1);}]){configure();craft.group.updateMatrixWorld(true);assert(Math.abs(size().x*1000-physicalSizes[id].spanM)<.02,'physical solar-array span stays within 2 cm of calibration');}
+ const checkSpan=()=>assert(Math.abs(size().x*1000-physicalSizes[id].spanM)<.02);
+ craft.setSolarDeployment(1);checkSpan();
+ craft.setSampling(true);
+ if(id==='osiris-rex')assert(size().x*1000<physicalSizes[id].spanM,'Y-wing has a shorter projected span');
+ else checkSpan();
+ craft.setStowage?.(1);checkSpan();
+ craft.setSampling(false);craft.setSolarDeployment(1);checkSpan();
 });
 
 test('Hayabusa2 recovery canopy is cruciform while OSIRIS-REx retains a round main canopy',()=>{

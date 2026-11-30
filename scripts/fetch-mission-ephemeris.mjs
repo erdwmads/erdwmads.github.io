@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { packEphemeris } from './mission-data-pack.mjs';
 
 // Regenerate with Python + spiceypy installed; PYTHON selects the executable.
+// After generating the base ephemeris and journey, run refine-mission-encounters.mjs.
 // Downloads only the compact ephemeris/frame kernels, never shape/attitude kernels.
 const root = fileURLToPath(new URL('../', import.meta.url));
 const cache = process.env.MISSION_EPHEMERIS_CACHE || join(tmpdir(), 'mission-ephemeris-kernels');

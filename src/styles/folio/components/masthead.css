@@ -158,12 +158,14 @@
   }
 
   .masthead :is(.plate__caption, .figure__caption),
+  .plate-pair .plate__caption,
   .masthead > .button {
     position: relative;
     isolation: isolate;
   }
 
   .masthead :is(.plate__caption, .figure__caption)::after,
+  .plate-pair .plate__caption::after,
   .masthead > .button::after {
     content: "";
     position: absolute;
@@ -191,6 +193,7 @@
 @media (forced-colors: active), print {
   .masthead::after,
   .masthead :is(.plate__caption, .figure__caption)::after,
+  .plate-pair .plate__caption::after,
   .masthead > .button::after {
     display: none;
   }

@@ -19,13 +19,43 @@ try {
     const ready=id=>page.waitForFunction(id=>document.querySelector('[data-sample-missions]').dataset.ready==='true' &&
       window.sampleMissions?.state.mission===id,id,{timeout:90000});
     await root.locator('[data-mission-viewport]').scrollIntoViewIfNeeded();
+    async function checkSeparation(id,seconds,part){
+      await root.locator('[data-mission-viewport]').scrollIntoViewIfNeeded();
+      async function seek(t){
+        return page.evaluate(t=>{
+          let lo=0,hi=1;
+          for(let i=0;i<17;i++){
+            const p=(lo+hi)/2;sampleMissions.select(0,p);
+            if(sampleMissions.state.earth.elapsedSeconds<t)lo=p;else hi=p;
+          }
+          return sampleMissions.state.earth.elapsedSeconds;
+        },t);
+      }
+      await seek(seconds+5);
+      const labels=root.locator('[data-mission-labels] span').filter({hasText:part}).first();
+      await labels.waitFor({state:'visible'});
+      await seek(seconds-1);
+      await labels.waitFor({state:'hidden'});
+      assert.equal(await page.evaluate(()=>sampleMissions.state.playing),false,id+' scrubs paused');
+    }
     await ready('hayabusa2');
+    await checkSeparation('hayabusa2',107,'Spent solid motor');
+    await checkSeparation('hayabusa2',251,'Fairing half');
+    await checkSeparation('hayabusa2',404,'Spent first stage');
+    await checkSeparation('hayabusa2',6441,'Hayabusa2');
     await root.locator('[data-mission="osiris-rex"]').click();
     await ready('osiris-rex');
+    await checkSeparation('osiris-rex',139,'Spent solid motor');
+    await checkSeparation('osiris-rex',248.8,'Spent first stage');
+    await checkSeparation('osiris-rex',266.8,'Fairing half');
+    await checkSeparation('osiris-rex',3338.6,'OSIRIS-REx');
     assert.deepEqual(requests.filter(p=>/stardust/i.test(p)),[],'opening both legacy missions makes zero Stardust requests');
     await root.locator('[data-mission="osiris-rex"]').focus();
     await page.keyboard.press('ArrowRight');
     await ready('stardust');
+    await checkSeparation('stardust',66,'Spent solid motor');
+    await checkSeparation('stardust',272,'Spent first stage');
+    await checkSeparation('stardust',284,'Fairing half');
     for(const asset of ['stardust.glb','wild2.glb','tracks.json']){
       assert.equal(requests.filter(p=>p.endsWith('/stardust/'+asset)).length,1);
     }
@@ -42,7 +72,20 @@ try {
     if(!await details.evaluate(n=>n.open))await details.locator(':scope > summary').click();
     await root.locator('[data-mission-action="frame-sun"]').click();
     assert.equal(await page.evaluate(()=>sampleMissions.state.reference),'sun');
-    const incoming=await chapter(2,0),ca=await chapter(2,.5),outgoing=await chapter(2,1);
+    assert.equal((await chapter(2,1)).mechanism,'Comet face exposed');
+    const section=root.locator('[data-mission-aerogel]');
+    assert.equal(await section.isVisible(),false);
+    const incoming=await chapter(3,0);
+    assert.equal(await section.isVisible(),true);
+    const grain=section.locator('[data-grain]'), initial=await grain.getAttribute('transform');
+    const ca=await chapter(3,.5);
+    assert.match(await section.innerText(),/Track forming/);
+    const outgoing=await chapter(3,1);
+    assert.match(await section.innerText(),/Grain retained/);
+    assert.notEqual(await grain.getAttribute('transform'),initial);
+    await chapter(3,0);
+    assert.equal(await grain.getAttribute('transform'),initial);
+    assert.equal(await section.locator('[data-track]').getAttribute('d'),'');
     assert(incoming.proximity.rangeRateKmS<0&&outgoing.proximity.rangeRateKmS>0);
     assert(Math.abs(ca.proximity.rangeKm-236.49)<.02);
     assert(Math.abs(ca.proximity.diameterKm-5.355)<.01);
@@ -50,6 +93,16 @@ try {
     await root.locator('[data-mission-action="asteroid"]').click();
     assert.equal(await page.evaluate(()=>sampleMissions.state.focus),'asteroid');
     assert.match(await root.innerText(),/Ellipsoid estimate/i);
+    assert.equal((await chapter(4,1)).mechanism,'Vault sealed');
+    assert.equal(await section.isVisible(),false);
+    const release=await chapter(5,0),divert=await chapter(5,1);
+    assert.equal(release.earth.diverting,false);assert.equal(divert.earth.diverting,true);
+    assert.equal((await chapter(6,0)).earth.time,'2006-01-15T09:56:42.300Z');
+    const landed=await chapter(6,1);
+    assert.equal(landed.earth.landed,true);assert.equal(landed.earth.altitudeKm,0);
+    await root.locator('[data-mission="hayabusa2"]').click();
+    await ready('hayabusa2');
+    assert.equal(await section.isVisible(),false);
     assert.equal(await page.evaluate(()=>sampleMissions.state.playing),false);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     assert.deepEqual(errors,[]);

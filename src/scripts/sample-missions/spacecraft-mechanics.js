@@ -60,8 +60,9 @@ export function hingeNasaArrays(model, root) {
       if (side) wings[side < 0 ? 0 : 1].attach(part);
     }
   }
-  return amount => {
-    const fold = (1 - THREE.MathUtils.clamp(amount, 0, 1)) * Math.PI / 2;
+  return (amount, tagWing = 0) => {
+    // NASA's TAG Y-wing points away from the science deck; angle is illustrative.
+    const fold = (1 - THREE.MathUtils.clamp(amount, 0, 1)) * Math.PI / 2 - tagWing * Math.PI / 4;
     wings[0].rotation.z = -fold;
     wings[1].rotation.z = fold;
   };

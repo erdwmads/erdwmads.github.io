@@ -1,4 +1,4 @@
-import {updateFlightCues} from './flight-cues.js';
+import {rangeMotion,updateFlightCues} from './flight-cues.js';
 import {createElement,Play,Pause,ArrowLeft,ArrowRight,ZoomIn,ZoomOut,RotateCcw,Hand} from 'lucide';
 import {missions} from './data.js';
 import {updateStory} from './story.js';
@@ -11,9 +11,14 @@ function enter(){
  const root=document.querySelector('[data-sample-missions]');if(!root||root.dataset.initialized)return;leave();root.dataset.initialized='true';
  const abort=new AbortController(),{signal}=abort,el=n=>root.querySelector('[data-mission-'+n+']'),reduced=matchMedia('(prefers-reduced-motion:reduce)');
  const coarse=matchMedia('(pointer:coarse)');
- const compactNotes=matchMedia('(max-width:960px)'),notebook=el('notebook');
- const sizeNotebook=()=>{notebook.open=!compactNotes.matches;};
- sizeNotebook();compactNotes.addEventListener('change',sizeNotebook,{signal});
+ const notebook=el('notebook');
+ if(!notebook.hasAttribute('data-initialized')){
+  notebook.open=!matchMedia('(max-width:960px)').matches;
+  notebook.setAttribute('data-initialized','');
+ }
+ const selector=root.querySelector('.mission-selector'),stackedTabs=matchMedia('(max-width:25.5em)');
+ const orientTabs=()=>selector.setAttribute('aria-orientation',stackedTabs.matches?'vertical':'horizontal');
+ orientTabs();stackedTabs.addEventListener('change',orientTabs,{signal});
  const icons={play:Play,previous:ArrowLeft,next:ArrowRight,'zoom-in':ZoomIn,'zoom-out':ZoomOut,reset:RotateCcw,hand:Hand};
  root.querySelectorAll('[data-mission-icon]').forEach(host=>host.replaceChildren(createElement(icons[host.dataset.missionIcon],{'aria-hidden':'true'})));
  let viewer,starting=false,visible=false,mission='hayabusa2',stage=0,progress=0,playing=false,ready=false,lastStatus='',disposed=false;
@@ -33,7 +38,14 @@ function enter(){
   el('viewport').toggleAttribute('data-touch-active',active);viewer?.touch(active);el('hint').textContent=coarse.matches?(active?'Drag to rotate · pinch to zoom · inspection pauses playback':'Tap Explore to rotate · inspection pauses playback'):'Drag to orbit · Ctrl/⌘ + scroll to zoom · inspection pauses playback';
  }
  function busy(value,message='Preparing the mission model…'){
-  if(value){el('range').textContent='Preparing trajectory…';el('utc').textContent='';}
+  if(value){
+   el('range').textContent='Preparing trajectory…';
+   for(const name of ['utc','dimensions','trajectory-source','range-direction','range-summary','speed-earth','speed-relative','speed-sun','frame-summary','frame-explanation','journey-range','journey-time','journey-note','solar-target-name','solar-next'])el(name).textContent='';
+   el('trajectory-source').removeAttribute('href');
+   for(const name of ['range-line','vector-earth','vector-relative','vector-sun','solar-earth-orbit','solar-target-orbit'])el(name).removeAttribute('d');
+   for(const attr of ['cx','cy'])el('range-dot').removeAttribute(attr);
+   for(const name of ['solar-earth','solar-target'])el(name).removeAttribute('transform');
+  }
   ready=!value;root.dataset.ready=String(ready);if(ready)el('viewport').querySelector('[data-scene-poster]')?.setAttribute('data-scene-poster','done');el('loading').hidden=!value;el('loading').querySelector('span').textContent=message;
   root.querySelectorAll('[data-mission-progress], [data-mission-action]').forEach(c=>{if(!['retry','previous','next'].includes(c.dataset.missionAction))c.disabled=value;});
   action('previous').disabled=stage===0;action('next').disabled=stage===missions[mission].stages.length-1;
@@ -67,11 +79,11 @@ function enter(){
   extraSource.hidden=!s.additionalSource;
   if(s.additionalSource){extraSource.href=s.additionalSource;extraSource.textContent=s.additionalSourceLabel;}
   else{extraSource.removeAttribute('href');extraSource.textContent='';}
-  const scales={launch:'Launch · physical vehicle scale',cruise:'Solar cruise · bodies not to scale',flyby:'Earth-centered flyby · source trajectory',outbound:'Onward transfer · bodies not to scale','comet-flyby':'Mapped terrain (warm grey) · Ellipsoid estimate (slate blue)',rendezvous:'Asteroid vicinity',sample:'Local surface · illustrative terrain',impact:'SCI experiment · illustrative terrain',stow:'Spacecraft mechanism',depart:'Asteroid departure',return:'Capsule release · physical vehicle scale',landing:'Entry and landing · physical vehicle scale'};
-  const purposes={launch:'From the launch site to Earth escape.',cruise:'First solar leg: leave Earth, then return for gravity assist.',flyby:'The same encounter in two reference frames — Earth bends the path; its motion changes the solar speed.',outbound:'Second solar leg: leave the Earth encounter and catch '+m.target+'.',rendezvous:'Arrival and station-keeping near '+m.target+'. The range is measured from its centre.',sample:mission==='hayabusa2'?(s.id==='touchdown-2'?'Collect subsurface material ejected north of the SCI crater.':'Touch the surface with the full sampler horn, collect grains, then back away.'):'Descend to Nightingale, collect with nitrogen through TAGSAM, then back away.',impact:'Create fresh ejecta for the second touchdown, 20 m north of the crater.',stow:'Retain the sampling head in the return capsule, then withdraw the arm.',depart:'Increase distance from '+m.target+' and begin the journey back to Earth.',return:'Two paths: the capsule continues toward Earth; the spacecraft diverts to miss it.',landing:'Enter the atmosphere, deploy the parachute, then touch down in the recovery region.'};el('purpose').textContent=s.purpose||purposes[s.kind];
-  el('range-chart').hidden=!['rendezvous','depart','comet-flyby'].includes(s.kind);el('frame').hidden=s.kind!=='flyby';el('journey-info').hidden=!['cruise','outbound'].includes(s.kind);el('site-map').hidden=mission!=='hayabusa2'||!(s.kind==='impact'||s.id==='touchdown-2');action('cutaway').hidden=mission!=='hayabusa2'||s.kind!=='sample';
+  const scales={collector:'Sample vault · illustrative mechanism',launch:'Launch · physical vehicle scale',cruise:'Solar cruise · bodies not to scale',flyby:'Earth-centered flyby · source trajectory',outbound:'Onward transfer · bodies not to scale','comet-flyby':'Mapped terrain (warm grey) · Ellipsoid estimate (slate blue)',rendezvous:'Asteroid vicinity',sample:'Local surface · illustrative terrain',impact:'SCI experiment · illustrative terrain',stow:'Spacecraft mechanism',depart:'Asteroid departure',return:'Capsule release · physical vehicle scale',landing:'Entry and landing · physical vehicle scale'};
+  const purposes={launch:'From the launch site to Earth escape.',cruise:'First solar leg: leave Earth, then return for gravity assist.',flyby:'The same encounter in two reference frames — Earth bends the path; its motion changes the solar speed.',outbound:'Second solar leg: leave the Earth encounter and catch '+m.target+'.',rendezvous:'Arrival and station-keeping near '+m.target+'. The range is measured from its centre.',sample:mission==='hayabusa2'?(s.id==='touchdown-2'?'Collect material from a site reached by SCI ejecta.':'Touch the surface with the full sampler horn, collect grains, then back away.'):'Descend to Nightingale, collect with nitrogen through TAGSAM, then back away.',impact:'Create fresh ejecta for the second touchdown, about 22 m from the crater centre.',stow:'Retain the sampling head in the return capsule, then withdraw the arm.',depart:'Track the changing distance from '+m.target+' as the spacecraft begins its journey back to Earth.',return:'Two paths: the capsule continues toward Earth; the spacecraft diverts to miss it.',landing:'Enter the atmosphere, deploy the parachute, then touch down in the recovery region.'};el('purpose').textContent=s.purpose||purposes[s.kind];
+  el('site-map').hidden=mission!=='hayabusa2'||!(s.kind==='impact'||s.id==='touchdown-2');action('cutaway').hidden=mission!=='hayabusa2'||s.kind!=='sample';
   el('scene').textContent=scales[s.kind];if(!ready){el('range').textContent=root.dataset.ready==='error'?'Trajectory view unavailable':'Preparing trajectory…';el('utc').textContent='';}
-  el('physical').hidden=!isProximity(s.kind);el('context').hidden=!hasEarthContext(s.kind);if(hasEarthContext(s.kind)){const site=locationFor(mission,s.kind);el('location').textContent=site.label;el('location').href=site.source;el('location-note').textContent=site.type==='Recovery region'?'Regional locator · not an exact touchdown pin':'Launch-site locator';}
+  el('context').hidden=!hasEarthContext(s.kind);if(hasEarthContext(s.kind)){const site=locationFor(mission,s.kind);el('location').textContent=site.label;el('location').href=site.source;el('location-note').textContent=site.type==='Recovery region'?'Regional locator · not an exact touchdown pin':site.type==='Landing site'?'Postflight landing site · rounded coordinates':'Launch-site locator';}
   updateStory(root,m,stage);
   el('chapters').querySelectorAll('[data-mission-stage]').forEach(b=>{if(Number(b.dataset.missionStage)===stage)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
   centerChapter(deferCentering);
@@ -80,20 +92,29 @@ function enter(){
   el('sample-label').textContent=m.targetId?'Inspect the '+m.target+' sample':'Compare Ryugu, Bennu and Orgueil';
  }
  function controlsUI(){
-  const kind=missions[mission].stages[stage].kind;action('detail').textContent=['return','landing'].includes(kind)?'Capsule close-up':'Vehicle close-up';if(hasEarthContext(kind)){const overview=viewer?.state.context!=='detail';action('earth').setAttribute('aria-pressed',String(overview));action('detail').setAttribute('aria-pressed',String(!overview));el('scene').textContent=overview?'Earth overview · position markers':mission==='hayabusa2'&&kind==='landing'?'Physical capsule size · parachute span illustrative':'Physical vehicle scale · terrain illustrated';}
+  const kind=missions[mission].stages[stage].kind;
+  const current=ready?viewer?.state:null;
+  const state=current?.mission===mission&&current.stage===stage?current:null;
+  const near=state?.proximity, motion=near?rangeMotion(near):null;
+  el('physical').hidden=!near||!isProximity(kind);
+  el('range-chart').hidden=!near||!['rendezvous','depart','comet-flyby'].includes(kind);
+  el('frame').hidden=!state?.flyby;
+  el('journey-info').hidden=!state?.journey;
+  action('detail').textContent=['return','landing'].includes(kind)?'Capsule close-up':'Vehicle close-up';if(hasEarthContext(kind)){const overview=state?.context!=='detail';action('earth').setAttribute('aria-pressed',String(overview));action('detail').setAttribute('aria-pressed',String(!overview));el('scene').textContent=overview?'Earth overview · position markers':mission==='hayabusa2'&&kind==='landing'?'Physical capsule size · parachute span illustrative':'Physical vehicle scale · terrain illustrated';}
   if(kind==='launch'&&mission==='stardust')el('scene').textContent='Flight-plan altitude · downrange and hardware illustrated';
-  const state=ready?viewer?.state:null;
+  if(kind==='collector')el('scene').textContent='Isolated mechanism · hinge angles illustrated';
   if(isProximity(kind)&&state?.proximity){
    const v=state.proximity,m=physicalSizes[mission];
    el('range').textContent=v.rangeKm.toLocaleString('en-US',{maximumFractionDigits:2})+' km from '+v.target+' centre';
    el('utc').textContent=v.time.slice(0,19).replace('T',' ')+' UTC';
    const dimensions=kind==='flyby'?'12,742 km Earth diameter':kind==='comet-flyby'?'5.36 km maximum model extent':'~'+m.diameterM+' m asteroid diameter';
    el('dimensions').textContent=m.spanM+' m spacecraft span · '+dimensions;
+   if(v.dataKind==='mission-prediction')el('range').textContent+=' · predicted path';
    el('trajectory-source').textContent=v.sourceLabel;el('trajectory-source').href=v.source;
    for(const name of ['both','asteroid','spacecraft'])action(name).setAttribute('aria-pressed',String(state.focus===name));
    if(kind!=='comet-flyby')el('scene').textContent=state.focus==='both'?'Physical sizes and distances · dots mark positions':state.focus==='asteroid'?'Target close-up · camera zoom only':'Spacecraft close-up · camera zoom only';
   }
-  if(state?.proximity&&['rendezvous','depart','comet-flyby'].includes(kind)){const v=state.proximity,h=v.rangeHistory,min=Math.min(...h),max=Math.max(...h),height=Math.max(.0001,max-min),point=(r,p)=>[12+p*336,56-(r-min)/height*46];el('range-line').setAttribute('d',h.map((r,i)=>(i?'L':'M')+point(r,i/(h.length-1)).join(' ')).join(' '));const dot=point(v.rangeKm,progress);el('range-dot').setAttribute('cx',dot[0]);el('range-dot').setAttribute('cy',dot[1]);el('range-direction').textContent=(kind==='comet-flyby'&&Math.abs(progress-.5)<.001?'Closest approach to ':v.rangeRateKmS<-.000001?'← Approaching ':v.rangeRateKmS>.000001?'→ Moving away from ':'Holding near ')+v.target;el('range-summary').textContent='Start '+h[0].toFixed(2)+' km → now '+v.rangeKm.toFixed(2)+' km → end '+h.at(-1).toFixed(2)+' km';}
+  if(state?.proximity&&['rendezvous','depart','comet-flyby'].includes(kind)){const v=state.proximity,h=v.rangeHistory,min=Math.min(...h),max=Math.max(...h),height=Math.max(.0001,max-min),point=(r,p)=>[12+p*336,56-(r-min)/height*46];el('range-line').setAttribute('d',h.map((r,i)=>(i?'L':'M')+point(r,v.rangeProgress?.[i]??i/(h.length-1)).join(' ')).join(' '));const dot=point(v.rangeKm,progress);el('range-dot').setAttribute('cx',dot[0]);el('range-dot').setAttribute('cy',dot[1]);el('range-direction').textContent=kind==='comet-flyby'&&Math.abs(progress-.5)<.001?'Closest approach to '+v.target:motion.arrow+motion.label;el('range-summary').textContent='Start '+h[0].toFixed(2)+' km → now '+v.rangeKm.toFixed(2)+' km → end '+h.at(-1).toFixed(2)+' km';}
   action('cutaway').setAttribute('aria-pressed',String(state?.cutaway||false));
   if(kind==='sample'&&mission==='hayabusa2')el('scene').textContent=state?.cutaway?'Sampler cutaway · inside the horn':'Complete sampler horn · local surface';
   if(state?.journey){const j=state.journey;el('journey-time').textContent=j.time.slice(0,19).replace('T',' ')+' UTC';el('journey-range').textContent=(j.rangeToEarthKm/1e6).toFixed(2)+' million km to Earth · '+(j.rangeToTargetKm/1e6).toFixed(2)+' million km to '+j.targetName;el('journey-note').textContent='Blue: complete Earth reference orbit. Muted gold: complete asteroid reference orbit. Bright gold: travelled flight path; ring: chapter destination. Bodies enlarged. '+(kind==='cruise'?'Begins after injection; ends at the incoming flyby boundary.':'Begins at the outgoing flyby boundary; the next close-up uses the mission approach solution.');el('scene').textContent='Solar-system view · fixed ecliptic orientation';}
@@ -105,7 +126,7 @@ function enter(){
   el('percent-short').textContent=Math.floor(progress*100)+'%';el('play-short').textContent=playing?'Pause':'Play';
   const label=playing?'Pause mission':'Play mission';action('play').setAttribute('aria-label',label);if(el('play-label').textContent!==label){el('play-label').textContent=label;action('play').querySelector('[data-mission-icon]').replaceChildren(createElement(playing?Pause:Play,{'aria-hidden':'true'}));}
   action('play').setAttribute('aria-pressed',String(playing));
-  el('status').setAttribute('aria-live',playing?'off':'polite');const announcement=playing?missions[mission].stages[stage].label+' · '+(viewer?.state.earth?.phase||phaseLabel(kind,progress,mission)):'';if(el('announcement').textContent!==announcement)el('announcement').textContent=announcement;const flight=ready?viewer?.state.earth:null,near=state?.proximity,radial=near?near.rangeRateKmS*1000:0,status=flight?flight.phase+' · Model altitude '+(flight.altitudeKm<1?Math.round(flight.altitudeKm*1000)+' m':flight.altitudeKm.toLocaleString('en-US',{maximumFractionDigits:1})+' km')+' · T+ '+Math.floor(flight.elapsedSeconds/60)+'m '+Math.floor(flight.elapsedSeconds%60)+'s':near&&kind==='comet-flyby'?phaseLabel(kind,progress,mission)+' · '+Math.hypot(...near.velocity).toFixed(1)+' km/s relative to Wild 2':near&&kind!=='flyby'?(radial<-.001?'Approaching ':radial>.001?'Receding from ':'Holding range near ')+near.target+' · radial speed '+Math.abs(radial).toFixed(3)+' m/s'+(kind==='depart'?' · next destination: Earth':' · source approach / station-keeping'):phaseLabel(missions[mission].stages[stage].kind,progress,mission);el('progress').setAttribute('aria-valuetext',missions[mission].stages[stage].label+', '+Math.floor(progress*100)+'% — '+status);if(lastStatus!==status){el('status').textContent=status;lastStatus=status;}
+  el('status').setAttribute('aria-live',playing?'off':'polite');const announcement=playing?missions[mission].stages[stage].label+' · '+(state?.earth?.phase||phaseLabel(kind,progress,mission)):'';if(el('announcement').textContent!==announcement)el('announcement').textContent=announcement;const flight=state?.earth,radial=near?near.rangeRateKmS*1000:0,status=state?.mechanism || (flight?flight.phase+' · Model altitude '+(flight.altitudeKm<1?Math.round(flight.altitudeKm*1000)+' m':flight.altitudeKm.toLocaleString('en-US',{maximumFractionDigits:1})+' km')+' · T+ '+Math.floor(flight.elapsedSeconds/60)+'m '+Math.floor(flight.elapsedSeconds%60)+'s':near&&kind==='comet-flyby'?phaseLabel(kind,progress,mission)+' · '+Math.hypot(...near.velocity).toFixed(1)+' km/s relative to Wild 2':near&&kind!=='flyby'?motion.label+' · radial speed '+Math.abs(radial).toFixed(3)+' m/s'+(kind==='depart'?' · next destination: Earth':' · source approach / station-keeping'):phaseLabel(missions[mission].stages[stage].kind,progress,mission));el('progress').setAttribute('aria-valuetext',missions[mission].stages[stage].label+', '+Math.floor(progress*100)+'% — '+status);if(lastStatus!==status){el('status').textContent=status;lastStatus=status;}
  }
  function animateChapter(){if(!reduced.matches){root.querySelector('.mission-copy').getAnimations().forEach(a=>a.cancel());root.querySelector('.mission-copy').animate([{opacity:.25,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'});}}
  function select(index,p=0){
@@ -164,8 +185,10 @@ function enter(){
  el('progress').addEventListener('input',e=>setProgress(Number(e.target.value)/1000),{signal});
  root.querySelector('.mission-selector').addEventListener('keydown',e=>{
   if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey)return;
-  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
-  e.preventDefault();const ids=Object.keys(missions),step=e.key==='ArrowLeft'?-1:1;
+  const verticalKey=e.key==='ArrowUp'||e.key==='ArrowDown';
+  if(verticalKey&&!stackedTabs.matches)return;
+  if(!verticalKey&&!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+  e.preventDefault();const ids=Object.keys(missions),step=e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:1;
   const next=e.key==='Home'?0:e.key==='End'?ids.length-1:(ids.indexOf(mission)+step+ids.length)%ids.length;
   choose(ids[next]);root.querySelector('[data-mission="'+ids[next]+'"]').focus();
  },{signal});
@@ -182,7 +205,7 @@ function enter(){
  const displayObserver=new IntersectionObserver(entries=>document.documentElement.toggleAttribute('data-mission-in-view',entries[0].isIntersecting));displayObserver.observe(root);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)remember();viewer?.visible(visible&&!document.hidden);},{signal});
  reduced.addEventListener('change',()=>{if(reduced.matches){playing=false;viewer?.play(false);controlsUI();}},{signal});
- const api={choose,select,setProgress,get state(){return viewer?.state||{mission,stage,progress,playing,ready:false};}};window.sampleMissions=api;
+ const api={choose,select,setProgress,get state(){return ready?viewer.state:{mission,stage,progress,playing,ready:false};}};window.sampleMissions=api;
  missionUI(mission);touchMode(false);busy(true);chapterUI(true);controlsUI();
  if(linked&&history.state?.madsScrollY===undefined)requestAnimationFrame(()=>{if(!disposed){root.scrollIntoView({block:'start',behavior:'instant'});start();}});
  leave=()=>{shareVersion++;remember();disposed=true;document.documentElement.removeAttribute('data-mission-in-view');abort.abort();observer.disconnect();displayObserver.disconnect();viewer?.dispose();root.querySelector('.mission-copy').getAnimations().forEach(a=>a.cancel());delete root.dataset.initialized;if(window.sampleMissions===api)delete window.sampleMissions;};

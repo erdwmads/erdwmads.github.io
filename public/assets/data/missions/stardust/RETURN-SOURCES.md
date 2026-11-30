@@ -1,0 +1,27 @@
+# Stardust Earth return
+
+## January 15, 2006
+
+| Event | UTC | Basis |
+| --- | --- | --- |
+| Capsule separates | About 05:57 | NASA mission record, rounded to a minute |
+| Carrier begins its diversion | About 15 minutes after release | JPL published the approximate interval before return. The postflight PDS mission record confirms the manoeuvre and ensuing solar orbit. |
+| Atmospheric entry | 09:56:42.3 | Entry interface used in the postflight reconstruction |
+| Drogue deploys | 09:59:00.2 | Ground video timing, 137.9 seconds after entry. Radar gives 31.03 km above mean sea level. |
+| Main deploys | 10:04:31.5 | Ground video timing, 331.3 seconds after the drogue. Reconstructed altitude was 3.428 km above mean sea level. |
+| Touchdown at the Utah Test and Training Range | About 10:10 | NASA's retrospective mission record and the recovery photograph caption give the minute. |
+| Recovery team locates the capsule by beacon | 44 minutes after touchdown | NASA mission record |
+
+The postflight analysis links the two parachute events to time-stamped video and radar. Subtracting 137.9 seconds from the drogue observation establishes the entry time. Its Figure 3 gives the final landing position as 40.3683° N, 113.5224° W. Figure 9 shows the measured parachute descent turning north in the wind. The touchdown time on this page follows the postflight accounts. The advance press release scheduled touchdown for 10:12 UTC. [Desai and Qualls, *Stardust Entry Reconstruction*, §§ II, IV–V](https://ntrs.nasa.gov/api/citations/20080008567/downloads/20080008567.pdf) · [NASA mission history](https://science.nasa.gov/mission/stardust/) · [JPL recovery photograph](https://www.jpl.nasa.gov/images/pia03669-sample-return-capsule/) · [JPL advance chronology](https://www.jpl.nasa.gov/news/stardusts-final-hours/) · [PDS mission catalogue](https://naif.jpl.nasa.gov/pub/naif/pds/data/sdu-c-spice-6-v1.0/sdsp_1000/catalog/mission.cat)
+
+## The two paths
+
+The green line shows the **carrier's reconstructed flyby**. It uses the Stardust navigation team's postflight solution for spacecraft −29 in `sdu_l_2006.bsp`. The blue approach line uses the **nominal capsule coast**, object −29900 in `sdu_s_src.bsp`. PDS classifies this capsule product as a prediction. Its capsule-specific coverage begins at 05:58:10 UTC. The short interval between the rounded release time and the first capsule sample is illustrated. The green line continues after the atmospheric entry epoch so that it shows the carrier leaving Earth. The separate release models show their approximate attitude and published dimensions. [Carrier product label](https://naif.jpl.nasa.gov/pub/naif/pds/data/sdu-c-spice-6-v1.0/sdsp_1000/data/spk/sdu_l_2006.lbl) · [Capsule product label](https://naif.jpl.nasa.gov/pub/naif/pds/data/sdu-c-spice-6-v1.0/sdsp_1000/data/spk/sdu_s_src.lbl) · [PDS kernel catalogue and load order](https://naif.jpl.nasa.gov/pub/naif/pds/data/sdu-c-spice-6-v1.0/sdsp_1000/data/spk/spkinfo.txt)
+
+The geocentric positions use J2000 equatorial axes, kilometres and geometric states without light-time corrections. The viewer rotates them into an Earth-fixed display with the recovery site's local vertical pointing up. Its spherical Earth uses a mean radius of 6,371 km. Display height is referenced to the regional surface using the mission's 6,378.14 km entry reference radius and JPL's approximate 1.22 km site elevation. The UI rounds distances. The samples are linearly interpolated for playback, with closer sample spacing near Earth.
+
+The separate landing view joins the nominal entry point to the measured parachute altitudes and final site. The intermediate positions, attitude, atmospheric glow and salt-flat terrain are illustrations. The ground track turns north using rounded positions read from Figure 9. The initial glow follows the period observed by the airborne campaign. [Postflight reconstruction, Figs. 3, 8 and 9](https://ntrs.nasa.gov/api/citations/20080008567/downloads/20080008567.pdf) · [NASA airborne observations](https://ntrs.nasa.gov/citations/20090014204) · [JPL site elevation and capsule dimensions, pp. 11–12 and 26–27](https://www.jpl.nasa.gov/news/press_kits/stardust-return.pdf)
+
+The disc-gap-band drogue and triconical main are shown at the nominal diameters of 0.83 m and 7.3 m in NASA's postflight technical reference. The January 2006 press kit gives an earlier 8.2 m figure for the main. The 81 cm capsule keeps its heat shield through touchdown. The main canopy settles separately after the riser is cut. [NASA planetary entry vehicle guide, Stardust, p. 21](https://www.nasa.gov/wp-content/uploads/2023/08/final-planetary-mission-entry-vehicles-quick-reference-guide-v4.1-.pdf) · [NASA decelerator survey, Stardust section](https://ntrs.nasa.gov/api/citations/20060028185/downloads/20060028185.pdf) · [JPL return press kit](https://www.jpl.nasa.gov/news/press_kits/stardust-return.pdf)
+
+To regenerate the compact position table, run `python scripts/stardust/generate-return-track.py` with Python 3.11+ and SpiceyPy. An optional first argument selects a kernel cache. The generator checks SHA-256 for each input. The PDS collection labelled `SDU-C-SRC-6-GEOMETRY-V1.0` covers collector orientations during the dust collection windows of 2000–2004. The 2006 positions come from the SPICE archive above. [PDS dust collector geometry record](https://pds.nasa.gov/ds-view/pds/viewProfile.jsp?dsid=SDU-C-SRC-6-GEOMETRY-V1.0)

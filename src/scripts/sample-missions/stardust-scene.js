@@ -1,6 +1,8 @@
 import * as T from 'three';
 import {loadStardustModels} from './stardust-models.js';
 import {sampleEncounter} from './stardust-tracks.js';
+import {createCollector,drawCaptureSection} from './stardust-collector.js';
+import {makeStardustReturn} from './stardust-return.js';
 import {makeStardustLaunch} from './stardust-launch.js';
 import {earthInertialOrientation} from './earth-inertial.js';
 
@@ -91,20 +93,29 @@ export async function createStardustScene(signal,{makeEarth,disposeGraph,configu
   const [{craft,nucleus},tracks,day,clouds]=jobs.map(result=>result.value);
   day.colorSpace=T.SRGBColorSpace;
   const earth=makeEarth(day,clouds),group=new T.Group();
-  configureDepth(earth);
   group.add(earth,nucleus,craft);craft.scale.multiplyScalar(.0048);nucleus.scale.multiplyScalar(nucleus.userData.longAxisKm);
-  const launch=makeStardustLaunch(group,earth);
+  const launch=makeStardustLaunch(group,earth),returnFlight=makeStardustReturn(group,earth,craft);
+  const collector=createCollector();group.add(collector.group);
   const earthView=encounterView(tracks.earthFlyby),sunView=encounterView(tracks.earthFlyby,true),cometView=encounterView(tracks.cometFlyby);
   group.add(earthView.trackGroup,sunView.trackGroup,cometView.trackGroup);
-  let current,earthState,near,frame,active,labels=[];
+  configureDepth(group);
+  let current,earthState,near,frame,active,mechanism,labels=[];
   function update(kind,p,stageId,context='detail',focus='both',reference='earth'){
-    current=kind;earthState=near=frame=null;active=null;
+    current=kind;earthState=near=frame=mechanism=null;active=null;
     for(const view of [earthView,sunView,cometView])view.trackGroup.visible=false;
-    launch.hide();craft.visible=nucleus.visible=earth.visible=false;
+    launch.hide();returnFlight.hide();collector.group.visible=false;craft.visible=nucleus.visible=earth.visible=false;
     if(kind==='launch'){
       earthState=launch.update(p,context);
-      labels=[{text:earthState.elapsedSeconds>=272?'Delta II · upper stage':'Delta II 7426',point:vector(earthState.cameraTarget)}];
+      labels=launch.labels();
+    }else if(kind==='collector'){
+      collector.group.visible=true;labels=collector.update(stageId,p);
+      mechanism=stageId==='collector-open'
+        ? (p<.32?'Opening the clamshell':p<.68?'Raising the boom':p<1?'Extending the wrist':'Comet face exposed')
+        : (p<.32?'Folding the wrist':p<.68?'Lowering the boom':p<1?'Closing the clamshell':'Vault sealed');
+    }else if(kind==='return'||kind==='landing'){
+      earthState=returnFlight.update(kind,p,context);labels=returnFlight.labels();
     }else{
+      craft.scale.setScalar(.0048);craft.quaternion.identity();earth.position.set(0,0,0);
       const isEarth=kind==='flyby';
       if(!isEarth&&kind!=='comet-flyby')throw new RangeError('Unknown Stardust chapter: '+kind);
       active=isEarth?(reference==='sun'?sunView:earthView):cometView;
@@ -117,6 +128,6 @@ export async function createStardustScene(signal,{makeEarth,disposeGraph,configu
     group.updateMatrixWorld(true);
   }
   update('launch',0,'launch');
-  return {group,update,kind:()=>current,labels:()=>labels,earth:()=>earthState,proximity:()=>near,flyby:()=>frame,journey:()=>null,
-    contextHelpers(visible){if(active)active.trackGroup.visible=visible;else launch.helpers(visible);}};
+  return {group,update,drawCaptureSection,mechanism:()=>mechanism,kind:()=>current,labels:()=>labels,earth:()=>earthState,proximity:()=>near,flyby:()=>frame,journey:()=>null,
+    contextHelpers(visible){if(active)active.trackGroup.visible=visible;else if(current==='launch')launch.helpers(visible);else if(current==='return'||current==='landing')returnFlight.helpers(visible);}};
 }

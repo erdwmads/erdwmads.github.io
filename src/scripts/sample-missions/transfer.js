@@ -1,4 +1,4 @@
-import {sampleTrack} from './proximity.js';
+import {sampleTrack,upperBound} from './proximity.js';
 // Fixed ICRF -> J2000 ecliptic display rotation. Scene +Y is ecliptic north.
 export const AU_KM=149597870.7;
 export const earthOrbitRadius=3;
@@ -9,8 +9,6 @@ const clamp=p=>Number.isFinite(p)?Math.max(0,Math.min(1,p)):0;
 const length=v=>Math.hypot(...v),add=(a,b)=>a.map((v,i)=>v+b[i]),subtract=(a,b)=>a.map((v,i)=>v-b[i]);
 export function toSolarScene(v){return [v[0],-s*v[1]+c*v[2],-c*v[1]-s*v[2]].map(x=>x*3/AU_KM);}
 
-// First sample strictly after time. Source epochs are nonuniform near encounters.
-function upperBound(times,time){let lo=0,hi=times.length;while(lo<hi){const mid=(lo+hi)>>>1;if(times[mid]<=time)lo=mid+1;else hi=mid;}return lo;}
 export function sampleJourneyBody(mission,body,time){
  const times=mission.times,ms=Math.max(times[0],Math.min(times.at(-1),typeof time==='number'?time:Date.parse(time))),i=Math.max(0,Math.min(times.length-2,upperBound(times,ms)-1)),a=mission[body][i],b=mission[body][i+1],dt=(times[i+1]-times[i])/1000,u=(ms-times[i])/(dt*1000),u2=u*u,u3=u2*u;
  const position=a.slice(0,3).map((v,j)=>(2*u3-3*u2+1)*v+(u3-2*u2+u)*dt*a[j+3]+(-2*u3+3*u2)*b[j]+(u3-u2)*dt*b[j+3]);
@@ -33,7 +31,7 @@ export function transferPath(id,kind,journey,body='craft'){
  return mission.times.flatMap((time,i)=>time>=start&&time<=end?[toSolarScene(mission[body][i].slice(0,3))]:[]);
 }
 export function flybyFrameState(id,p,ephemeris,journey){
- const track=ephemeris[id].earthFlyby,relative=sampleTrack(track,clamp(p)),mission=journey.missions[id],earth=sampleJourneyBody(mission,'earth',relative.time);
+ const track=ephemeris[id].earthFlyby,relative=sampleTrack(track,clamp(p)),mission=journey.missions[id],earth=sampleJourneyBody(mission,'earth',relative.timeMs);
  const heliocentricPositionKm=add(relative.position,earth.position),heliocentricVelocityKmS=add(relative.velocity,earth.velocity);
  // One fixed translated origin keeps Sun-frame coordinates manageable while Earth moves.
  const midpoint=(Date.parse(mission.flyby.start)+Date.parse(mission.flyby.end))/2,origin=sampleJourneyBody(mission,'earth',midpoint).position;

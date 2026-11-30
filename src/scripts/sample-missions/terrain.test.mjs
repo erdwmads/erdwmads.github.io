@@ -95,4 +95,12 @@ test('crater excavation uses reversible GPU morphs without per-frame geometry ch
  }
  assert.ok(delta.getY(center)<-.5);
  assert.ok(rimHeight>.15);
+ const {crater,apparentRadius,rimRadius,unitsPerMeter}=motion.sciLayout;
+ const radialDelta=r=>{
+  const z=crater[2]-r;
+  terrain.update('impact',0,'sci');const base=terrain.heightAt(0,z);
+  terrain.update('impact',1,'sci');return terrain.heightAt(0,z)-base;
+ };
+ assert(Math.abs(radialDelta(apparentRadius))<.08*unitsPerMeter,'the crater wall intersects the original surface at the apparent diameter');
+ assert(radialDelta(rimRadius)>.28*unitsPerMeter,'the outer rim stands above the original surface');
 });

@@ -40,7 +40,7 @@ test('sampling camera holds still through contact and shows both surface and spa
   for(const aspect of [.7,1,1.9])for(const p of [0,.1,.3,.46,.57,.7,1]){
    const shot=camera.missionShot('sample',p,id,aspect),view=new T.PerspectiveCamera(shot.fov,aspect,.05,150);
    view.position.set(...shot.position);view.lookAt(...shot.target);view.updateMatrixWorld();
-   for(const point of [[0,0,0],[0,samplingClearance(p)+2.6,0]]){
+   for(const point of [[0,0,0],[0,samplingClearance(p,id)+2.6,0]]){
     const projected=new T.Vector3(...point).project(view);
     assert(Math.abs(projected.y)<.97,`${id} sampling ${p}: ground and spacecraft remain in the vertical frame`);
    }

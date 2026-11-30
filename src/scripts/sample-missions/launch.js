@@ -179,7 +179,9 @@ export function createLaunchVehicle(id){
  group.userData.coreDiameterDisplay=.44*radialScale;
  group.userData.heightM=japanese?53:189*.3048;
  function payloadPosition(p,physicsState){
-  const release=physicsState?ease((physicsState.elapsedSeconds-physicsState.events.spacecraftSeparation)/60):ease((p-.8)/.2);return new T.Vector3(.65*radialScale*release,2.03+.9*release,.1*radialScale*release);
+  const age=physicsState?T.MathUtils.clamp((physicsState.elapsedSeconds-physicsState.events.spacecraftSeparation)/60,0,1):0;
+  const release=physicsState?age*(2-age):ease((p-.8)/.2);
+  return new T.Vector3(.65*radialScale*release,2.03+.9*release,.1*radialScale*release);
  }
  function payloadMountPosition(p,physicsState){
   const point=payloadPosition(p,physicsState);point.y+=1.894-2.03;return point;
@@ -189,8 +191,8 @@ export function createLaunchVehicle(id){
   // Mission event order is supplied in elapsed seconds. Separation drift remains
   // illustrative; the optional state preserves the legacy standalone demo API.
   const separation=(event,duration)=>{
-   const age=(physicsState.elapsedSeconds-physicsState.events[event])/duration;
-   return age>1?age:ease(age);
+   // Illustrate the release impulse with continuous relative drift until the part clears.
+   return Math.max(0,(physicsState.elapsedSeconds-physicsState.events[event])/duration);
   };
   const remainsInView=(event,seconds)=>!physicsState||physicsState.elapsedSeconds-physicsState.events[event]<seconds;
   const boosterSep=physicsState?separation('boosterSeparation',20):ease((p-.32)/.25);

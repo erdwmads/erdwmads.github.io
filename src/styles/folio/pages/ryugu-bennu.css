@@ -1,9 +1,6 @@
 /* @owner WP4 · @budget 2.5KB · @important 0 · Ryugu & Bennu, scoped under .ui-page-ryugu-bennu */
-/* Version 1's intro (owner, 2026-11-25), with version 3's Plates I and II as two small night plates beside it in the
-   right column from 1200 px and under the lead on narrower screens (two columns at every width), mounted as prints
-   with 2 px corners (components/plate.css; 2026-11-26, the lab site's language). The columns follow the images' own
-   ratios (1:1 and 1024:968), so both plates stand at one height with no letterbox and no crop; the captions keep the
-   12 px floor and the evidence line its 14 px. */
+/* The asteroid plates keep their image ratios (1:1 and 1024:968) at every width.
+   They sit beside the lead on desktop, below it on tablets and after the contents on phones. */
 .ui-page-ryugu-bennu .plate-pair {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.0579fr);
@@ -32,17 +29,45 @@
 }
 
 @media (min-width: 1200px) {
-  .ui-page-ryugu-bennu .masthead > .in-notes {
+  .ui-page-ryugu-bennu .returned-samples-page {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 3rem;
+  }
+
+  .ui-page-ryugu-bennu .returned-samples-page > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .ui-page-ryugu-bennu .returned-samples-page > .plate-pair {
+    grid-area: 1 / 9 / 2 / -1;
+    align-self: start;
+    position: relative;
     padding-block-start: var(--ed-space-2);
   }
 }
 
-@media (max-width: 1199px) {
-  .ui-page-ryugu-bennu .masthead > .in-notes {
-    margin-block-start: var(--ed-space-2);
+/* Keep the text guide sticky against the whole page. On phones its source order is also the visual order. */
+@media (min-width: 761px) {
+  .ui-page-ryugu-bennu .returned-samples-page {
+    display: grid;
   }
 
+  .ui-page-ryugu-bennu .masthead {
+    grid-row: 1;
+    align-content: start;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1199px) {
   .ui-page-ryugu-bennu .plate-pair {
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 1199px) {
+  .ui-page-ryugu-bennu .plate-pair {
+    margin-block-start: var(--ed-space-2);
     max-width: 27rem;
   }
 }

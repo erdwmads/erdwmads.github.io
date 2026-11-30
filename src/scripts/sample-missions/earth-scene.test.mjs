@@ -31,16 +31,17 @@ async function setup(id){
  const launch=createLaunchVehicle(id),capsule=createCapsule(id),canopy=createRecoveryCanopy(id),entryWake=createEntryWake();
  group.add(earth,desert,craft.group,launch.group,capsule,canopy.group,entryWake.group);
  const flight=createEarthFlightScene(id,{group,earth,desert,craft,launch,capsule,canopy,heat:entryWake.group,entryWake});
+ let labels;
  const update=(kind,p)=>{
   // Match the surrounding scene's visibility/array reset, which exposed the missing payload bug.
   for(const object of [craft.group,launch.group,capsule,canopy.group]){
    object.visible=false;object.position.set(0,0,0);object.quaternion.identity();object.scale.setScalar(1);
   }
   craft.capsule.visible=true;craft.setSolarDeployment(1);
-  flight.update(kind,p,'detail');
+  labels=flight.update(kind,p,'detail');
   return flight.state();
  };
- return {group,craft,launch,capsule,canopy,update,foldedFraction:foldedWidth/nativeSpan};
+ return {group,craft,launch,capsule,canopy,update,labels:()=>labels,foldedFraction:foldedWidth/nativeSpan};
 }
 
 for(const id of ['hayabusa2','osiris-rex']){
@@ -132,3 +133,21 @@ for(const id of ['hayabusa2','osiris-rex'])test(id+': final landing camera eases
   }
  }finally{disposeGraph(fixture.group);}
 });
+
+for(const [id,boosters,upper] of [['hayabusa2','Twin boosters separate','H-IIA second stage'],['osiris-rex','Solid booster separates','Centaur']]){
+ test(id+': launch names follow the physical part on release and rewind',async()=>{
+  const f=await setup(id);
+  try{
+   for(const p of [.20,.80,.925,.94,.97,.80]){
+    const state=f.update('launch',p),[label]=f.labels();
+    if(p===.20){
+     assert.equal(state.phase,boosters);
+     assert.equal(label.text,'Spent solid motor');
+    }else if(state.spacecraftReleased){
+     assert.equal(label.text,EARTH_FLIGHT_PROFILES[id].spacecraft.name);
+     assert(label.point.distanceTo(f.craft.group.position)<1e-9,'leader follows the payload during camera handoff');
+    }else assert.equal(label.text,upper);
+   }
+  }finally{disposeGraph(f.group);}
+ });
+}

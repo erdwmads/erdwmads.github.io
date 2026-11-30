@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
-const source=await readFile(new URL('./viewer.js',import.meta.url),'utf8');
+const source=(await readFile(new URL('./viewer.js',import.meta.url),'utf8')).replaceAll('\r\n','\n');
 const handler=source.match(/renderer\.domElement\.addEventListener\('webglcontextlost',e=>\{([^\n]+)\},\{signal:combined\}\);/)[1];
 const load=source.match(/async function load\(id\)\{[\s\S]*?\n \}\n resize\(\);/)[0].replace(/\n resize\(\);$/,'');
 for(const phase of ['model','compile'])test(`WebGL loss during pending ${phase} cannot report a ready viewer`,async()=>{

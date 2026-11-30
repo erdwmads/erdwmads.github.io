@@ -7,13 +7,34 @@ export const physicalSizes={
 };
 export const isProximity=kind=>kind==='rendezvous'||kind==='depart'||kind==='flyby'||kind==='comet-flyby';
 export const physicalScale=(nativeSpan,metres)=>metres/1000/nativeSpan;
+const trackClocks = new WeakMap();
+function trackTimes(samples) {
+ if (!trackClocks.has(samples)) trackClocks.set(samples, samples.map(s => Date.parse(s.time)));
+ return trackClocks.get(samples);
+}
+export function trackSampleProgress(track) {
+ const times = trackTimes(track.samples), start = times[0], duration = times.at(-1) - start;
+ return times.map(time => (time - start) / duration);
+}
+// Count the source epochs at or before the requested instant, including the last knot.
+export function upperBound(times, time) {
+ let lo = 0, hi = times.length;
+ while (lo < hi) {
+  const mid = (lo + hi) >>> 1;
+  if (times[mid] <= time) lo = mid + 1;
+  else hi = mid;
+ }
+ return lo;
+}
 export function sampleTrack(track,p){
  p=Number.isFinite(p)?Math.max(0,Math.min(1,p)):0;
- const samples=track.samples,index=Math.min(samples.length-2,Math.floor(p*(samples.length-1))),u=p*(samples.length-1)-index,a=samples[index],b=samples[index+1],dt=(Date.parse(b.time)-Date.parse(a.time))/1000;
+ const samples=track.samples,times=trackTimes(samples),timeMs=times[0]+p*(times.at(-1)-times[0]);
+ const travelledCount=upperBound(times,timeMs),index=Math.min(samples.length-2,travelledCount-1);
+ const a=samples[index],b=samples[index+1],dt=(times[index+1]-times[index])/1000,u=(timeMs-times[index])/(dt*1000);
  const h00=2*u*u*u-3*u*u+1,h10=u*u*u-2*u*u+u,h01=-2*u*u*u+3*u*u,h11=u*u*u-u*u;
  const position=a.position.map((v,i)=>h00*v+h10*dt*a.velocity[i]+h01*b.position[i]+h11*dt*b.velocity[i]);
  const velocity=a.position.map((v,i)=>((6*u*u-6*u)*v+(3*u*u-4*u+1)*dt*a.velocity[i]+(-6*u*u+6*u)*b.position[i]+(3*u*u-2*u)*dt*b.velocity[i])/dt);
- return {position,velocity,time:new Date(Date.parse(a.time)+u*dt*1000).toISOString()};
+ return {position,velocity,time:new Date(timeMs).toISOString(),timeMs,travelledCount};
 }
 export function proximityShot(state,focus,aspect=1.9){
  const {position,extent,diameterKm,spanKm}=state;let target,offset,near;

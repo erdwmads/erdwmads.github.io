@@ -7,7 +7,7 @@ const missions = [
   ".masthead", ".masthead h1", ".plate-pair", ".plate-pair .plate__media", ".plate-pair .plate__caption",
   ".sample-missions", ".mission-selector [aria-selected=\"true\"]", ".mission-story", ".mission-chapters",
   ".mission-chapters [aria-current=\"step\"]", ".mission-scene", ".mission-viewport", ".mission-transport",
-  ".mission-notebook", ".mission-share", ".mission-footnote", ".research-scale", ".inspector-stage",
+  ".mission-aerogel", ".mission-notebook", ".mission-share", ".mission-footnote", ".research-scale", ".inspector-stage",
   ".inspector-controls", ".research-scale__caption", ".research-scale__boundary"
 ];
 // WP4b: the planetary explorer's toolbar, steps, materials, stage, labels and readouts.

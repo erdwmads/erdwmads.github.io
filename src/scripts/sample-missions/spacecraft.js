@@ -152,8 +152,9 @@ function solarWing(parent, side, m) {
   return hinge;
 }
 
-function flatAntenna(parent, radius, position, m) {
+function flatAntenna(parent, name, radius, position, m) {
   const antenna = new THREE.Group();
+  antenna.name = name;
   antenna.position.set(...position);
   parent.add(antenna);
   cylinder(antenna, radius * 0.68, radius * 0.45, 0.095, m.gold, [0, -0.02, 0]);
@@ -261,8 +262,10 @@ function createHayabusa2() {
   }
   for(const sign of [-1,1])rod(group,[sign*.46,.421,-.25],[sign*.29,.443,-.11],.008,m.gold);
   const solarHinges = [solarWing(group, -1, m), solarWing(group, 1, m)];
-  flatAntenna(group, 0.33, [-0.23, 0.47, 0.03], m);
-  flatAntenna(group, 0.235, [0.36, 0.46, 0.06], m);
+  // Both flat HGAs are ~90 cm in diameter (JAXA/ISAS, Hirokawa 2014).
+  const hgaRadius = .45 * 4.658 / 6;
+  flatAntenna(group, 'ka-band-hga', hgaRadius, [-.305, .47, .19], m);
+  flatAntenna(group, 'x-band-hga', hgaRadius, [.305, .47, -.19], m);
   rod(group, [-0.43, 0.42, -0.36], [-0.43, 0.76, -0.36], 0.014, m.silver);
   cylinder(group, 0.055, 0.09, 0.12, m.dark, [-0.43, 0.79, -0.36]);
   // Four microwave ion thrusters on their rear gimbal plate.
@@ -282,10 +285,15 @@ function createHayabusa2() {
       ring(engine, 0.071, 0.005, m.gold, [0, 0.057, 0]);
     }
   }
-  // Optical navigation and ranging instruments on the nadir deck.
-  for (const [x, z, r] of [[-0.36, 0.28, 0.055], [-0.23, 0.31, 0.04], [0.36, 0.25, 0.047]]) {
-    box(group, [r * 2.8, 0.14, r * 2.8], m.dark, [x, -0.455, z]);
-    cylinder(group, r, r, 0.012, m.lens, [x, -0.53, z]);
+  // ONC instrument specification §5.1: T and W1 look down; W2 views 30° off nadir.
+  for (const [name, x, z, r] of [['ONC-T', -.36, .28, .055], ['ONC-W1', -.23, .31, .04], ['ONC-W2', .48, .40, .047]]) {
+    const camera = new THREE.Group();
+    camera.name = name;
+    camera.position.set(x, -.43, z);
+    if (name === 'ONC-W2') camera.rotation.x = -Math.PI / 6;
+    group.add(camera);
+    box(camera, [r * 2.8, .14, r * 2.8], m.dark, [0, 0, 0]);
+    cylinder(camera, r, r, .012, m.lens, [0, -.075, 0]);
   }
   foilBox(group, [0.24, 0.17, 0.19], m.foil, [0.34, -0.46, -0.27]);
   // JAXA's launch photographs show the horn stowed; it deploys after separation.
@@ -340,9 +348,11 @@ function createHayabusa2() {
 function deployedTagsam(m) {
   const arm = new THREE.Group();
   arm.name = 'illustrative-deployed-tagsam';
-  const extended = [[0, -0.15, 0.54], [0, -0.78, 0.73], [0, -1.44, 0.57], [0, -1.84, 0.57]].map(p => V(...p));
+  // NASA GLB's science deck is +Y. At TAG the collector faces outward near
+  // the centreline, ~3 m from that deck (Bierhaus et al. 2018, figures 1/16).
+  const extended = [[0, .30, .58], [0, .99, .69], [0, 1.575, 0], [0, 1.975, 0]].map(p => V(...p));
   const lengths = extended.slice(1).map((point, index) => point.distanceTo(extended[index]));
-  const foldedAngles = [.5, -2.85, .4];
+  const foldedAngles = [2.96, .12, -2.8];
   const extendedAngles = extended.slice(1).map((point, index) => Math.atan2(point.z - extended[index].z, point.y - extended[index].y));
   const links = [], cables = [], joints = [];
   for (let i = 0; i < extended.length - 1; i += 1) {
@@ -389,16 +399,16 @@ function deployedTagsam(m) {
     }
     updateLinks();
     head.position.copy(points[3]);
-    head.rotation.set((1 - amount) * Math.PI / 2, 0, 0);
+    head.rotation.set((1 + amount) * Math.PI / 2, 0, 0);
   }
   // Constant link lengths; the elbow stays on the exterior side of the bus.
   const upperLength = extended[0].distanceTo(extended[1]);
   const lowerLength = extended[1].distanceTo(extended[2]);
   const reach = new THREE.Vector3(), outward = new THREE.Vector3();
-  function pointWristAt(target) {
+  function pointWristAt(target, headAngle) {
     points[0].copy(extended[0]);
     points[3].copy(target);
-    points[2].copy(target).add(V(0, .4, 0));
+    points[2].copy(target).add(V(0, .4*Math.cos(headAngle), .4*Math.sin(headAngle)));
     reach.subVectors(points[2], points[0]);
     const distance = reach.length();
     reach.divideScalar(distance);
@@ -409,7 +419,7 @@ function deployedTagsam(m) {
     updateLinks();
   }
   setDeployment(0);
-  return { arm, head, setDeployment, pointWristAt };
+  return { arm, head, setDeployment, pointWristAt, extendedWrist: extended[3] };
 }
 // Authored material enhancement, not recovered NASA texture data. NASA's GLB
 // contains plain-color blanket and panel-back materials. Visual references:
@@ -476,8 +486,10 @@ async function createOsirisRex() {
 
 // Separate asset assembly permits geometry tests against the checked-in NASA GLB.
 export function assembleOsirisRex(model) {
-  const group = new THREE.Group();
-  group.name = 'osiris-rex-spacecraft';
+  const display = new THREE.Group(), group = new THREE.Group();
+  display.name = 'osiris-rex-spacecraft';
+  group.name = 'spacecraft-body-frame';
+  display.add(group);
   model.name = 'nasa-osiris-rex';
   model.scale.setScalar(0.105);
   model.rotation.y = Math.PI / 2;
@@ -537,14 +549,19 @@ export function assembleOsirisRex(model) {
   const m = materials();
   const nativeSpan = new THREE.Box3().setFromObject(group).getSize(V()).x;
   const mount = launchMount(group, .5 / (6.2 / nativeSpan), -.8, -.46, m);
-  const { arm, head, setDeployment, pointWristAt } = deployedTagsam(m);
+  const { arm, head, setDeployment, pointWristAt, extendedWrist } = deployedTagsam(m);
   // Mission specification: 30.5 cm head diameter at the 6.2 m deployed span.
   // https://asteroidmission.org/objectives/spacecraft/
   // Preserve the authored vertical envelope and touchdown/stowage anchors.
   const headWidthScale = (.305 * nativeSpan / 6.2) / .27;
   head.scale.set(headWidthScale, 1, headWidthScale);
   group.add(arm);
-  const setSolarDeployment = hingeNasaArrays(model, group);
+  const poseArrays = hingeNasaArrays(model, group);
+  let wingDeployment = 1, tagWing = 0;
+  function setSolarDeployment(amount) {
+    wingDeployment = amount;
+    poseArrays(wingDeployment, tagWing);
+  }
   const lid = new THREE.Group();
   lid.name = 'src-lid-hinge';
   // Source lid seam: y=417, radius=171.7, before the GLB and display scales.
@@ -566,40 +583,47 @@ export function assembleOsirisRex(model) {
   function setStowage(progress) {
     const p = THREE.MathUtils.clamp(progress, 0, 1);
     setDeployment(1);
+    group.rotation.x = 0;
+    tagWing = 0;
+    poseArrays(wingDeployment, tagWing);
     lid.rotation.z = 1.95 * smooth(p, 0, .13) * (1 - smooth(p, .82, 1));
-    if (p < .2) waypoint.copy(V(0, -1.84, .57)).lerp(V(.28, -.55, 1.12), smooth(p, .04, .2));
-    else if (p < .34) waypoint.copy(V(.28, -.55, 1.12)).lerp(V(.28, .2, 1.12), smooth(p, .2, .34));
-    else if (p < .47) waypoint.copy(V(.28, .2, 1.12)).lerp(V(0, .58, 0), smooth(p, .34, .47));
+    if (p < .2) waypoint.copy(extendedWrist).lerp(V(0, 1.35, .7), smooth(p, .04, .2));
+    else if (p < .34) waypoint.copy(V(0, 1.35, .7)).lerp(V(0, .95, .76), smooth(p, .2, .34));
+    else if (p < .47) waypoint.copy(V(0, .95, .76)).lerp(V(0, .58, 0), smooth(p, .34, .47));
     else waypoint.copy(V(0, .58, 0)).lerp(seat, smooth(p, .47, .57));
     head.position.copy(waypoint);
-    head.rotation.set(0, 0, 0);
+    const headAngle = Math.PI * (1 - smooth(p, .04, .34));
+    head.rotation.set(headAngle, 0, 0);
     if (p >= .64) {
       // The collector now belongs to the return capsule, independently of the arm.
       capsule.add(head);
       head.position.copy(seat);
-      waypoint.copy(seat).lerp(V(.1, .6, .72), smooth(p, .64, .79));
+      waypoint.copy(seat).lerp(V(0, .6, .72), smooth(p, .64, .79));
     }
-    pointWristAt(waypoint);
-    group.userData.stowage = p;
+    pointWristAt(waypoint, headAngle);
+    display.userData.stowage = p;
   }
   for (const part of stowedHead) part.visible = false;
   m.foil.dispose();
   m.white.dispose();
   m.lens.dispose();
-  group.userData.modelCredit = 'NASA / Christopher R. Meaney; authored foil and solar-grid materials; illustrative deployed TAGSAM addition';
+  display.userData.modelCredit = 'NASA / Christopher R. Meaney; authored foil and solar-grid materials; illustrative deployed TAGSAM addition';
   return {
-    group,
+    group: display,
     capsule,
     samplingHead: head,
     launchMount: mount,
-    samplerTip: V(0, -1.925, 0.57),
+    samplerTip: V(0, -extendedWrist.y - .085, 0),
     setSolarDeployment,
     setStowage,
     setSampling(enabled) {
       const amount = typeof enabled === 'number' ? THREE.MathUtils.clamp(enabled, 0, 1) : Number(Boolean(enabled));
       setDeployment(amount);
+      group.rotation.x = Math.PI * amount;
+      tagWing = amount;
+      poseArrays(wingDeployment, tagWing);
       lid.rotation.z = 0;
-      group.userData.stowage = 0;
+      display.userData.stowage = 0;
     },
   };
 }

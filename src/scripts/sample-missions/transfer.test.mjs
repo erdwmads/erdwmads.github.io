@@ -71,6 +71,15 @@ test('flyby translation joins all interpolated positions and velocities without 
  }
 });
 
+test('Hayabusa2 solar flyby follows the geocentric track between refined UTC knots',()=>{
+ const id='hayabusa2', m=journey.missions[id], start=Date.parse(m.flyby.start), end=Date.parse(m.flyby.end);
+ const t=Date.parse('2015-12-03T09:58:55Z')+342.5, p=(t-start)/(end-start);
+ const frames=transfer.flybyFrameState(id,p,ephemeris,journey), solar=transfer.transferState(p,id,journey,'flyby');
+ assert.equal(Date.parse(frames.time),Math.floor(t));
+ assert(distance(solar.craftPositionKm,frames.heliocentricPositionKm)<1e-6);
+ assert(distance(solar.craftVelocityKmS,frames.heliocentricVelocityKmS)<5e-8);
+});
+
 test('trail point counts follow epoch time rather than the denser encounter sampling',()=>{
  for(const id of ids)for(const kind of ['cruise','outbound']){
   const path=transfer.transferPath(id,kind,journey),m=journey.missions[id],start=Date.parse(m[kind].start);

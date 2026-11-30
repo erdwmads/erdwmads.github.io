@@ -1,5 +1,5 @@
 // Historical dates and source event anchors; Earth-flight paths and attitude are explanatory.
-// The asteroid missions end at sample return. Stardust follows launch through the Wild 2 encounter.
+// The asteroid missions end at sample return. Stardust returns comet dust collected during the Wild 2 encounter.
 export const missions = {
   "hayabusa2": {
     "id": "hayabusa2",
@@ -73,7 +73,9 @@ export const missions = {
         "description": "The sampler horn touches Ryugu. A small tantalum projectile strikes the surface, sending fragments up the horn before the spacecraft ascends.",
         "detail": "The first touchdown occurred on 21 February in UTC.",
         "source": "https://www.hayabusa2.jaxa.jp/en/topics/20190214e_Experiment/",
-        "sourceLabel": "JAXA · Sampling mechanism"
+        "sourceLabel": "JAXA · Sampling mechanism",
+        "additionalSource": "https://www.hayabusa2.jaxa.jp/en/galleries/movie/pages/td1-l08e1_cam-h_movie_190222_speedx5.html",
+        "additionalSourceLabel": "JAXA · First touchdown, onboard CAM-H footage"
       },
       {
         "id": "impact",
@@ -82,7 +84,7 @@ export const missions = {
         "date": "5 Apr 2019",
         "title": "Reaching beneath the surface",
         "description": "A separate Small Carry-on Impactor fires a copper projectile into Ryugu while Hayabusa2 shelters away from the impact site.",
-        "detail": "The SCI shapes a roughly 13 cm hollow copper projectile travelling near 2 km/s. Its final flight and excavation are slowed here to make them visible; the model does not brake before impact. DCAM3 recorded the ejecta.",
+        "detail": "The SCI shapes a roughly 13 cm hollow copper projectile travelling near 2 km/s. Its final flight and excavation are slowed here to make them visible; the model does not brake before impact. DCAM3 recorded the ejecta. The crater measured 14.5 m across at the original surface and 17.6 m across its raised rim.",
         "source": "https://www.hayabusa2.jaxa.jp/en/topics/20200320_science/",
         "sourceLabel": "JAXA · SCI experiment"
       },
@@ -93,9 +95,11 @@ export const missions = {
         "date": "11 Jul 2019 JST",
         "title": "A second collection",
         "description": "Hayabusa2 touches down near the artificial crater, collecting material from an area reached by the impact ejecta.",
-        "detail": "C01-Cb lies about 20 m north of the artificial crater. The sampler collects subsurface material deposited as ejecta on this safer surface; the spacecraft does not descend into the crater.",
+        "detail": "The second contact point was about 22 m from the crater centre. Impact ejecta reached this area. The original depth of individual returned grains is uncertain.",
         "source": "https://www.hayabusa2.jaxa.jp/en/topics/20190711e_PPTD_ImageBulletin/",
-        "sourceLabel": "JAXA · Second touchdown"
+        "sourceLabel": "JAXA · Second touchdown",
+        "additionalSource": "https://aas.org/sites/default/files/2020-10/Masahiko_Arakawa_DPS52.pdf",
+        "additionalSourceLabel": "Arakawa · Distance from the impact site (PDF)"
       },
       {
         "id": "departure",
@@ -272,7 +276,7 @@ export const missions = {
         "kind": "depart",
         "label": "Departure",
         "date": "10 May 2021",
-        "title": "Leaving Bennu",
+        "title": "Setting course for Earth",
         "description": "OSIRIS-REx begins its return journey with Bennu's rocks and dust secured aboard.",
         "detail": "At the departure maneuver, OSIRIS-REx was already about 359.5 km from Bennu. This mission prediction shows the changing range over six hours, with the spacecraft and asteroid at their physical relative sizes.",
         "source": "https://science.nasa.gov/mission/osiris-rex/in-depth/",
@@ -296,9 +300,11 @@ export const missions = {
         "date": "24 Sep 2023 · Utah",
         "title": "Bennu reaches Earth",
         "description": "The capsule crosses the atmosphere and lands under its main parachute at the Utah Test and Training Range. Teams recover the sample for laboratory study.",
-        "detail": "The drogue deployed late and immediately detached; the main parachute completed the descent. Touchdown was at 08:52 MDT, or 14:52 UTC. The locator marks the recovery region.",
+        "detail": "From entry interface (T+0), the drogue mortar fired at +330.358 s. The drogue immediately detached, the main parachute deployed at +332.228 s, and touchdown followed at +615.1 s (about 14:52 UTC).",
         "source": "https://science.nasa.gov/mission/osiris-rex/osiris-rex-faq/",
-        "sourceLabel": "NASA · Sample return"
+        "sourceLabel": "NASA · Sample return",
+        "additionalSource": "https://ntrs.nasa.gov/api/citations/20240014280/downloads/OREX_FM_SciTech2025_v2.pdf",
+        "additionalSourceLabel": "NASA · Observed entry timeline, Table 4 (PDF)"
       }
     ],
     "sources": [
@@ -375,6 +381,20 @@ export const missions = {
         "additionalSourceLabel": "JPL · Pre-encounter speed estimate"
       },
       {
+        "id": "collector-open",
+        "kind": "collector",
+        "label": "Deploy collector",
+        "date": "24 Dec 2003",
+        "title": "Opening the comet collector",
+        "purpose": "Watch the clamshell open and the aerogel grid swing into the dust stream.",
+        "description": "Before the encounter, Stardust opens its return capsule and extends an aluminium grid carrying silica aerogel. The comet-facing side is exposed as the spacecraft enters the coma.",
+        "detail": "NASA records deployment on 24 December. This close-up isolates the mechanism. Its hinge angles, tile layout and movement durations are illustrative.",
+        "source": "https://science.nasa.gov/mission/stardust/",
+        "sourceLabel": "NASA · Collector deployment",
+        "additionalSource": "https://pds.nasa.gov/ds-view/pds/viewContext.jsp?identifier=urn:nasa:pds:context:instrument:sdu.src&version=1.1",
+        "additionalSourceLabel": "NASA PDS · Sample return capsule"
+      },
+      {
         "id": "wild-2-flyby",
         "kind": "comet-flyby",
         "label": "Wild 2 flyby",
@@ -387,6 +407,48 @@ export const missions = {
         "sourceLabel": "NASA PDS · Wild 2 encounter record",
         "additionalSource": "https://issfd.org/ISSFD_2004/papers/P1100.pdf",
         "additionalSourceLabel": "JPL navigation team · Flight reconstruction (PDF)"
+      },
+      {
+        "id": "collector-seal",
+        "kind": "collector",
+        "label": "Seal the samples",
+        "date": "After the 2 Jan 2004 encounter",
+        "title": "Folding the dust into the vault",
+        "purpose": "Follow the collector back inside the sample return capsule.",
+        "description": "Several hours after closest approach, Stardust retracts the collector. The grid folds into the vault before the cover closes over the captured comet dust.",
+        "detail": "The wrist folds the grid against the boom. The shoulder lowers both into the canister before the cover closes. NASA places retraction about six hours after the flyby. The PDS instrument record gives about five. Joint angles and movement durations are illustrative.",
+        "source": "https://science.nasa.gov/mission/stardust/",
+        "sourceLabel": "NASA · Retraction and sealing",
+        "additionalSource": "https://pds.nasa.gov/ds-view/pds/viewProfile.jsp?dsid=SDU-C-SRC-6-GEOMETRY-V1.0",
+        "additionalSourceLabel": "NASA PDS · Collector geometry and joint order"
+      },
+      {
+        "id": "capsule-release",
+        "kind": "return",
+        "label": "Capsule separation",
+        "date": "15 Jan 2006 UTC",
+        "title": "One sample, two paths",
+        "purpose": "Follow the capsule towards Earth as the spacecraft turns away.",
+        "description": "Stardust releases its sealed capsule. The capsule continues towards the atmosphere while the carrier diverts, flies past Earth and remains in solar orbit.",
+        "detail": "The carrier path comes from reconstructed navigation. The capsule coast follows the archived nominal trajectory. Their positions immediately after release are illustrated.",
+        "source": "https://naif.jpl.nasa.gov/pub/naif/pds/data/sdu-c-spice-6-v1.0/sdsp_1000/catalog/mission.cat",
+        "sourceLabel": "NASA PDS · Return events",
+        "additionalSource": "/assets/data/missions/stardust/RETURN-SOURCES.md",
+        "additionalSourceLabel": "Return trajectory sources"
+      },
+      {
+        "id": "recovery",
+        "kind": "landing",
+        "label": "Utah recovery",
+        "date": "15 Jan 2006 UTC",
+        "title": "The capsule reaches Utah",
+        "purpose": "Follow entry, the two parachutes and recovery on the ground.",
+        "description": "The capsule enters the atmosphere, descends under its drogue and then its main parachute, and lands at the Utah Test and Training Range. The recovery team locates it by beacon.",
+        "detail": "The postflight reconstruction places entry at 09:56:42.3 UTC, drogue deployment at 09:59:00.2 and main deployment at 10:04:31.5. NASA reports touchdown around 10:10 UTC. The ground view is illustrative.",
+        "source": "https://ntrs.nasa.gov/api/citations/20080008567/downloads/20080008567.pdf",
+        "sourceLabel": "NASA · Postflight entry reconstruction",
+        "additionalSource": "https://science.nasa.gov/mission/stardust/",
+        "additionalSourceLabel": "NASA · Utah recovery"
       }
     ],
     "sources": [

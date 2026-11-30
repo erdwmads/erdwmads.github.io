@@ -13,6 +13,37 @@ test('Hayabusa2 engine apertures are outside the rear blanket and face away from
  for(const engine of engines){assert(engine.children[1].getWorldPosition(new T.Vector3()).z<-.54);assert(new T.Vector3(0,1,0).transformDirection(engine.matrixWorld).dot(new T.Vector3(0,0,-1))>.999);}
 });
 
+test('both Hayabusa2 planar antennas are about 90 cm and its cameras face their documented directions',async()=>{
+ const craft=await createSpacecraft('hayabusa2'),metres=6/bounds(craft.group).getSize(new T.Vector3()).x;
+ const antennas=['x-band-hga','ka-band-hga'].map(name=>craft.group.getObjectByName(name));
+ for(const antenna of antennas){
+  assert(antenna,'named antenna assembly');
+  assert(Math.abs(bounds(antenna).getSize(new T.Vector3()).x*metres-.9)<.025);
+ }
+ assert(antennas[0].position.distanceTo(antennas[1].position)*metres>.9);
+ for(const [name,degrees] of [['ONC-T',0],['ONC-W1',0],['ONC-W2',30]]){
+  const camera=craft.group.getObjectByName(name);assert(camera);
+  const nadir=new T.Vector3(0,-1,0),direction=nadir.clone().transformDirection(camera.matrixWorld);
+  assert(Math.abs(direction.angleTo(nadir)*180/Math.PI-degrees)<.01);
+ }
+});
+
+test('TAGSAM reaches three metres out from the science deck below the bus, with both wings raised',async()=>{
+ const craft=assembleOsirisRex(await loadNasaGeometry());
+ const metres=6.2/bounds(craft.group).getSize(new T.Vector3()).x;
+ craft.setSampling(true);craft.group.updateMatrixWorld(true);
+ const deck=craft.group.getObjectByName('src-capture-ring').getWorldPosition(new T.Vector3());
+ const head=bounds(craft.samplingHead);
+ assert(deck.y<0,'the science deck faces Bennu');
+ assert(Math.abs((deck.y-head.min.y)*metres-3)<.15,'head projects outward from the science deck');
+ assert(Math.hypot(craft.samplerTip.x,craft.samplerTip.z)<.05,'head beneath bus centre');
+ for(const name of ['port-solar-hinge','starboard-solar-hinge']){
+  const wing=craft.group.getObjectByName(name);
+  assert(bounds(wing).getCenter(new T.Vector3()).y>wing.getWorldPosition(new T.Vector3()).y+.15,'Y-wing rises away from Bennu');
+ }
+ const first=head.min.clone(); craft.setStowage(1); craft.setSampling(true);
+ assert(bounds(craft.samplingHead).min.distanceTo(first)<1e-9);
+});
 test('TAGSAM deployment retains all rigid link lengths and reverses exactly',async()=>{
  const craft=assembleOsirisRex(await loadNasaGeometry()),arm=craft.group.getObjectByName('illustrative-deployed-tagsam');
  const links=arm.children.filter(o=>o.isMesh&&o.geometry.parameters.radiusTop===.034);

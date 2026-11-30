@@ -112,5 +112,12 @@ test('mission-specific chronology includes the actual OSIRIS-REx drogue anomaly'
   assert.equal(h.spacecraftSeparation, 6441);
   const entry = earthFlightState('osiris-rex', 'entry', .5);
   assert.equal(entry.drogueDeployed, false);
+  const small = earthFlightState('osiris-rex', 'entry', .60);
+  assert.equal(small.elapsedSeconds, 330.358);
+  assert.match(small.phase, /detached drogue/i);
+  assert.equal(small.parachute, 0); assert.equal(small.drogueDeployed, false);
+  const main = earthFlightState('osiris-rex', 'entry', .64);
+  assert.equal(main.elapsedSeconds, 332.228); assert.match(main.phase, /main parachute/i);
+  assert.equal(earthFlightState('osiris-rex', 'entry', 1).elapsedSeconds, 615.1);
   assert.match(entry.note, /drogue/i);
 });

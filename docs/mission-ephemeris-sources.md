@@ -19,7 +19,7 @@ Regenerate with Python 3.11 or later and SpiceyPy using `python scripts/fetch-st
 
 ## Hayabusa2 and OSIRIS-REx
 
-Generated 2026-09-10 with `node scripts/fetch-mission-ephemeris.mjs`. The output is `public/assets/data/missions/ephemeris.json`. All positions are kilometres relative to the stated target center, all velocities are km/s, and timestamps are UTC. Sample spacing is 300 seconds. No light-time or stellar-aberration correction is applied. The JSON contains source URLs, source filenames, frame, time scale, units and provenance labels for each track.
+The base tracks in `public/assets/data/missions/ephemeris.json` were generated on 2026-09-10. Positions are geometric and relative to the stated target centre in kilometres. Velocities are in km/s and timestamps are UTC. The base sampling interval is 300 seconds. The two windows below have additional epochs. Each track records its source, frame, units and provenance.
 
 | Mission and phase | UTC interval | Source/provenance | Center range |
 | --- | --- | --- | --- |
@@ -46,10 +46,23 @@ The departure prediction has a material solution join: range is 19.988803 km at 
 
 The OSIRIS-REx Horizons object record directs mission-relative computations to Bennu center `@2101955`, the final reconstructed mission asteroid solution. Ordinary asteroid lookup `101955;` is not substituted. Arrival spacecraft sources are `orx_180801_190302_181218_od077-N-M1A-L-M0D_v1` and `orx_181203_190302_190104_od085-N-M0D-P_v1`. The departure interval is supplied by `64_pred_20210424_20231001_od317_v0.1`; its name and provenance require the prediction label. The mission-navigation arrival label does not assert that every spacecraft segment is a final reconstruction.
 
-Earth-relative requests use center `@399`, spacecraft `-37` or `-64`, and the same ICRF/UTC/geometric-vector settings. The sample minima agree with the close-approach distances stated in the Horizons mission records. They are center distances, not altitude, and discrete 5-minute samples do not determine the exact closest-approach instant.
+Earth-relative requests use center `@399`, spacecraft `-37` or `-64`, and the same ICRF/UTC/geometric-vector settings. The sample minima agree with the centre distances stated in the Horizons mission records. The time of a sampled minimum depends on the sample spacing.
+
+### Refined encounter sampling
+
+The generator queries 1,801 geometric Horizons states at one-second intervals in each window. Starting with the archived five-minute epochs, it bisects intervals until cubic Hermite interpolation matches the intervening whole-second states within 0.5 m in position and 0.05 m/s in velocity. All retained knots carry Horizons positions and velocities. An independent query returned 1,800 vectors per window at half-second offsets. The differences below compare the decoded browser tracks with those separate epochs.
+
+| Target-relative window (UTC) | Additional knots | Maximum position difference against whole-second grid, before → after | Maximum difference against independent half-second offsets, position / velocity |
+| --- | ---: | ---: | ---: |
+| Hayabusa2 / Earth, 2015-12-03 09:53–10:23 | 23 | 1,299.20 m → 0.217 m | 0.217 m / 0.063 m/s |
+| OSIRIS-REx / Bennu, 2021-05-10 19:50–20:20 | 18 | 563.09 m → 0.160 m | 0.160 m / 0.114 m/s |
+
+These checks measure agreement with the supplied navigation or prediction curve at the stated epochs. OSIRIS-REx departure retains the `64_pred_20210424_20231001_od317_v0.1` prediction. For each new Hayabusa2 flyby knot, the solar journey uses Earth's heliocentric state plus the spacecraft's Earth-relative state. The direct spacecraft/Sun query and the translated result use different planetary solutions. Their maximum position difference across the full flyby remains 0.168 km. The JSON retains the exact query URLs for these comparisons.
 
 ## Reproduction and validation
 
 Run with Node.js supporting built-in fetch and Python with `spiceypy`. Set `PYTHON` if the Python executable is not on PATH. Optionally set `PYTHONPATH` for a temporary package installation and `MISSION_EPHEMERIS_CACHE` for the kernel/raw-response cache. The script downloads official data sequentially, checks four PDS kernel checksums, fails on SPICE coverage errors, validates Horizons frame and finite six-component state vectors, and checks uniform 300-second spacing. Raw Horizons responses are retained in the cache for metadata review.
+
+For a fresh generation, run `node scripts/fetch-mission-ephemeris.mjs`, `node scripts/fetch-mission-journey.mjs`, then `node scripts/refine-mission-encounters.mjs`. The last command also runs directly on the checked-in JSON files and rewrites both packed browser assets. Set `MISSION_REFINEMENT_CACHE` to reuse its raw Horizons responses. To repeat the independent comparison, shift each recorded query's start forward and stop backward by 0.5 s and set `STEP_SIZE=1799`.
 
 The website must preserve source geometry and physical scale. Interpolation between samples is a display approximation and must respect `breakBefore`. A thrust maneuver can change velocity inside one 5-minute interval. The ephemerides provide no spacecraft attitude, thruster on/off history or detailed body surface registration; those are not measured by these tracks. Source-defined inertial vectors must not be treated as body-fixed longitude/latitude.

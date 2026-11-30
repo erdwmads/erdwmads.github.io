@@ -22,6 +22,10 @@ Geometry authored for this website from JAXA's public spacecraft diagrams and co
 - JAXA Hayabusa2 antennas FAQ: https://global.jaxa.jp/projects/sat/hayabusa2/faq.html
 - JAXA sampler-horn photographs: https://www.hayabusa2.jaxa.jp/en/galleries/spacecraft/pages/samplerhorn.html
 
+Both Hayabusa2 planar high-gain antennas are approximately 0.90 m across. ONC-T and ONC-W1 look toward nadir and ONC-W2 looks about 30° off nadir. [JAXA antenna design](https://www.isas.jaxa.jp/j/forefront/2014/hirokawa/index.shtml) · [ONC instrument description](https://sbnarchive.psi.edu/pds4/hayabusa2/certified/hyb2_onc/document/hyb2_onc_dpsis.pdf)
+
+For OSIRIS-REx the TAG scene uses the Y-wing configuration and the reconstructed sequence from contact through back-away. Wing angles and joint motion between event anchors are illustrative. [NASA TAG reconstruction](https://svs.gsfc.nasa.gov/20360/) · [TAGSAM hardware and operation](https://doi.org/10.1007/s11214-018-0521-6)
+
 The model distinguishes Hayabusa2's two flat high-gain antennas, twin solar-array paddles, four ion thrusters and sampler horn, stowed for launch and deployed for operations. Capsule geometries are authored illustrations; the attached OSIRIS-REx capsule remains the NASA source mesh.
 
 Capsule outer height/diameter proportions follow JAXA's 400 × 200 mm Hayabusa2 envelope and NASA's 810 × 500 mm OSIRIS-REx envelope. Hayabusa2's attached capsule is scaled to 0.4 m relative to the 6 m deployed array span. The NASA source capsule is preserved, including its source proportions (approximately 0.816 m diameter when the full source span is calibrated to 6.2 m). The standalone capsule is an authored substitute, not a detached copy of the NASA mesh. Hayabusa2's recovered instrument module replaces both shed heatshields during parachute descent; its small fittings and internal envelope are illustrative.
@@ -55,6 +59,10 @@ Recovery geometry distinguishes JAXA's polyester **cruciform** Hayabusa2 parachu
 
 The global asteroid shapes retain their existing JAXA / NASA mesh geometry. Added surface boulders, albedo variation, local sampling terrain and crater geometry are procedural illustrations, not measured surface maps. The model explicitly separates historical mission milestones from these authored presentation details.
 
+## Launch separation playback
+
+The launch clock slows around hardware releases so the attached stack, opening gap and departing component can be inspected in one view. The Delta II shows four spent solid motors, the first stage and two fairing halves. Its chapter ends at parking-orbit insertion. JPL's preflight event table anchors the sequence. Relative drift, rotation and fairing opening angles are illustrative. H-IIA and Atlas V keep their individual release order and spacecraft dimensions. [JPL Stardust launch kit, boost phase](https://www.jpl.nasa.gov/news/press_kits/stardust.pdf#page=18) · [H-IIA and Atlas V launch chronology](https://github.com/erdwmads/erdwmads.github.io/blob/main/docs/earth-physics-sources.md)
+
 ## Stardust spacecraft and Wild 2 nucleus
 
 **Spacecraft.** NASA credits Brian E. Kumanchik and Christian A. Lopez for the original Stardust model. The display keeps all 14,456 triangles, source transforms, material assignments, and five original WebP textures. The geometry file is 117,472 bytes and the textures total 233,208 bytes. Repackaging omits the alternate PNG copies. A unit of display length spans the solar arrays from tip to tip, corresponding to 4.8 m. The model has a fixed instrument configuration. The display lighting and spacecraft attitude are illustrative. [NASA model and credits](https://science.nasa.gov/3d-resources/stardust/) · [NASA/JPL dimensions, p. 4](https://www.jpl.nasa.gov/news/press_kits/Stardust-NExT-PressKit.pdf) · [NASA media usage](https://www.nasa.gov/nasa-brand-center/images-and-media/)
@@ -68,6 +76,8 @@ The global asteroid shapes retain their existing JAXA / NASA mesh geometry. Adde
 | 2 | 816 | Darker slate. Connecting triangles between the two surfaces. PDS assigns these faces no physical interpretation. |
 
 The colours identify the provenance of the plates. The illumination is chosen to show relief. The distinct visible-only PDS product contains 12,514 plates and uses its own triangulation. [PDS visible-only file label](https://pdssbn.astro.umd.edu/holdings/sdu-c-navcam-5-wild2-shape-model-v2.1/data/wild2_cart_vis.lbl)
+
+**Collection and return.** The mechanism close-up illustrates the capsule lid, shoulder and wrist. Stowage folds the wrist before the boom. The section shows one illustrative dust track in the comet-facing aerogel. Joint angles, the grain path and its expanded stopping time are illustrative. [PDS collector geometry](https://pds.nasa.gov/ds-view/pds/viewProfile.jsp?dsid=SDU-C-SRC-6-GEOMETRY-V1.0) · [Return trajectory, parachutes and recovery sources](stardust/RETURN-SOURCES.md)
 
 **Rebuild.** Run `python scripts/build-stardust-models.py` from the website root (Python 3.10+). The script retrieves the two public inputs, checks their SHA-256 digests, and writes `public/assets/data/missions/stardust/`. Offline, supply `--craft Stardust.glb --shape wild2_cart_full.tab`. Run `node --test scripts/stardust-models.test.mjs` to decode the bundled spacecraft geometry and verify all source texture, position and per-class index bytes.
 

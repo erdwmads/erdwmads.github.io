@@ -5,7 +5,8 @@ const asteroidPhases=[
 ];
 const cometPhases=[
  {title:'Earth to comet',kinds:['launch','flyby']},
- {title:'At Wild 2',kinds:['comet-flyby']}
+ {title:'At Wild 2',kinds:['collector','comet-flyby']},
+ {title:'Return to Earth',kinds:['return','landing']}
 ];
 const phasesFor=mission=>mission.id==='stardust'?cometPhases:asteroidPhases;
 export function missionStory(mission){

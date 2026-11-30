@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { packJourney, packEphemeris, compareTrees } from './mission-data-pack.mjs';
 import { decodePacked, loadPackedJson } from '../src/scripts/sample-missions/packed-data.js';
 import { transferState, flybyFrameState } from '../src/scripts/sample-missions/transfer.js';
-import { sampleTrack } from '../src/scripts/sample-missions/proximity.js';
+import { sampleTrack, trackSampleProgress } from '../src/scripts/sample-missions/proximity.js';
 
 const dir = new URL('../public/assets/data/missions/', import.meta.url);
 const journey = JSON.parse(await readFile(new URL('journey.json', dir), 'utf8')), ephemeris = JSON.parse(await readFile(new URL('ephemeris.json', dir), 'utf8'));
@@ -88,8 +88,8 @@ test('every printed distance, speed, rate and time is identical on the 0.1% prog
   let compared = 0;
   for (const id of ids) {
     for (const kind of ['rendezvous', 'depart', 'flyby']) {
-      const raw = ephemeris[id][kind === 'flyby' ? 'earthFlyby' : kind], n = raw.samples.length - (raw.playbackStartIndex || 0);
-      for (const p of grid(Array.from({ length: n }, (_, i) => i / (n - 1)))) {
+      const raw = ephemeris[id][kind === 'flyby' ? 'earthFlyby' : kind], samples = raw.samples.slice(raw.playbackStartIndex || 0);
+      for (const p of grid(trackSampleProgress({samples}))) {
         const a = proximityPrints(ephemeris, journey, id, kind, p), b = proximityPrints(packedEphemeris, packedJourney, id, kind, p);
         assert.deepEqual(b, a, `${id} ${kind} at ${p}`); compared += a.length;
       }

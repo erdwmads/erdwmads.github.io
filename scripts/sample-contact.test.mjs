@@ -56,9 +56,10 @@ test('actual sampler geometry meets the yielded contact footprint and restores o
   assert.deepEqual(restored.tip.toArray(),before.tip.toArray());assert(restored.bounds.equals(before.bounds));assert(restored.ground.equals(before.ground));
   const retreat=pose(.7);assert(retreat.tip.y>retreat.ground.y);
   if(id==='osiris-rex'){
-   pose(.564);
+   // The grain reaches the chamber shortly after the +1 s nitrogen release.
+   pose(.507);
    const head=craft.group.getObjectByName('tagsam-collector-head'),headBounds=new T.Box3().setFromObject(head);
-   const grain=collectedGrain(.564,id,{a:0},0);
+   const grain=collectedGrain(.507,id,{a:0},0);
    assert(grain.visible);assert(headBounds.containsPoint(new T.Vector3(...grain.position)),'captured material reaches the collector chamber');
   }
  }

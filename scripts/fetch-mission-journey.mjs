@@ -7,6 +7,7 @@ import {decodePacked} from '../src/scripts/sample-missions/packed-data.js';
 
 // Official geometric ICRF vectors, sampled on shared UTC epochs. No orbit fitting.
 // Run: node scripts/fetch-mission-journey.mjs. Raw requests/responses remain cached.
+// Finish with node scripts/refine-mission-encounters.mjs to publish both refined grids.
 const root=new URL('../',import.meta.url),cache=process.env.MISSION_JOURNEY_CACHE||join(tmpdir(),'mission-journey-horizons');
 // ephemeris.json may be retired once the site reads the packed ephemeris.packed.json.
 const ephemeris=await readFile(new URL('public/assets/data/missions/ephemeris.json',root),'utf8').then(JSON.parse,async()=>decodePacked(await readFile(new URL('public/assets/data/missions/ephemeris.packed.json',root),'utf8')));

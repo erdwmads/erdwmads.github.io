@@ -23,8 +23,8 @@ test('the asteroid mission overviews preserve all chapters in order across three
 });
 test('the Stardust overview follows launch, Earth gravity assist and Wild 2 encounter',()=>{
  const groups=story.missionStory(missions.stardust);
- assert.deepEqual(groups.map(g=>g.title),['Earth to comet','At Wild 2']);
- assert.deepEqual(groups.map(g=>g.chapters.map(c=>[c.stage.id,c.index])),[[['launch',0],['earth-gravity-assist',1]],[['wild-2-flyby',2]]]);
+ assert.deepEqual(groups.map(g=>g.title),['Earth to comet','At Wild 2','Return to Earth']);
+ assert.deepEqual(groups.map(g=>g.chapters.map(c=>[c.stage.id,c.index])),[[['launch',0],['earth-gravity-assist',1]],[['collector-open',2],['wild-2-flyby',3],['collector-seal',4]],[['capsule-release',5],['recovery',6]]]);
 });
 test('switching mission replaces overview visibility and clears the previous current chapter',()=>{
  assert.equal(typeof story.updateStory,'function');

@@ -1,10 +1,6 @@
 /* @owner WP4 · @budget 24KB · @important 0 · Ryugu & Bennu sample-mission workspace (.mission-* under .sample-missions) */
-/* Version 1's sample-return missions (owner, 2026-11-25), in the lab site's language (2026-11-26): the heading beside
-   its intro, the two missions as captions side by side over their beam (agency, title, target and years), and the
-   player without a frame: the overview, the chapter strip as numbered text steps, the chapter heading, the scene (a
-   night plate mounted as a print, scene.css) beside the notebook, the transport, the share row, divided by fading
-   lines. The instrument insets over the scene keep their square plates. loader.js keeps the notebook open above
-   960 px. */
+/* Three mission captions share a gold selection line. The notebook starts open above 960 px;
+   after that, the reader controls it. The mounted scene is styled in scene.css. */
 .sample-missions {
   margin-block-start: var(--section-gap);
   padding-block-start: var(--section-pad);
@@ -103,8 +99,7 @@
   margin-block-start: var(--ed-space-2);
 }
 
-/* Its pools lie behind the title, clear of the agency label, not in the middle of the wide caption, where they read as
-   a stain (the shared layers above read --hl-pool-at and --hl-pool-size). */
+/* Centre the light behind the title, clear of the agency label. */
 .mission-selector button {
   --hl-pool-at: 4rem 50%;
   --hl-pool-size: min(100%, 10rem) 100%;
@@ -577,8 +572,12 @@
   background: var(--scene-veil);
 }
 
-.sample-missions:not([data-ready="true"]) :is(.mission-flight-cue, .mission-view-hint) {
+.sample-missions:not([data-ready="true"]) :is(.mission-flight-cue, .mission-view-hint, .mission-labels, .mission-inset, .mission-scale, .mission-legend, .mission-viewport canvas) {
   visibility: hidden;
+}
+
+.sample-missions:not([data-ready="true"]) .mission-aerogel {
+  display: none;
 }
 
 .mission-loading {
@@ -649,11 +648,11 @@
 }
 
 .mission-notebook-content {
-  padding: 22px 20px;
+  padding: 0 20px 22px;
 }
 
-.mission-notebook-title {
-  margin: 0 0 var(--ed-space-4);
+.mission-notebook > summary {
+  padding: 22px 20px;
 }
 
 .mission-notebook :is(.mission-context, .mission-range-chart, .mission-journey-info, .mission-frame, .mission-copy) {
@@ -865,12 +864,6 @@
   margin-block-end: var(--ed-space-4);
 }
 
-@media (min-width: 961px) {
-  .mission-notebook > summary {
-    display: none;
-  }
-}
-
 @media (max-width: 960px) {
   .mission-workspace,
   .mission-story-phases {
@@ -883,10 +876,6 @@
 
   .mission-notebook > summary {
     padding: 14px 0;
-  }
-
-  .mission-notebook-title {
-    display: none;
   }
 
   .mission-notebook-content {
@@ -1022,6 +1011,26 @@
 
   .mission-source-columns {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The longest mission name needs more room than a third of a narrow phone. */
+@media (max-width: 25.5em) {
+  .mission-selector {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .mission-selector button {
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 2px var(--ed-space-3);
+    min-height: 0;
+    padding: var(--ed-space-2) 0;
+  }
+
+  .mission-selector button > :last-child {
+    grid-area: 1 / 2 / span 2;
+    text-align: end;
   }
 }
 

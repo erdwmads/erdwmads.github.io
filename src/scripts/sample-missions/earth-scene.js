@@ -102,7 +102,20 @@ export function createEarthFlightScene(id,{group,earth,craft,launch,capsule,cano
    // The real folded payload remains on its adapter after the fairing leaves. Until then the fairing
    // hides it completely, so it is not drawn (about 100 meshes and their shadows).
    craft.group.visible=state.elapsedSeconds>=state.events.fairingSeparation;craft.group.scale.setScalar(craftScale);craft.group.position.copy(payload);craft.group.quaternion.copy(launch.group.quaternion);craft.setSolarDeployment(state.spacecraftReleased?Math.min(1,(state.elapsedSeconds-state.events.spacecraftSeparation)/40):0);craft.setHornDeployment?.(state.spacecraftReleased?Math.min(1,(state.elapsedSeconds-state.events.spacecraftSeparation)/40):0);
-   labels.push({text:state.spacecraftReleased?profile.spacecraft.name:profile.rocket.name,point:new T.Vector3(...state.cameraTarget)});
+   // Attach one label to the discarded hardware while the gap opens in close-up.
+   const detached=context==='detail' && ({
+    boosterSeparation:['solid-booster-1','Spent solid motor',-.85],
+    stageSeparation:['first-stage','Spent first stage',0],
+    fairingSeparation:['fairing-half-1','Fairing half',.55]
+   })[state.jettisonEvent];
+   if(detached){
+    const [part,text,y]=detached;
+    labels.push({text,point:launch.group.getObjectByName(part).localToWorld(new T.Vector3(0,y,0))});
+   }else if(state.spacecraftReleased){
+    labels.push({text:profile.spacecraft.name,point:craft.group.position.clone()});
+   }else if(t>=state.events.stageSeparation){
+    labels.push({text:id==='hayabusa2'?'H-IIA second stage':'Centaur',point:launch.group.localToWorld(upperCenter.clone())});
+   }else labels.push({text:profile.rocket.name,point:launch.group.position.clone()});
   }else if(kind==='return'){
    craft.group.visible=capsule.visible=true;craft.group.scale.setScalar(craftScale);craft.group.position.set(...state.spacecraft.positionKm);craft.group.quaternion.setFromUnitVectors(up,new T.Vector3(...state.capsule.positionKm).sub(craft.group.position).normalize());craft.capsule.visible=false;
    if(id==='hayabusa2'){
@@ -129,7 +142,7 @@ export function createEarthFlightScene(id,{group,earth,craft,launch,capsule,cano
     state.cameraTarget=new T.Vector3(...state.cameraTarget).lerp(recoveryBounds.getCenter(new T.Vector3()),settle).toArray();
     state.displaySpanKm*=T.MathUtils.lerp(1,.72,settle);
    }
-   labels.push({text:state.landed?'Recovered capsule':state.parachute>0?'Parachute descent':'Heat shield faces the airflow · '+Math.round(profile.capsule.diameterKm*1e5)+' cm capsule',point:capsule.position.clone()});
+   labels.push({text:state.landed?'Recovered capsule':state.detachedDrogue?state.label:state.parachute>0?'Parachute descent':'Heat shield faces the airflow · '+Math.round(profile.capsule.diameterKm*1e5)+' cm capsule',point:capsule.position.clone()});
   }
   const position=markerGeometry.attributes.position;position.setXYZ(0,0,.001,0);position.setXYZ(1,...state.positionKm);position.setXYZ(2,...(state.spacecraft?.positionKm||state.positionKm));position.needsUpdate=true;markerGeometry.computeBoundingSphere();
   if(context==='earth'){labels=kind==='return'?[{text:'Earth · recovery region',point:new T.Vector3(0,0,0)},...labels]:[{text:locationFor(id,kind).label,point:new T.Vector3(0,0,0)},...labels];}

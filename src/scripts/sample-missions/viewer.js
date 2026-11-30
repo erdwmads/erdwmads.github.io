@@ -25,6 +25,7 @@ export function createViewer(host,{signal,onTick,onReady,onError}){
  const camera=new T.PerspectiveCamera(38,1,.05,150),controls=new OrbitControls(camera,renderer.domElement);
  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
  controls.enableDamping=false;controls.dampingFactor=.12;controls.enablePan=false;controls.minDistance=3;controls.maxDistance=32;controls.maxPolarAngle=Math.PI*.86;
+ const aerogel=host.closest?.('[data-sample-missions]')?.querySelector('[data-mission-aerogel]');
  const presentation=createPresentation(renderer,scene,camera);renderer.info.autoReset=false;
  const coarse=matchMedia('(pointer:coarse)');controls.enabled=!coarse.matches;
  let compiling=0,released=false;
@@ -54,16 +55,21 @@ export function createViewer(host,{signal,onTick,onReady,onError}){
  function setScene(){
   if(!world)return;
   const s=missions[mission].stages[stage],previous=isProximity(s.kind)&&focus!=='both'?(focus==='spacecraft'?world.proximity()?.position:world.proximity()?.targetPosition):context==='detail'&&hasEarthContext(s.kind)?world.earth()?.cameraTarget:null;world.update(s.kind,progress,s.id,context,focus,reference,cutaway);
+  if(aerogel){aerogel.hidden=s.kind!=='comet-flyby';if(!aerogel.hidden)world.drawCaptureSection(aerogel,progress);}
   // Keep the camera in the vehicle's translating frame, including after manual orbit.
   if(previous){const delta=new T.Vector3(...(isProximity(s.kind)?(focus==='spacecraft'?world.proximity().position:world.proximity().targetPosition):world.earth().cameraTarget)).sub(new T.Vector3(...previous));camera.position.add(delta);controls.target.add(delta);}
   presentation.glow(context!=='earth'&&(['launch','cruise','return'].includes(s.kind)||s.kind==='landing'&&progress<.48));
   scene.background.set('#050d15');
   if(context!=='earth'&&s.kind==='landing')scene.background.lerp(new T.Color(mission==='hayabusa2'?'#09151d':'#728791'),T.MathUtils.smoothstep(progress,.30,.54));
-  const f=world.earth();key.castShadow=!isProximity(s.kind)&&context==='detail';
+  const f=world.earth();
+  // The Utah recovery took place before sunrise. Ramp the inspection light down during descent.
+  const night=mission==='stardust'&&s.kind==='landing'&&context==='detail'?1-T.MathUtils.smoothstep(f.altitudeKm,0,55):0;
+  key.intensity=2.1-1.82*night;rim.intensity=.85-.61*night;scene.environmentIntensity=.28-.19*night;
+  key.castShadow=!isProximity(s.kind)&&context==='detail';
   if(f&&context==='detail'){
    const target=new T.Vector3(...f.cameraTarget),size=f.displaySpanKm;key.position.copy(target).add(new T.Vector3(4,8,5).multiplyScalar(size));key.target.position.copy(target);key.target.updateMatrixWorld();
    key.shadow.camera.left=key.shadow.camera.bottom=-size*3;key.shadow.camera.right=key.shadow.camera.top=size*3;key.shadow.camera.near=size*.02;key.shadow.camera.far=size*30;key.shadow.normalBias=size*.002;key.shadow.camera.updateProjectionMatrix();
-   if(f.altitudeKm<30){scene.background.set(s.kind==='launch'?'#789db5':'#8fa8b5');scene.fog=new T.FogExp2(scene.background,Math.max(0,1-f.altitudeKm/30)*.05);}else scene.fog=null;
+   if(f.altitudeKm<30){scene.background.set(s.kind==='launch'?'#789db5':mission==='stardust'?'#030711':'#8fa8b5');scene.fog=new T.FogExp2(scene.background,Math.max(0,1-f.altitudeKm/30)*.05);}else scene.fog=null;
   }else{key.position.set(5,10,7);key.target.position.set(0,0,0);key.target.updateMatrixWorld();key.shadow.camera.left=key.shadow.camera.bottom=-12;key.shadow.camera.right=key.shadow.camera.top=12;key.shadow.camera.near=.5;key.shadow.camera.far=500;key.shadow.normalBias=.04;key.shadow.camera.updateProjectionMatrix();scene.fog=null;}
   if(s.kind==='impact'||s.id==='touchdown-2'){
    key.target.position.set(0,0,7);key.position.set(-8,10,-3);key.target.updateMatrixWorld();key.shadow.camera.left=key.shadow.camera.bottom=-25;key.shadow.camera.right=key.shadow.camera.top=25;key.shadow.camera.near=.1;key.shadow.camera.far=90;key.shadow.normalBias=.018;key.shadow.camera.updateProjectionMatrix();
@@ -122,7 +128,8 @@ export function createViewer(host,{signal,onTick,onReady,onError}){
     const f=world.earth(),distance=f?new T.Vector3(...f.spacecraft.positionKm).distanceTo(new T.Vector3(...f.capsule.positionKm)):world.proximity().rangeKm;label.hidden=false;label.textContent=arrow+' '+entry.text.split(' · ')[0]+' · '+(distance<1?Math.round(distance*1000)+' m':distance.toLocaleString('en-US',{maximumFractionDigits:1})+' km');
     const box=placeLabel(direction.x<0?10:rect.width-label.offsetWidth-10,Math.min(rect.height*.7,bounds.height-label.offsetHeight-45),label.offsetWidth,label.offsetHeight,occupied,bounds);occupied.push(box);label.style.left=box.x+'px';label.style.top=box.y+'px';return;
    }
-   let right=x<rect.width*.6;const offset=Math.min(110,rect.width*.13),lw=label.offsetWidth,lh=label.offsetHeight;
+   const outward=kind==='collector'||kind==='launch'&&context==='detail';
+   let right=outward?x>=rect.width*.5:x<rect.width*.6;const offset=Math.min(110,rect.width*.13),lw=label.offsetWidth,lh=label.offsetHeight;
    let lx=Math.min(Math.max(10,x+(right?offset:-offset-lw)),rect.width-lw-10);
    const dy=context==='earth'&&hasEarthContext(kind)?(i===0?55:i===1?-70:-120):['cruise','outbound','flyby','rendezvous','depart'].includes(kind)?(i===0?-60:40):kind==='return'?(i===0?-65:i===1?35:100):kind==='landing'?(i===0?-55:55):kind==='stow'?80:kind==='sample'?(i===0?40:-75):-50;
    let ly=Math.min(Math.max(12,y+dy),bounds.height-lh-45);
@@ -175,7 +182,7 @@ export function createViewer(host,{signal,onTick,onReady,onError}){
   visible(value){visible=value;last=0;if(!value){cancelAnimationFrame(frame);frame=0;}else request();},
   touch(value){controls.enabled=!coarse.matches||value;renderer.domElement.style.touchAction=value?'none':'pan-y';},
   action(action){if(action==='cutaway'){cutaway=!cutaway;setScene();request();onTick({mission,stage,progress,playing});return;}if(action==='frame-earth'||action==='frame-sun'){reference=action==='frame-sun'?'sun':'earth';presentation.capture();focus='both';autoCamera=true;setScene();positionCamera(true);controls.update();request();onTick({mission,stage,progress,playing});return;}if(['both','asteroid','spacecraft'].includes(action)){if(!isProximity(missions[mission].stages[stage].kind)||focus===action)return;presentation.capture();focus=action;autoCamera=true;setScene();positionCamera(true);controls.update();request();onTick({mission,stage,progress,playing});return;}if(action==='earth'||action==='detail'){if(!hasEarthContext(missions[mission].stages[stage].kind)||context===action)return;presentation.capture();context=action;autoCamera=true;setScene();positionCamera(true);controls.update();request();onTick({mission,stage,progress,playing});return;}if(action==='reset'){autoCamera=true;positionCamera(true);}else{zoom(action==='zoom-in'?.8:1.25);}controls.update();request();},
-  get state(){return {mission,stage,progress,playing,context,focus,reference,cutaway,journey:world?.journey(),flyby:world?.flyby(),proximity:world?.proximity(),earth:world?.earth(),ready:!!world,visible,frames,transitioning:presentation.transitioning,camera:{fov:camera.fov,near:camera.near,far:camera.far,position:camera.position.toArray(),target:controls.target.toArray(),automatic:autoCamera,up:camera.up.toArray(),minDistance:controls.minDistance,maxDistance:controls.maxDistance},calls:renderer.info.render.calls,triangles:renderer.info.render.triangles};},
+  get state(){return {mechanism:world?.mechanism?.(),mission,stage,progress,playing,context,focus,reference,cutaway,journey:world?.journey(),flyby:world?.flyby(),proximity:world?.proximity(),earth:world?.earth(),ready:!!world,visible,frames,transitioning:presentation.transitioning,camera:{fov:camera.fov,near:camera.near,far:camera.far,position:camera.position.toArray(),target:controls.target.toArray(),automatic:autoCamera,up:camera.up.toArray(),minDistance:controls.minDistance,maxDistance:controls.maxDistance},calls:renderer.info.render.calls,triangles:renderer.info.render.triangles};},
   dispose(){if(!alive)return;alive=false;lifetime.abort();cancelAnimationFrame(frame);observer.disconnect();controls.dispose();presentation.dispose();if(!compiling)releaseResources();renderer.domElement.remove();labelLayer.replaceChildren();}
  };
 }

@@ -13,11 +13,11 @@ test('invalid and planetary hashes are ignored safely',()=>{
  for(const hash of ['#observe=1&view=sample','#mission-view=2&mission=hayabusa2&chapter=flyby','#mission-view=1&mission=__proto__&chapter=flyby','#mission-view=1&mission=hayabusa2&chapter=missing','#mission-view=1&mission=hayabusa2&chapter=flyby&progress=NaN','#mission-view=1&mission=hayabusa2&chapter=flyby&progress=2','#mission-view=1&mission=hayabusa2&chapter=flyby&cutaway=yes','#mission-view=1&observe=1&mission=hayabusa2&chapter=flyby','#mission-view=1&mission=hayabusa2&mission=osiris-rex&chapter=flyby'])assert.equal(parseViewHash(hash),null,hash);
 });
 test('Stardust links distinguish its two flybys and preserve framing at the comet',()=>{
- for(const [stage,chapter] of ['launch','earth-gravity-assist','wild-2-flyby'].entries()){
+ for(const [stage,chapter] of ['launch','earth-gravity-assist','collector-open','wild-2-flyby','collector-seal','capsule-release','recovery'].entries()){
   const value=viewFromViewer({mission:'stardust',stage,progress:.5,focus:'spacecraft',reference:'sun'});
   assert.equal(value.chapter,chapter);
   assert.equal(value.reference,stage===1?'sun':'earth');
-  assert.equal(value.focus,stage===0?'both':'spacecraft');
+  assert.equal(value.focus,stage===1||stage===3?'spacecraft':'both');
   assert.deepEqual(parseViewHash(new URL(viewURL('https://example.org/ryugu-bennu.html',value)).hash),value);
  }
 });

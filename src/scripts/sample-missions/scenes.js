@@ -4,7 +4,7 @@ import {ImprovedNoise} from 'three/addons/math/ImprovedNoise.js';
 import {rockMaterial,stoneGeometry,rng} from '../origins-study/materials.js';
 import {createSpacecraft,createCapsule} from './spacecraft.js';
 import {createLaunchVehicle} from './launch.js';
-import {physicalSizes,physicalScale,sampleTrack,isProximity} from './proximity.js';
+import {physicalSizes,physicalScale,sampleTrack,trackSampleProgress,isProximity} from './proximity.js';
 import {transferState,transferPath,flybyFrameState,referenceOrbit,sampleJourneyBody,toSolarScene} from './transfer.js';
 import {hasEarthContext} from './locations.js';
 import {createEarthFlightScene} from './earth-scene.js';
@@ -17,7 +17,7 @@ import {createCorona,createEntryWake} from './atmosphere.js';
 import {augmentAsteroid} from './asteroid-detail.js';
 import {loadPackedJson} from './packed-data.js';
 import {normalizeAsteroid,restoreFacetedShape,shapeModelUrl} from '../asteroid-scale.js';
-import {samplingClearance,samplingState,collectedGrain,phaseLabel,smooth,mix,sciFlight,sciLayout,clampProgress} from './motion.js';
+import {samplingClearance,samplingState,tagSeconds,collectedGrain,phaseLabel,smooth,mix,sciFlight,sciLayout,clampProgress} from './motion.js';
 
 export function disposeGraph(root){
  const geometries=new Set(),materials=new Set(),textures=new Set();
@@ -99,7 +99,7 @@ export async function createMissionScene(id,signal){
   const raw=ephemeris[id][kind==='flyby'?'earthFlyby':kind],track={...raw,samples:raw.samples.slice(raw.playbackStartIndex||0)},rotation=new T.Quaternion().setFromUnitVectors(new T.Vector3(...track.samples[0].position).normalize(),new T.Vector3(.92,.15,.36).normalize());
   if(kind==='flyby'){const closest=track.samples.reduce((a,b)=>Math.hypot(...a.position)<Math.hypot(...b.position)?a:b),r=new T.Vector3(...closest.position).normalize(),n=r.clone().cross(new T.Vector3(...closest.velocity)).normalize(),t=n.clone().cross(r).normalize();rotation.setFromRotationMatrix(new T.Matrix4().makeBasis(r,n.negate(),t).invert());}
   const points=track.samples.map(s=>new T.Vector3(...s.position).applyQuaternion(rotation)),box=new T.Box3().setFromPoints([new T.Vector3(),...points]),extent=box.getSize(new T.Vector3()).length(),center=box.getCenter(new T.Vector3()).toArray();
-  const route=line(points,0x7cb9c6,.30),trail=line(points,0xe8c782,.9);group.add(route,trail);proximityRoutes[kind]=route;proximityTrails[kind]=trail;proximityViews[kind]={track,rotation,extent,center};
+  const route=line(points,0x7cb9c6,.30),trail=line(points,0xe8c782,.9);group.add(route,trail);proximityRoutes[kind]=route;proximityTrails[kind]=trail;proximityViews[kind]={track,rotation,extent,center,rangeProgress:trackSampleProgress(track),rangeHistory:track.samples.map(s=>Math.hypot(...s.position))};
  }
  const locatorGeometry=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([0,0,0,0,0,0],3)),locators=new T.Points(locatorGeometry,new T.PointsMaterial({size:5,sizeAttenuation:false,color:0xe8c782,depthTest:false,depthWrite:false}));group.add(locators);
  locators.material.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('void main() {','void main() {\nif(length(gl_PointCoord-vec2(.5))>.5)discard;');};let proximityState=null;
@@ -116,9 +116,9 @@ export async function createMissionScene(id,signal){
  // short trail mark it; a flash marks contact, a cone shows the ejecta curtain DCAM3 imaged, and
  // ground-following loops mark the crater rim and the second-touchdown target.
  const sciGlow=createGlowBillboard(0xffd49a,.9),sciFlash=createGlowBillboard(0xfff1d6,1),sciTrail=line([new T.Vector3(),new T.Vector3(0,1,0)],0xffd9a8,.55),curtain=createEjectaCurtain();
- const groundLoop=opacity=>new T.LineLoop(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(new Float32Array(72*3),3)),new T.LineBasicMaterial({color:0xe8c782,transparent:true,opacity}));
+ const groundLoop=opacity=>new T.Line(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(new Float32Array(73*3),3)),new T.LineBasicMaterial({color:0xe8c782,transparent:true,opacity}));
  const craterRing=groundLoop(.65),targetRing=groundLoop(.9);group.add(sciGlow,sciFlash,sciTrail,curtain.mesh,craterRing,targetRing);
- const followGround=(loop,center,radius)=>{const a=loop.geometry.attributes.position;for(let i=0;i<72;i++){const t=i/72*Math.PI*2,x=center.x+Math.cos(t)*radius,z=center.z+Math.sin(t)*radius;a.setXYZ(i,x,terrain.heightAt(x,z)+.035,z);}a.needsUpdate=true;loop.geometry.computeBoundingSphere();loop.visible=true;};
+ const followGround=(loop,center,radius)=>{const a=loop.geometry.attributes.position;for(let i=0;i<=72;i++){const t=loop===craterRing?-Math.PI*i/72:2*Math.PI*i/72,x=center.x+Math.cos(t)*radius,z=center.z+Math.sin(t)*radius;a.setXYZ(i,x,terrain.heightAt(x,z)+.035,z);}a.needsUpdate=true;loop.geometry.computeBoundingSphere();loop.visible=true;};
  const desertGeometry=new T.PlaneGeometry(200,200,100,100);desertGeometry.rotateX(-Math.PI/2);
  const dp=desertGeometry.attributes.position;for(let i=0;i<dp.count;i++){const x=dp.getX(i),z=dp.getZ(i);dp.setY(i,(noise.noise(x*.18,4,z*.18)-noise.noise(0,4,0))*.15*smooth((Math.hypot(x,z)-2.8)/3));}desertGeometry.computeVertexNormals();
  const desertMaterial=earthGroundMaterial(id==='hayabusa2'?0x947452:0xb6a78b);desertMaterial.transparent=true;
@@ -136,8 +136,8 @@ export async function createMissionScene(id,signal){
  }
  // Flyby positions share the same time and orientation in both reference frames.
  const flybySunPoints=[],flybyEarthPoints=[];
- for(let i=0;i<ephemeris[id].earthFlyby.samples.length;i++){
-  const f=flybyFrameState(id,i/(ephemeris[id].earthFlyby.samples.length-1),ephemeris,journeyData),rotation=proximityViews.flyby.rotation;
+ for(const epochProgress of proximityViews.flyby.rangeProgress){
+  const f=flybyFrameState(id,epochProgress,ephemeris,journeyData),rotation=proximityViews.flyby.rotation;
   flybySunPoints.push(new T.Vector3(...f.heliocentricOffsetKm).applyQuaternion(rotation));flybyEarthPoints.push(new T.Vector3(...f.earthOffsetKm).applyQuaternion(rotation));
  }
  const flybySunRoute=line(flybySunPoints,0x83b8c7,.4),flybySunTrail=line(flybySunPoints,0xe8c782,.95),flybyEarthRoute=line(flybyEarthPoints,0x7cb9e5,.5);group.add(flybySunRoute,flybySunTrail,flybyEarthRoute);
@@ -173,8 +173,8 @@ export async function createMissionScene(id,signal){
    const target=kind==='flyby'?'Earth':sizes.target,diameterM=kind==='flyby'?12742000:sizes.diameterM;
    let targetPosition=new T.Vector3(),extent=view.extent,center=view.center;
    if(kind==='flyby'){frameState={...flybyFrameState(id,p,ephemeris,journeyData),solarContext:{...solarContext,earth:toSolarScene(sampleJourneyBody(orbitMission,'earth',sample.time).position),target:toSolarScene(sampleJourneyBody(orbitMission,'target',sample.time).position)},endpoints:flybyEnds.map(f=>({time:f.time,speedEarthKmS:f.speedEarthKmS,speedSunKmS:f.speedSunKmS}))};if(reference==='sun'){position.set(...frameState.heliocentricOffsetKm).applyQuaternion(view.rotation);velocity.set(...frameState.heliocentricVelocityKmS).applyQuaternion(view.rotation);targetPosition.set(...frameState.earthOffsetKm).applyQuaternion(view.rotation);extent=sunFrameBox.getSize(new T.Vector3()).length();center=sunFrameBox.getCenter(new T.Vector3()).toArray();}}
-   body.visible=kind!=='flyby';earth.visible=kind==='flyby';if(earth.visible){earth.scale.setScalar(6371);earth.quaternion.copy(earthInertialOrientation(sample.time,view.rotation));}craft.group.visible=true;body.scale.setScalar(bodyPhysicalScale);craft.group.scale.setScalar(craftPhysicalScale);craft.group.position.copy(position);earth.position.copy(targetPosition);craft.group.quaternion.setFromUnitVectors(new T.Vector3(0,-1,0),targetPosition.clone().sub(position).normalize());
-   const route=proximityRoutes[kind],travelled=proximityTrails[kind];route.visible=travelled.visible=focus==='both'&&reference!=='sun';locators.visible=focus==='both';if(kind==='flyby'&&reference==='sun'){flybySunRoute.visible=flybySunTrail.visible=flybyEarthRoute.visible=focus==='both';flybySunTrail.geometry.setDrawRange(0,Math.max(1,Math.floor(p*(view.track.samples.length-1))+1));}travelled.geometry.setDrawRange(0,Math.max(1,Math.floor(p*(view.track.samples.length-1))+1));stars.scale.setScalar(Math.max(1,extent/6));
+   body.visible=kind!=='flyby';earth.visible=kind==='flyby';if(earth.visible){earth.scale.setScalar(6371);earth.quaternion.copy(earthInertialOrientation(sample.time,view.rotation));}craft.group.visible=true;body.scale.setScalar(bodyPhysicalScale);craft.group.scale.setScalar(craftPhysicalScale);craft.group.position.copy(position);earth.position.copy(targetPosition);craft.group.quaternion.setFromUnitVectors(new T.Vector3(0,id==='osiris-rex'?1:-1,0),targetPosition.clone().sub(position).normalize());
+   const route=proximityRoutes[kind],travelled=proximityTrails[kind];route.visible=travelled.visible=focus==='both'&&reference!=='sun';locators.visible=focus==='both';if(kind==='flyby'&&reference==='sun'){flybySunRoute.visible=flybySunTrail.visible=flybyEarthRoute.visible=focus==='both';flybySunTrail.geometry.setDrawRange(0,sample.travelledCount);}travelled.geometry.setDrawRange(0,sample.travelledCount);stars.scale.setScalar(Math.max(1,extent/6));
    if(focus==='both'&&kind==='flyby'){
     const vectors=[frameState.earthVelocityKmS,frameState.relativeVelocityKmS,frameState.heliocentricVelocityKmS],scale=extent*.008;
     // Free velocity vectors share one scale. In the Sun frame, draw the
@@ -184,19 +184,19 @@ export async function createMissionScene(id,signal){
     rangeLink.visible=true;const a=rangeLink.geometry.attributes.position;a.setXYZ(0,...targetPosition.toArray());a.setXYZ(1,...position.toArray());a.needsUpdate=true;rangeLink.geometry.computeBoundingSphere();rangeLink.material.dashSize=view.extent*.012;rangeLink.material.gapSize=view.extent*.008;rangeLink.computeLineDistances();
    }
    locatorGeometry.attributes.position.setXYZ(0,...targetPosition.toArray());locatorGeometry.attributes.position.setXYZ(1,position.x,position.y,position.z);locatorGeometry.attributes.position.needsUpdate=true;locatorGeometry.computeBoundingSphere();
-   proximityState={position:position.toArray(),velocity:velocity.toArray(),rangeKm:Math.hypot(...sample.position),rangeRateKmS:sample.position.reduce((sum,x,i)=>sum+x*sample.velocity[i],0)/Math.hypot(...sample.position),targetPosition:targetPosition.toArray(),extent,center,diameterKm:diameterM/1000,spanKm:sizes.spanM/1000,kind,time:sample.time,rangeHistory:view.track.samples.map(s=>Math.hypot(...s.position)),source:view.track.source,sourceLabel:view.track.sourceLabel,dataKind:view.track.dataKind,target};
+   proximityState={position:position.toArray(),velocity:velocity.toArray(),rangeKm:Math.hypot(...sample.position),rangeRateKmS:sample.position.reduce((sum,x,i)=>sum+x*sample.velocity[i],0)/Math.hypot(...sample.position),targetPosition:targetPosition.toArray(),extent,center,diameterKm:diameterM/1000,spanKm:sizes.spanM/1000,kind,time:sample.time,rangeHistory:view.rangeHistory,rangeProgress:view.rangeProgress,source:view.track.source,sourceLabel:view.track.sourceLabel,dataKind:view.track.dataKind,target};
    addLabel(target+(kind==='flyby'?' · 12,742 km':' · ~'+diameterM+' m'),targetPosition);
    addLabel((profile.name)+' · '+sizes.spanM+' m span',position);
   }else if(kind==='sample'){
    ground.visible=craft.group.visible=true;craft.setSampling(true);craft.setSamplingCutaway?.(cutaway);
    const scale=.9,tip=craft.samplerTip;craft.group.scale.setScalar(scale);craft.group.position.set(-tip.x*scale,samplingClearance(p,id)-tip.y*scale,-tip.z*scale);
-   const contact=p>=.46&&p<=.57;
+   const contact=id==='hayabusa2'?p>=.46&&p<=.57:tagSeconds(p)>=0&&tagSeconds(p)<16;
    addLabel(contact?(id==='hayabusa2'?'Sampler horn contact':'TAGSAM contact'):'Sampling target',new T.Vector3(0,.2,0));
    addLabel(profile.name,craft.group.position);
    // The second touchdown sampled ejecta north of the SCI crater; keep the crater marked in view.
-   if(stageId==='touchdown-2'){followGround(craterRing,terrain.markers.sciImpact,sciLayout.rimRadius);addLabel('SCI crater · 20 m south',terrain.markers.sciImpact);}
+   if(stageId==='touchdown-2'){followGround(craterRing,terrain.markers.sciImpact,sciLayout.rimRadius);addLabel('SCI crater centre · ~22 m south',terrain.markers.sciImpact);}
    const sampling=samplingState(p,id);projectile.visible=sampling.projectileVisible;projectile.position.set(0,sampling.projectileY,0);
-   const burst=sampling.ejecta,surface=samplingClearance(id==='hayabusa2'?.51:.49,id);particles.visible=burst>0&&p<.92;
+   const burst=sampling.ejecta,surface=0;particles.visible=burst>0&&p<.92;
    for(let i=0;i<seeds.length;i++){
     const s=seeds[i],r=burst*s.v;
     if(i<24){const grain=collectedGrain(p,id,s,i),size=grain.visible?Math.min(s.s,.012):0;dummy.position.set(...grain.position);dummy.scale.set(size,size*.65,size*.8);}
@@ -223,7 +223,7 @@ export async function createMissionScene(id,signal){
    const rise=clampProgress((p-.4)/.22),thin=1-smooth((p-.6)/.22);curtain.mesh.visible=rise>0&&thin>0;curtain.mesh.position.copy(origin);
    curtain.update({base:sciLayout.apparentRadius*.55,height:.4+rise*7.2,spread:1,opacity:.62*smooth(rise/.25)*thin,phase:p*6});
    if(impact.excavation>.9)followGround(craterRing,origin,sciLayout.rimRadius);followGround(targetRing,terrain.markers.samplingTarget,1.4);
-   addLabel(p<.4?'SCI copper projectile · 13 cm':'SCI crater · ~14.5 m across',p<.4?impactor.position:origin);addLabel('Second touchdown · 20 m north',terrain.markers.samplingTarget);
+   addLabel(p<.4?'SCI copper projectile · 13 cm':'SCI crater · 17.6 m rim diameter',p<.4?impactor.position:origin);addLabel('Second touchdown · ~22 m north',terrain.markers.samplingTarget);
    if(curtain.mesh.visible&&p>.43)addLabel('Ejecta curtain · illustrative',origin.clone().add(new T.Vector3(-sciLayout.apparentRadius*.9,2.2+rise*3,0)));
   }else if(kind==='stow'){
    craft.group.visible=true;craft.setStowage(p);craft.group.rotation.y=-.2+p*.25;craft.group.updateMatrix();

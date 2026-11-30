@@ -339,8 +339,13 @@ export const scripts = {
     ],
     created: []
   },
+  "src/scripts/sample-missions/stardust-collector.js": {
+    queried: ["[data-grain]", "[data-track]", "[data-capture-phase]"],
+    created: ["[data-grain]", "[data-track]", "[data-capture-phase]"]
+  },
   "src/scripts/sample-missions/viewer.js": {
     queried: [
+      "[data-mission-aerogel]",
       "[data-mission-flight-cue]", "[data-mission-inset-target]", "[data-mission-inset]",
       "[data-mission-inset],[data-mission-inset-target],[data-mission-scale],[data-mission-flight-cue],[data-mission-solar-context],[data-mission-site-map],[data-mission-legend]",
       "[data-mission-labels]", "[data-mission-legend]", "[data-mission-scale]"

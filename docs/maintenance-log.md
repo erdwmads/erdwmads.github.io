@@ -8,15 +8,25 @@ Until 2026-11-30 the agents kept this record in a local handoff note outside the
 
 ## Now
 
-- Updated: 2026-11-30 by Claude Code.
-- Active editor: Claude Code, on `8ec001e`: the fixes from the whole-site review (Origins phone steps, Space replay and Back/reload state, the leave-time cleanup; soft-navigation focus, reload position, robots and JSON-LD, the Paper Shelf reset; the deep 404; Home's `Now:` line). Reserved, uncommitted: `src/pages/origins-study.astro`, `src/scripts/origins-study/main.js` and `loader.js`, `src/styles/folio/components/origins.css`, `public/assets/js/legacy-navigation.js`, `src/lib/rooted.ts`, `src/components/SiteShell.astro`, `SiteHeader.astro`, `SiteFooter.astro`, `src/pages/404.astro`, `src/pages/index.astro`, `src/styles/folio/pages/home.css`, `scripts/check-site/core.mjs` and `styles.mjs`, `scripts/lib/js-hooks.mjs`, `scripts/home-shell.test.mjs`, `scripts/soft-nav-scripts.test.mjs`, `scripts/tokens-contract.test.mjs`, `scripts/origins-study-keyboard.test.mjs`, `scripts/navigation-state.browser.test.mjs`, `scripts/origins-phone-steps.browser.test.mjs`, plus lines in `docs/ui-invariants.md` and `scripts/README.md`.
-- Codex active on `8ec001e` for the second review: mission readout lifecycle, radial-direction cues, narrow mission selector and notebook rotation. Reserved separately: `src/scripts/sample-missions/{loader.js,flight-cues.js,data.js,flight-cues.test.mjs}`, `src/components/SampleMissions.astro`, `src/styles/folio/components/sample-missions.css` and `scripts/sample-missions-observations.browser.test.mjs`. Build and browser checks use a separate copy.
-- Uncommitted: Stardust phase 2, asteroid-mission science corrections, launch separation playback, Returned Samples mobile contents and asteroid captions, regression tests and the features snapshot.
-- Live site: `main` = `origin/main` with the entrance fade-in (entry below) on top of `e96fd92` (maintainer guide) and Stardust phase 1 `6bf93d1`.
-- Stardust phase 1 (built by Codex) was published at the owner's request so that it can be reviewed on the live site.
-- Waiting for the owner:
-  - Stardust phase 2 and the asteroid-mission corrections are ready for the owner’s release decision.
-  - Deferred ideas, not started: Talks & Posters, a favicon, a Japanese edition.
+- Updated: 2026-11-30 by Codex.
+- Release: the owner approved Stardust phase 2 and the mission-player revisions. Codex is publishing from c155536 using an isolated build.
+- Other maintenance continues separately. The last confirmed live revision is c155536.
+- Deferred ideas: Talks & Posters, a favicon, a Japanese edition.
+
+## 2026-11-30 — Codex — Publish Stardust collection and Earth return
+
+- Did: prepared the approved mission release on top of c155536. It includes Stardust collector deployment, aerogel capture, stowage, capsule separation and Utah recovery, along with launch staging, asteroid mission corrections and the Returned Samples reading and player controls.
+- Commit: pending publication.
+- Status: owner approved release.
+- Next: verify the published mission player on GitHub Pages.
+
+## 2026-11-30 — Codex — Mission observations and narrow-screen controls
+
+- Did: cleared prior mission readouts, vectors and trajectory sources on loading or failure. Bennu departure now describes the journey home and all instantaneous range cues use the same radial speed. Narrow screens show three text rows. The notebook takes its initial state from width and preserves manual choices and focus across rotation.
+- Checks: 744 unit tests, an isolated 12-page build, PPT export, site validation and CSS lint passed. The new four-case Edge regression and 14 existing browser suites passed. The features snapshot changed only on Returned Samples at 390 px in Light and Space. CSS bundle: 263,600 of 266,240 bytes.
+- Commit: uncommitted.
+- Status: uncommitted, waiting for the owner.
+- Next: release on owner approval. The eight-file diff and separate batch lists are in the local handoff, mission-review-fixes/交接.md.
 
 ## 2026-11-30 — Claude Code — Fixes from the whole-site review
 

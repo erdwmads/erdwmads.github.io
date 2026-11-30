@@ -65,3 +65,15 @@ test('detached hardware recedes and leaves the spacecraft view before the parkin
  assert.equal(booster.visible,true);
  assert.equal(vehicle.group.getObjectByName('first-stage').visible,true);
 });
+
+for(const id of ['hayabusa2','osiris-rex'])test(id+': spent hardware keeps drifting through its first separation interval',()=>{
+ const vehicle=createLaunchVehicle(id);
+ const events={boosterSeparation:100,stageSeparation:300,fairingSeparation:250,spacecraftSeparation:600};
+ for(const [name,t] of [['solid-booster-1',120],['first-stage',320],['fairing-half-1',265]]){
+  const part=vehicle.group.getObjectByName(name);
+  const at=elapsedSeconds=>{vehicle.update(.5,{elapsedSeconds,events,engineOn:{}});return part.position.clone();};
+  const before=at(t-1),atBoundary=at(t),after=at(t+1);
+  const a=atBoundary.distanceTo(before),b=after.distanceTo(atBoundary);
+  assert(a>0 && Math.abs(b-a)/a<.1,name+' should not stall and restart');
+ }
+});

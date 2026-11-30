@@ -13,8 +13,8 @@ const near = (actual, expected, message) => assert.ok(Math.abs(actual - expected
 test('TAGSAM collector diameter matches the 30.5 cm specification at the 6.2 m NASA span', async () => {
   // https://asteroidmission.org/objectives/spacecraft/
   const craft = assembleOsirisRex(await loadNasaGeometry());
-  craft.setSampling(1);
   const span = bounds(craft.group).getSize(new THREE.Vector3()).x;
+  craft.setSampling(1);
   const size = bounds(craft.samplingHead).getSize(new THREE.Vector3());
   near(size.x / span * 6.2, .305, 'collector diameter in metres');
   near(size.z, size.x, 'circular horizontal envelope');

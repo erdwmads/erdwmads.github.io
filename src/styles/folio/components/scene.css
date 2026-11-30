@@ -4,6 +4,27 @@
    the corner brackets that mark an illustrative model, as on its evidence tag and on model plates. A bar above the
    canvas names the current view; the tools row below it carries the live status and the camera controls.
    --scene-veil is the ground of the readouts that sit on the canvas. */
+.sample-missions .mission-aerogel {
+  margin: 0;
+  padding-block: 0.65rem;
+  color: var(--obs-accent);
+}
+
+.mission-aerogel svg {
+  display: block;
+  width: min(100%, 32rem);
+  height: auto;
+}
+
+.mission-aerogel figcaption {
+  color: var(--obs-muted);
+  font-size: var(--ed-small);
+}
+
+.mission-aerogel strong {
+  color: var(--obs-accent);
+}
+
 .mission-scene {
   --scene-veil: color-mix(in srgb, var(--obs-plate-night) 88%, transparent);
   border-radius: var(--radius-record);

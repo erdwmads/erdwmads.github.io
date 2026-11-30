@@ -1,11 +1,22 @@
 import {phaseLabel} from './motion.js';
 const distance=km=>km<1?Math.round(km*1000)+' m':km>=1e6?(km/1e6).toFixed(2)+' million km':km.toLocaleString('en-US',{maximumFractionDigits:1})+' km';
+// The chart, camera cue and spoken readout use the same radial-speed deadband (km/s).
+export function rangeMotion({rangeRateKmS, target}) {
+ if(rangeRateKmS < -.000001) return {arrow:'← ', label:'Approaching '+target};
+ if(rangeRateKmS > .000001) return {arrow:'→ ', label:'Receding from '+target};
+ return {arrow:'', label:'Holding range near '+target};
+}
 export function flightCue(state,kind,mission){
  const j=state?.journey,v=state?.proximity,f=state?.earth;
+ if(state?.mechanism)return [state.mechanism,'Collector mechanism · illustrated motion'];
  if(j)return kind==='cruise'?['Earth → solar loop → Earth flyby','One year around the Sun · next: close Earth encounter']:['Earth flyby → '+j.targetName,distance(j.rangeToTargetKm)+' to '+j.targetName+' · gold ring marks arrival'];
  if(state?.flyby&&kind==='flyby'){const [a,b]=state.flyby.endpoints;return [state.reference==='sun'?'Sun frame · Earth is moving':'Earth frame · one open flyby',state.reference==='sun'?'Probe / Sun: '+a.speedSunKmS.toFixed(2)+' → '+b.speedSunKmS.toFixed(2)+' km/s · blue + gold = green':'Gold: probe velocity turns · far-field Earth-relative speed nearly unchanged'];}
  if(v&&kind==='comet-flyby')return [phaseLabel(kind,state.progress,mission),distance(v.rangeKm)+' from nucleus centre · '+Math.hypot(...v.velocity).toFixed(1)+' km/s relative to Wild 2'];
- if(v){const initial=v.rangeHistory[0],delta=v.rangeKm-initial;return [(kind==='depart'?'Away from ':'Approaching ')+v.target+' · '+distance(v.rangeKm),(delta<0?'Closer by ':'Farther by ')+distance(Math.abs(delta))+(kind==='depart'?' · return journey to Earth':' · range from centre')];}
+ if(v){
+  const delta=v.rangeKm-v.rangeHistory[0];
+  const change=Math.abs(delta)<.0005?'At starting range':distance(Math.abs(delta))+(delta<0?' closer':' farther')+' than at chapter start';
+  return [rangeMotion(v).label+' · '+distance(v.rangeKm),change];
+ }
  if(f)return kind==='return'?['Capsule → Earth · '+distance(f.altitudeKm)+' altitude',f.diverting?'Green path: spacecraft misses Earth · blue path: capsule enters':'Separation begins · capsule and spacecraft initially share the inbound path']:kind==='landing'?[f.landed?'Capsule on the ground':'↓ '+distance(f.altitudeKm)+' above the recovery region',f.phase]:[f.phase,distance(f.altitudeKm)+' above Earth'];
  return [phaseLabel(kind,state?.progress||0,mission),'Time compressed · pause or scrub to inspect'];
 }

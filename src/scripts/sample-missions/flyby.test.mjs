@@ -3,8 +3,8 @@ import {missions} from './data.js';import {sampleTrack} from './proximity.js';
 const tracks=JSON.parse(readFileSync(new URL('../../../public/assets/data/missions/ephemeris.json',import.meta.url)));
 test('the asteroid missions have a distinct Earth flyby between solar cruise and outbound transfer',()=>{for(const m of [missions.hayabusa2,missions['osiris-rex']]){const i=m.stages.findIndex(s=>s.id==='flyby');assert.equal(m.stages[i].kind,'flyby');assert.equal(m.stages[i-1].kind,'cruise');assert.equal(m.stages[i+1].kind,'outbound');}});
 test('Stardust has separate Earth gravity assist and comet encounter chapters',()=>{
- assert.deepEqual(missions.stardust.stages.map(s=>s.kind),['launch','flyby','comet-flyby']);
- const [,earth,comet]=missions.stardust.stages;
+ assert.deepEqual(missions.stardust.stages.map(s=>s.kind),['launch','flyby','collector','comet-flyby','collector','return','landing']);
+ const [,earth,,comet]=missions.stardust.stages;
  assert.match(earth.detail,/6,008 km as the altitude at closest approach/);
  assert.match(earth.detail,/estimate.*10 km\/s relative to Earth/);
  assert.match(comet.detail,/237 km from the nucleus.*6\.1 km\/s/);

@@ -1,4 +1,5 @@
 import {sampleTrack} from './proximity.js';
+import {launchPlaybackTime} from './earth-physics.js';
 
 const earthTracks = new WeakMap();
 
@@ -36,6 +37,13 @@ const launchEvents = [
   [284, 'fairing-jettison', 'Payload fairing separates', 126.9],
   [597.3, 'parking-orbit', 'Parking orbit insertion', 189]
 ];
+const eventTime=id=>launchEvents.find(([,event])=>event===id)[0];
+const deltaEvents={boosterSeparation:eventTime('booster-jettison'),stageSeparation:eventTime('stage-separation'),
+  fairingSeparation:eventTime('fairing-jettison')};
+export function sampleStardustAscent(progress){
+  const end=launchEvents.at(-1)[0];
+  return sampleStardustLaunch(launchPlaybackTime(Math.min(1,Math.max(0,progress)),deltaEvents,end)/end);
+}
 const altitudeKnots = launchEvents.filter(event => event[3] !== null);
 const slopes = altitudeKnots.slice(1).map(([t, , , h], i) =>
   (h - altitudeKnots[i][3]) / (t - altitudeKnots[i][0]));
