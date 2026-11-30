@@ -8,16 +8,26 @@ Until 2026-11-30 the agents kept this record in a local handoff note outside the
 
 ## Now
 
-- Codex is releasing the approved three-mission player corrections and header gold trace on top of 9406584. Scope: the 27 verified source and test files plus this log.
+- Codex is releasing the approved tablet Home comet fix on top of d64f462. Scope: the Home opening stylesheet, the outgoing backdrop, the tablet regression test and this record.
+
+- Codex release: three-mission player and header gold trace fixes deployed at `d64f462` (run 46366115344).
 
 
 - Updated: 2026-11-30 by Claude Code (released).
 - Active editor: none. Claude Code's rounds are deployed (`c155536`, `9406584`); nothing of theirs is left uncommitted except this log's last edit.
 - Codex release batch: deployed at 7c31c92 (run 46355733224); no mission-player work pending in this batch.
-- Live site: `9406584` (run 46361783986), on top of Codex's `7c31c92` (Stardust phase 2 and mission-player corrections) and `c155536`.
+- Live site: `d64f462` (run 46366115344), on top of `9406584`.
 - Stardust phase 1 (built by Codex) was published at the owner's request so that it can be reviewed on the live site.
 - Waiting for the owner:
   - Deferred ideas, not started: Talks & Posters, a favicon, a Japanese edition.
+
+## 2026-11-30 — Codex — Keep the Home comet steady on touch tablets
+
+- Did: sized the comet plate and its horizontal anchor from the same stable viewport used by the opening, including the outgoing plate during navigation. Kept the existing two prints, scroll motion and light effects.
+- Checks: reproduced a 64 px rescale with Chromium mobile emulation before the fix. Verified the stable framing in landscape and portrait, both themes, reduced motion and touch scrolling. The independent build, unit tests, site check and CSS audit passed. The separate desktop name-brightness test measured 5.8% variation at the same scroll position in the old and fixed versions (limit 5%); left for separate review.
+- Commit: uncommitted.
+- Status: release approved by the owner.
+- Next: verify the public deployment.
 
 ## 2026-11-30 — Codex — Mission close-ups, flyby timing and header transitions
 

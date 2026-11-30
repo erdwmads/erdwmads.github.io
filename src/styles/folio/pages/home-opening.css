@@ -47,7 +47,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: var(--obs-open-print) calc(var(--open-head-x) - 135.6vh) 100% / auto 100% no-repeat;
+  background: var(--obs-open-print) calc(var(--open-head-x) - 135.6svh) 100% / auto 100% no-repeat;
   transition: opacity 1.8s cubic-bezier(.45, 0, .25, 1);
 }
 
@@ -73,7 +73,7 @@
   position: relative;
   z-index: -2;
   grid-area: 2 / 1;
-  max-width: min(36rem, calc(var(--open-head-x) - 7vh - var(--page-pad) - 3rem));
+  max-width: min(36rem, calc(var(--open-head-x) - 7svh - var(--page-pad) - 3rem));
 }
 
 .ui-page-home .home-opening h1 {
@@ -353,8 +353,9 @@ html.cosmic-arrival-active .ui-page-home .home-opening__sky::before {
   @media (prefers-reduced-motion: no-preference) {
     .ui-page-home .home-opening__sky {
       position: fixed;
-      inset: 0;
-      height: auto;
+      /* Match the opening while a touch browser retracts its toolbar. */
+      inset: 0 0 auto;
+      height: 100svh;
       mask-image: none;
       animation: open-lift linear both, open-away linear both;
       animation-timeline: scroll(root), scroll(root);
@@ -466,7 +467,7 @@ html.cosmic-arrival-active .ui-page-home .home-opening__sky::before {
   }
 
   .ui-page-home .home-opening__sky::before {
-    background: var(--obs-open-print-phone) min(-1px, calc(var(--open-head-x) - 14.37vh)) 0 / auto 100% no-repeat;
+    background: var(--obs-open-print-phone) min(-1px, calc(var(--open-head-x) - 14.37svh)) 0 / auto 100% no-repeat;
   }
 
   .ui-page-home .home-opening__lockup {

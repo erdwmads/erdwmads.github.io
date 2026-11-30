@@ -108,6 +108,7 @@
       style.backgroundColor = skyStyle.backgroundColor;
       style.maskImage = skyStyle.maskImage;
       if (skyStyle.position === 'fixed') {
+        style.height = skyStyle.height;
         style.translate = skyStyle.translate;
         style.scale = skyStyle.scale;
         style.transformOrigin = skyStyle.transformOrigin;
