@@ -260,7 +260,7 @@ export const scripts = {
   "src/scripts/origins-study/main.js": {
     queried: [
       "#explore", "#fragment-guide", "#legend", "#loading", "#material-mode", "#material-note", "#moment",
-      "#phase-mode", "#play", "#progress", "#progress-value", "#reaction-sequence", "#reset", "#retry-scene", "#scene",
+      "#phase-mode", "#play", "#progress", "#progress-value", "#reset", "#retry-scene", "#scene",
       "#section-locator", "#viewport", "#zoom-in", "#zoom-out", ".chapter-description", ".chapter-heading",
       ".observatory button:not(#retry-scene),.observatory input", ".scene-note", "[data-process-progress]", "[data-ready]",
       "[data-render-state]", "[data-scene-poster]"
@@ -398,7 +398,9 @@ export const builtSelectors = [
   {
     file: "src/scripts/origins-study/main.js",
     prefix: "#",
-    names: ["growth-sequence", "inheritance-sequence"]
+    // Each chapter's step list and its phone strip: name + '-sequence' / '-strip' (2026-11-30).
+    names: [],
+    composed: ["growth-sequence", "growth-strip", "inheritance-sequence", "inheritance-strip", "reaction-sequence", "reaction-strip"]
   }
 ];
 

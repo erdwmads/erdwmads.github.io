@@ -34,7 +34,7 @@ export function mountStudy(root,reader){
   on($('#explore'),'click',()=>setExploring(!exploring));on(coarse,'change',()=>setExploring(false));setExploring(false);
   on(canvas,'keydown',e=>{
     if(disposed||contextLost||root.dataset.renderState!=='ready'||e.altKey||e.ctrlKey||e.metaKey)return;
-    if(e.code==='Space'){e.preventDefault();setPlaying(!playing);}
+    if(e.code==='Space'){e.preventDefault();togglePlay();}
     else if(e.key==='Escape'){setExploring(false);$('#explore').focus();}
     else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
       e.preventDefault();manualCamera=true;
@@ -126,14 +126,16 @@ export function mountStudy(root,reader){
     dirty=true;requestFrame();
     root.style.setProperty('--chapter-progress',progress);
     const guide=$('#fragment-guide');if(guide)guide.hidden=stage!==3||!phase||progress<=.25||progress>=.96;
-    const steps=$('#reaction-sequence');if(steps){steps.hidden=stage!==2;steps.querySelectorAll('li').forEach((node,i)=>{const active=i===scenes[stage].process?.(progress);if(active)node.setAttribute('aria-current','step');else node.removeAttribute('aria-current');});}
-    for(const [id,index] of [['growth-sequence',1],['inheritance-sequence',3]]){const list=$('#'+id);if(list){list.hidden=stage!==index;list.querySelectorAll('li').forEach((node,i)=>{if(i===scenes[stage].process?.(progress))node.setAttribute('aria-current','step');else node.removeAttribute('aria-current');});}}
+    // Each chapter's steps: the list in the chapter text and, on phones, the strip under the scene (origins-study.astro).
+    for(const [name,index] of [['growth',1],['reaction',2],['inheritance',3]])for(const id of [name+'-sequence',name+'-strip']){const list=$('#'+id);if(list){list.hidden=stage!==index;list.querySelectorAll('li').forEach((node,i)=>{if(i===scenes[stage].process?.(progress))node.setAttribute('aria-current','step');else node.removeAttribute('aria-current');});}}
     $('#progress').value=progress;$('#progress').setAttribute('aria-valuetext',Math.round(progress*100)+'% · '+scenes[stage].moment(progress));$('#progress-value').textContent=Math.round(progress*100)+'%';$('#moment').textContent=scenes[stage].moment(progress);
     scenes[stage].update(progress,phase);if(scenes[stage].cameraAt&&!manualCamera)resetCamera();
   }
   function setPlaying(value){playing=value;$('#play').setAttribute('aria-label',value?'Pause':'Play');$('#play').title=value?'Pause':'Play';$('#play').setAttribute('aria-pressed',String(value));icon($('#play'),value?'pause':'play');last=performance.now();requestFrame();}
   function setPhase(value){phase=value;$('#phase-mode').setAttribute('aria-pressed',value);$('#material-mode').setAttribute('aria-pressed',!value);$('#legend').hidden=!value;$('#material-note').hidden=value;sync();}
-  on($('#play'),'click',()=>{if(progress>=1)progress=0;setPlaying(!playing);});
+  // Play and Space share one action, so either replays a finished chapter from its start (owner, 2026-11-30).
+  function togglePlay(){if(progress>=1){progress=0;hold=0;sync();}setPlaying(!playing);}
+  on($('#play'),'click',togglePlay);
   on($('#progress'),'input',e=>{progress=Number(e.target.value);hold=0;setPlaying(false);sync();});
   root.querySelectorAll('[data-process-progress]').forEach(button=>on(button,'click',()=>{
     progress=Number(button.dataset.processProgress);hold=0;setPlaying(false);sync();
@@ -191,7 +193,9 @@ export function mountStudy(root,reader){
     abort.abort();clearDissolve();cancelAnimationFrame(frameId);resizeObserver?.disconnect();intersectionObserver?.disconnect();
     chapterMotionNodes.forEach(node=>node.getAnimations().forEach(animation=>animation.cancel()));controls.dispose();
     if(window.study===api)delete window.study;
-    if(!compiling)releaseResources();
+    // The GPU resources go a frame after the next page is in place, not inside the swap (2026-11-30: 100-150 ms of the
+    // frame that showed the next page); a hidden page releases them at once.
+    if(!compiling){if(document.visibilityState==='hidden')releaseResources();else requestAnimationFrame(()=>setTimeout(releaseResources,0));}
   }
   initialize();
   return dispose;

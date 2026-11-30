@@ -6,6 +6,7 @@ import Ledger from "../components/Ledger.astro";
 import CurrentFocus from "../components/CurrentFocus.astro";
 import { footerItems, getPageScripts, homeTitle } from "../data/site";
 import { affiliations, interests, keywords, explore, timeline } from "../data/home";
+import { questionShort } from "../data/project.mjs";
 
 const scriptHtml = getPageScripts("home");
 // The opening's line is the footer's long-term question (footerItems), so the two never drift apart.
@@ -44,6 +45,9 @@ const longTermQuestion = footerItems[1].slice(footerItems[1].indexOf(": ") + 2);
           <p class="masthead__meta tabular"><span class="person-name">Ioong Mads Lieu</span> <span class="pronunciation"><span class="pronunciation-label visually-hidden">Pronunciation: </span><span class="person-name">Ioong</span>: YOONG · <span class="person-name">Lieu</span>: LYEW</span></p>
         </header>
         <p class="home-lead">{affiliations.map((line, index) => <Fragment>{index > 0 && <br />}{line}</Fragment>)}</p>
+        {/* What is studied now, right under the name and affiliations (owner, 2026-11-30), so a first visit learns it
+            before the interests and keywords; the opening above stays as it is. */}
+        <p class="home-now"><a href="#current-focus-title">Now: {questionShort} →</a></p>
         <p class="home-interests">{interests}</p>
         <ul class="home-keywords" aria-label="Keywords">{keywords.map((word) => <li class="pill">{word}</li>)}</ul>
         <div class="home-actions">

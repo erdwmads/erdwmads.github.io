@@ -7,6 +7,7 @@
 import { colophon } from "../data/colophon";
 import { footerItems, orcid } from "../data/site";
 import { revisionDate } from "../lib/revision";
+import { rooted } from "../lib/rooted";
 
 // "Long-term question: …" keeps its label as text, colon included (spec §3.2), set apart above the question so it is
 // not read as the thesis question.
@@ -17,9 +18,11 @@ const footerNotes = notes.map((item) => {
 });
 interface Props {
   page: string;
+  // "/" on the 404 page only (src/lib/rooted.ts).
+  root?: string;
 }
 
-const { page } = Astro.props;
+const { page, root = "" } = Astro.props;
 const revision = revisionDate();
 const { credits } = colophon;
 const { montage } = credits;
@@ -29,7 +32,7 @@ const items = credits.imagery.items.filter((item) => (item.pages as readonly str
 <footer class="site-footer">
   <div class="footer-inner page">
     <div class="footer-meta">
-      <span class="footer-identity">{identity} <a class="orcid-link orcid-link--compact" href={orcid.url} target="_blank" rel="me noopener noreferrer"><img src={orcid.icon} width="16" height="16" alt="ORCID iD"><span>{orcid.id}</span><span class="orcid-new-tab"> (opens in a new tab)</span></a></span>
+      <span class="footer-identity">{identity} <a class="orcid-link orcid-link--compact" href={orcid.url} target="_blank" rel="me noopener noreferrer"><img src={rooted(orcid.icon, root)} width="16" height="16" alt="ORCID iD"><span>{orcid.id}</span><span class="orcid-new-tab"> (opens in a new tab)</span></a></span>
       {footerNotes.map((note) => <p class="footer-question">{note.label && <Fragment><span class="footer-question__label">{note.label}:</span> </Fragment>}<span class="footer-question__text">{note.text}</span></p>)}
       {/* Phones only: the fixed Replay button would cover the reading column there. entry.js shows it when a replay is available. */}
       <button class="footer-replay" type="button" data-arrival-replay hidden>Replay entrance</button>

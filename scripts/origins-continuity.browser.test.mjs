@@ -29,7 +29,9 @@ try{const page=await browser.newPage({viewport:{width:1440,height:1000},reducedM
  await page.waitForFunction(()=>window.study,null,{timeout:30000});
  await page.evaluate(()=>{study.setPhase(true);window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}));window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));});
  await page.waitForFunction(()=>window.study&&study.state.calls>0,null,{timeout:30000});
- assert.equal(await page.locator('#material-mode').getAttribute('aria-pressed'),'true','Restored page UI matches material mode');assert.equal(await page.evaluate(()=>study.state.phase),false);
+ // Leaving writes the chapter, progress and view into the history entry (2026-11-30), so the restored page returns in the
+ // Process view it left, its controls matching the scene.
+ assert.equal(await page.locator('#phase-mode').getAttribute('aria-pressed'),'true','Restored page returns to the view it left');assert.equal(await page.locator('#material-mode').getAttribute('aria-pressed'),'false');assert.equal(await page.evaluate(()=>study.state.phase),true);
  await page.evaluate(()=>window.directDocument=document);await page.locator('.nav a[href="research.html"]').click();await page.waitForURL('**/research.html');assert(await page.evaluate(()=>directDocument===document));
  assert.deepEqual(errors,[]);console.log('PASS persistent document and FX, fade-out, repeat entry, disposal, history and rapid navigation');await page.close();
 }finally{await browser.close();}

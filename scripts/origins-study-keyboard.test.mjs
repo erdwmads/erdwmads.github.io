@@ -10,14 +10,16 @@ const start=source.indexOf("  on(canvas,'keydown',"),end=source.indexOf('  const
 assert.ok(start>=0&&end>start,'Locate the canvas keyboard listener');
 const handlerSource=source.slice(start,end);
 const listenerSource=source.match(/  const on=.+;/)[0];
+// Space and the Play button share togglePlay (2026-11-30), which replays a finished chapter from its start.
+const toggleSource=source.match(/  function togglePlay\(\)\{.+\}/)[0];
 function fixture(){
   const canvas=new EventTarget(),abort=new AbortController(),camera=new PerspectiveCamera(42,1,.04,100);
   camera.position.set(4,3,8);
   const controls=new OrbitControls(camera);controls.enableDamping=true;controls.dampingFactor=.09;controls.enablePan=false;controls.maxPolarAngle=Math.PI*.88;
   const state={canvas,controls,abort,root:{dataset:{renderState:'ready'}},disposed:false,contextLost:false,manualCamera:false,playing:false,dirty:false,requests:0};
   controls.addEventListener('change',()=>state.dirty=true);
-  state.setPlaying=value=>state.playing=value;state.setExploring=()=>{};state.$=()=>({focus(){}});state.requestFrame=()=>state.requests++;
-  vm.runInNewContext(listenerSource+handlerSource,state);
+  state.progress=.4;state.hold=0;state.sync=()=>{};state.setPlaying=value=>state.playing=value;state.setExploring=()=>{};state.$=()=>({focus(){}});state.requestFrame=()=>state.requests++;
+  vm.runInNewContext(listenerSource+toggleSource+handlerSource,state);
   const press=(key,options={})=>{const event=new Event('keydown',{cancelable:true});Object.assign(event,{key,code:key===' '?'Space':key,...options});canvas.dispatchEvent(event);return event;};
   return{camera,controls,state,press,abort};
 }
@@ -55,6 +57,11 @@ test('cleanup removes the keyboard listener',()=>{
 test('Space retains playback toggle',()=>{
   const {state,press}=fixture();assert.equal(press(' ').defaultPrevented,true);assert.equal(state.playing,true);
   press(' ');assert.equal(state.playing,false);
+  assert.equal(state.progress,.4,'Space pauses where the chapter is');
+});
+test('Space at the end replays the chapter from its start, as the Play button does',()=>{
+  const {state,press}=fixture();state.progress=1;state.hold=3;
+  press(' ');assert.equal(state.progress,0);assert.equal(state.hold,0);assert.equal(state.playing,true);
 });
 test('canvas instructions expose its keyboard controls',async()=>{
   const page=await readFile(new URL('../src/pages/origins-study.astro',import.meta.url),'utf8');

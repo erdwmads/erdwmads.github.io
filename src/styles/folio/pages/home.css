@@ -109,6 +109,17 @@
   text-wrap: pretty;
 }
 
+/* What is studied now, under the name (owner, 2026-11-30): a text link in the text colour on a brass underline. */
+.ui-page-home .home-now {
+  font-size: .9375rem;
+  font-weight: 600;
+}
+
+.ui-page-home .home-now a {
+  color: var(--obs-text);
+  text-decoration-color: var(--obs-accent);
+}
+
 /* The keywords (E052): same words, same order, as a wrapped line of small muted words, no capsule; the old glass
    highlight (E097, without blur) as a short glint hairline above each word and a faint pool behind it. 12 px (the
    prose floor, evidence-status.browser); the old .16 s transitions stay. */

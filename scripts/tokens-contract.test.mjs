@@ -108,7 +108,7 @@ test("only Montserrat is served, within the preload budget, with its licence", (
     assert.match(read(`${fontsDir}/${licence}`), /SIL Open Font License, Version 1\.1/);
   }
   const shell = readShell();
-  const preloads = [...shell.matchAll(/<link rel="preload" href="([^"]+)" as="font" type="font\/woff2" crossorigin>/g)].map((match) => match[1]);
+  const preloads = [...shell.matchAll(/<link rel="preload" href=\{rooted\("([^"]+)", root\)\} as="font" type="font\/woff2" crossorigin>/g)].map((match) => match[1]);
   assert.deepEqual(preloads, fontPreloads);
   const bytes = preloads.reduce((sum, href) => sum + fs.statSync(abs(`public/${href}`)).size, 0);
   assert.ok(bytes <= 80 * 1024, `font preload ${bytes} bytes, over 80 KB`);

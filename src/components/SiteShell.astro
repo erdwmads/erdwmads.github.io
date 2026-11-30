@@ -7,6 +7,7 @@ import SiteHeader from './SiteHeader.astro';
 import SiteFooter from './SiteFooter.astro';
 import { stylesheetBundle } from "../lib/stylesheet-bundle";
 import { contentSecurityPolicy, inlineScripts } from "../lib/inline-scripts";
+import { rooted, rootedScripts } from "../lib/rooted";
 // Inlined after the header so the compact mobile navigation is ready before first paint.
 import siteHeaderSource from "../../public/assets/js/site-header.js?raw";
 // Every style comes from the one stylesheet bundle (stylesheets in src/data/site.ts, built from src/styles/folio),
@@ -23,9 +24,11 @@ interface Props {
   path?: string;
   scriptHtml: string;
   noindex?: boolean;
+  // "/" on the 404 page only: the site's own files are named from the root (src/lib/rooted.ts).
+  root?: string;
 }
 
-const { title, description, current, pageClass, mainClass = "main", path, scriptHtml, noindex = false } = Astro.props;
+const { title, description, current, pageClass, mainClass = "main", path, scriptHtml, noindex = false, root = "" } = Astro.props;
 const canonicalPath = path || "index.html";
 // Home is canonical at the site root (https://erdwmads.github.io/), matching the sitemap and structured data.
 const canonicalUrl = new URL(canonicalPath.replace(/(^|\/)index\.html$/, "$1"), `${siteMetadata.url}/`).toString();
@@ -90,8 +93,8 @@ const { version: stylesheetVersion } = await stylesheetBundle();
       background: #0a0f1a !important;
     }
   </style>
-  <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href={`assets/css/site.css?v=${stylesheetVersion}`}>
+  <link rel="preload" href={rooted("assets/fonts/montserrat-latin.woff2", root)} as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href={rooted(`assets/css/site.css?v=${stylesheetVersion}`, root)}>
     <script>
       // Small enhancers that shape the first paint (the sticky research guide, the photograph layout) and the
       // scroll offset of a soft navigation to a #section stay in this module, so they run as early as before.
@@ -100,19 +103,19 @@ const { version: stylesheetVersion } = await stylesheetBundle();
       // The planetary explorer, Origins, sample missions and image inspector load only on pages that contain them.
       import '../scripts/feature-loader.js';
     </script>
-  <link rel="icon" href="favicon.ico" sizes="any">
-  <link rel="icon" type="image/png" href="assets/img/favicon-32x32.png" sizes="32x32">
-  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="icon" href={rooted("favicon.ico", root)} sizes="any">
+  <link rel="icon" type="image/png" href={rooted("assets/img/favicon-32x32.png", root)} sizes="32x32">
+  <link rel="apple-touch-icon" href={rooted("assets/img/apple-touch-icon.png", root)}>
 </head>
 <body class={bodyClass}>
 <CosmicArrival home={current === 'home'}><a class="site-skip-link" href="#main-content">Skip to content</a></CosmicArrival>
-<SiteHeader current={current} />
+<SiteHeader current={current} root={root} />
 <script is:inline data-site-header set:html={siteHeaderSource}></script>
 <main id="main-content" class={mainClass} tabindex="-1">
   <slot />
   <ContinueReading current={current} />
 </main>
-<SiteFooter page={pageClass ?? current} />
-<Fragment set:html={scriptHtml} />
+<SiteFooter page={pageClass ?? current} root={root} />
+<Fragment set:html={rootedScripts(scriptHtml, root)} />
 </body>
 </html>

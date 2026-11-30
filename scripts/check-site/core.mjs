@@ -289,7 +289,7 @@ export default async function checkCore({ root, distDir, publicDir, assetsDir, p
     if (!html.includes(`<meta name="author" content="${expectedDisplayName}">`)) fail(`${file}: missing author metadata`);
     const footerStart = html.indexOf('<footer class="site-footer">');
     const footer = footerStart >= 0 ? html.slice(footerStart) : "";
-    if (!footer.includes(`© 2026 ${expectedDisplayName}`) || !footer.includes(`href="${orcidUrl}"`) || !footer.includes(`src="${orcidIcon}"`)) {
+    if (!footer.includes(`© 2026 ${expectedDisplayName}`) || !footer.includes(`href="${orcidUrl}"`) || !footer.includes(`src="${file === "404.html" ? "/" : ""}${orcidIcon}"`)) {
       fail(`${file}: footer must carry the owner's name and the ORCID iD with the local iD icon`);
     }
     if (/(?:\bsrcset?\s*=\s*["']?[^"'>]*|url\(\s*["']?)https?:\/\/[^"'\s)>]*orcid/i.test(html)) fail(`${file}: the ORCID iD icon must be served locally`);

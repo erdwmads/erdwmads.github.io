@@ -22,7 +22,7 @@ test("soft navigation re-runs only page scripts, and script versions are content
 });
 
 test("the shell links one versioned stylesheet bundle and imports no CSS", () => {
-  assert.match(shellSource, /<link\s+rel="stylesheet"\s+href=\{`assets\/css\/site\.css\?v=\$\{stylesheetVersion\}`\}>/);
+  assert.match(shellSource, /<link\s+rel="stylesheet"\s+href=\{rooted\(`assets\/css\/site\.css\?v=\$\{stylesheetVersion\}`, root\)\}>/);
   // One stylesheet request: component CSS goes into the bundle through the manifest, never through an import.
   assert.doesNotMatch(shellSource, /^\s*import\s+["'][^"']+\.css["']/m);
 });

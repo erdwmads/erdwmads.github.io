@@ -2,7 +2,12 @@ import {createChapterReader} from './chapter-reader.js';
 import {studyLocation} from './navigation.js';
 let generation=0,activeRoot,dispose,loading,events,moduleFailed=false;
 const load=()=>loading??=import('./main.js').then(module=>{moduleFailed=false;return module;}).catch(error=>{moduleFailed=true;loading=undefined;throw error;});
-function leave(){generation++;events?.abort();events=undefined;dispose?.();dispose=undefined;activeRoot=undefined;}
+// Back, Forward and a reload return to the chapter, progress and view left, paused (owner, 2026-11-30): the state is
+// written into this history entry once, on leaving, so scrubbing never adds entries. A link that names a place wins on
+// a fresh entry, which carries no state.
+const valid=s=>s&&Number.isInteger(s.stage)&&s.stage>=0&&s.stage<=3&&Number.isFinite(s.progress)&&s.progress>=0&&s.progress<=1;
+function remember(){const s=window.study?.state;if(activeRoot?.isConnected&&valid(s)&&location.pathname.endsWith('origins-study.html'))try{history.replaceState({...history.state,madsOrigins:{stage:s.stage,progress:s.progress,phase:Boolean(s.phase)}},'',location.href);}catch{}}
+function leave(){remember();generation++;events?.abort();events=undefined;dispose?.();dispose=undefined;activeRoot=undefined;}
 async function enter(recovery){
   const root=document.querySelector('.origins-study');
   if(!root||root===activeRoot)return;
@@ -12,7 +17,8 @@ async function enter(recovery){
   evidence.addEventListener('click',()=>{source.showModal();if(window.study?.state.playing)root.querySelector('#play').click();},{signal});
   source.querySelector('.close').addEventListener('click',()=>source.close(),{signal});
   source.addEventListener('click',e=>{if(e.target===source){const r=source.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)source.close();}},{signal});
-  const initial=recovery?.stage!==undefined?recovery:studyLocation(location.hash);
+  const saved=history.state?.madsOrigins;
+  const initial=recovery?.stage!==undefined?recovery:valid(saved)?{...saved,paused:true}:studyLocation(location.hash);
   const reader=createChapterReader(root,initial,signal);
   root.querySelector('#retry-scene').addEventListener('click',()=>{const saved={...(root.dataset.renderState==='ready'&&window.study?window.study.state:reader.state),paused:true};if(moduleFailed){const url=new URL(location.href);url.hash=new URLSearchParams({stage:saved.stage,progress:saved.progress}).toString();history.replaceState({...history.state,madsScrollY:scrollY},'',url.href);location.reload();return;}leave();enter(saved);},{signal});
   root.querySelector('#loading').hidden=false;root.querySelector('#loading').textContent='Preparing the material study…';if(document.activeElement===root.querySelector('#retry-scene'))root.querySelector('#scene').focus({preventScroll:true});root.querySelector('#retry-scene').hidden=true;root.querySelector('#retry-scene').textContent='Retry scene';

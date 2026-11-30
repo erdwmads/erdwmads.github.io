@@ -39,7 +39,7 @@ export default async function checkStyles({ root, distDir, publicDir, fail, read
     fail(`${relative(file)}: stylesheets live in ${folioStylesDir} and reach pages through the bundle, not public/`);
   }
 
-  if (!/<link\s+rel="stylesheet"\s+href=\{`assets\/css\/site\.css\?v=\$\{stylesheetVersion\}`\}>/.test(readShell())) {
+  if (!/<link\s+rel="stylesheet"\s+href=\{rooted\(`assets\/css\/site\.css\?v=\$\{stylesheetVersion\}`, root\)\}>/.test(readShell())) {
     fail(`${shell.name}: pages must link the generated stylesheet bundle`);
   }
   // A CSS import in a component would make Astro emit a second render-blocking /_astro/*.css sheet, and a scoped
@@ -62,7 +62,8 @@ export default async function checkStyles({ root, distDir, publicDir, fail, read
   for (const file of fs.readdirSync(distDir).filter((name) => name.endsWith(".html") && name !== "sample-cabinet.html")) {
     const html = readDistPage(file);
     const links = html.match(/<link\b[^>]*rel="stylesheet"[^>]*>/g) || [];
-    if (links.length !== 1 || !/href="assets\/css\/site\.css\?v=[0-9a-f]{10}"/.test(links[0])) {
+    // The 404 page answers at any depth, so it names its files from the root (src/lib/rooted.ts).
+    if (links.length !== 1 || !new RegExp(`href="${file === "404.html" ? "/" : ""}assets/css/site\\.css\\?v=[0-9a-f]{10}"`).test(links[0])) {
       fail(`${file}: expected exactly one stylesheet link, the versioned assets/css/site.css (found ${links.length})`);
     }
     const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)];

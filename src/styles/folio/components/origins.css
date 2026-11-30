@@ -19,6 +19,24 @@
   .chapter-copy { grid-column: 2; grid-row: 2 / 7; background: var(--obs-fade-line-v) 0 0 / 1px 100% no-repeat; }
 }
 :where(.transport, .scene-controls, .reaction-sequence, .scene-note, .mineral-budget details, .sources-dialog dt) { border-top: 1px solid var(--obs-hairline); }
+/* Phones (owner, 2026-11-30): the chapter's steps as a strip under the scene, as the chapters run across its top, so a
+   tapped step and the scene stay on screen together; the chapter text keeps the full list from 761 px. */
+.step-strip { grid-column: 1 / -1; grid-row: 3; }
+.step-strip ol { margin: 0; padding: 0; list-style: none; }
+.step-strip ol:not([hidden]) { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; background: var(--obs-fade-line) 0 100% / 100% 1px no-repeat; }
+.step-strip button { display: grid; align-content: start; gap: 2px; width: 100%; height: 100%; padding: 12px 10px 14px; }
+.step-strip strong { color: var(--obs-text); font-size: .8125rem; font-weight: 600; line-height: 1.3; }
+.step-strip [aria-current] > button > span { color: var(--obs-accent); }
+.step-strip [aria-current] > button::after { content: ""; position: absolute; inset: auto 0 0; border-top: 2px solid var(--obs-accent); }
+@media (max-width: 760px) {
+  .scene-controls { grid-row: 4; }
+  .transport { grid-row: 5; }
+  .chapter-copy { grid-row: 6; }
+  .chapter-copy .reaction-sequence { display: none; }
+}
+@media (min-width: 761px) {
+  .step-strip { display: none; }
+}
 :where(.chapter-copy :is(h2, ol, p), .mineral-budget > *, .mineral-budget h3, .sources-dialog dd) { margin: 0; }
 
 /* The night plate, sized by its width; corner brackets 4 px in, overlays 16 px in. A mounted print with square corners:
@@ -68,13 +86,13 @@ canvas.study-dissolve { z-index: 1; pointer-events: none; }
 /* Rail: version 1's four chapters as numbered text steps over one fading line, the current one with its gold numeral,
    a warm pool and its rule inked and, as in version 1, a 2 px brass bar along its foot showing the chapter's progress. */
 .chapters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; background: var(--obs-fade-line) 0 100% / 100% 1px no-repeat; }
-:is(.chapters, .segmented, .reaction-sequence) button { position: relative; min-height: 44px; border: 0; background: transparent; color: var(--obs-muted); text-align: start; transition: color var(--ed-dur-1) var(--ed-ease-out); }
+:is(.chapters, .segmented, .reaction-sequence, .step-strip) button { position: relative; min-height: 44px; border: 0; background: transparent; color: var(--obs-muted); text-align: start; transition: color var(--ed-dur-1) var(--ed-ease-out); }
 .chapters button { display: grid; align-content: start; gap: 2px; padding: 20px 22px 25px; transition: color var(--ed-dur-1) var(--ed-ease-out), background-color var(--ed-dur-1) var(--ed-ease-out); }
 /* The chosen chapter: its numeral in brass over a warm pool (version 1's highlight face as light), behind the words. */
 .chapters button[aria-current="step"] { background: radial-gradient(closest-side, var(--obs-pool-warm), transparent) 0 50% / min(100%, 12rem) 100% no-repeat; }
 .chapters button[aria-current="step"] > span { color: var(--obs-accent); }
 .chapters strong { color: var(--obs-text); font-size: .875rem; font-weight: 600; line-height: 1.3; text-wrap: balance; }
-:is(.chapters, .segmented, .reaction-sequence) button:hover, .chapters button[aria-current="step"] { color: var(--obs-text); }
+:is(.chapters, .segmented, .reaction-sequence, .step-strip) button:hover, .chapters button[aria-current="step"] { color: var(--obs-text); }
 .chapters button::before, .chapters [aria-current]::after, .reaction-sequence [aria-current] > button::after { content: ""; position: absolute; }
 .chapters button::before { inset: auto 0 0; border-top: 1px solid transparent; }
 .chapters [aria-current]::before { border-top-color: currentColor; }

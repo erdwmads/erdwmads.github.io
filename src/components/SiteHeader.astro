@@ -5,19 +5,22 @@
 // Three bands: one 72 px row at 1200 px and wider; brand, gate and theme above the links at 761-1199 px; a 56 px bar
 // with the Menu button at 760 px and below, where the actions open as a sheet in the page flow.
 import { brand, navItems, researchLogGate } from "../data/site";
+import { rooted } from "../lib/rooted";
 
 interface Props {
   // Navigation key: marks the active header link or the Research Log gate.
   current: string;
+  // "/" on the 404 page only (src/lib/rooted.ts).
+  root?: string;
 }
 
-const { current } = Astro.props;
+const { current, root = "" } = Astro.props;
 // A quiet divider separates the research pages from the personal ones (navItems order).
 const navLinks = navItems.map((item, index) => ({ ...item, groupStart: index > 0 && navItems[index - 1].group !== item.group }));
 ---
 <header class="site-header">
   <div class="header-inner page page--wide">
-    <a class="brand" href={brand.homeHref}>
+    <a class="brand" href={rooted(brand.homeHref, root)}>
       <strong>{brand.name}</strong>
       <span set:html={brand.tagline} />
       <span class="visually-hidden">, home</span>
@@ -37,10 +40,10 @@ const navLinks = navItems.map((item, index) => ({ ...item, groupStart: index > 0
     <div class="header-actions" id="mobile-navigation" data-mobile-nav>
       <nav class="nav" aria-label="Main navigation">
         <div class="nav__links">
-          {navLinks.map((item) => <Fragment>{item.groupStart && <span class="nav__divider" aria-hidden="true"></span>}<a href={item.href} aria-current={current === item.key ? "page" : undefined}>{item.label}</a></Fragment>)}
+          {navLinks.map((item) => <Fragment>{item.groupStart && <span class="nav__divider" aria-hidden="true"></span>}<a href={rooted(item.href, root)} aria-current={current === item.key ? "page" : undefined}>{item.label}</a></Fragment>)}
         </div>
       </nav>
-      <a class="nav-log-gate" href={researchLogGate.href} aria-current={current === researchLogGate.key ? "page" : undefined}>
+      <a class="nav-log-gate" href={rooted(researchLogGate.href, root)} aria-current={current === researchLogGate.key ? "page" : undefined}>
         <span class="nav-log-gate__signal" aria-hidden="true"></span>
         <span class="nav-log-gate__copy">
           <strong>{researchLogGate.label}</strong>

@@ -26,6 +26,15 @@
     clearTimeout(scrollTimer);scrollTimer=setTimeout(saveScroll,150);
   },{passive:true});
   window.addEventListener("pagehide",()=>{if(scrollTimer)saveScroll();});
+  // A reload, or a Back or Forward that loads the page again, opens where the reader was (owner, 2026-11-30): with manual
+  // restoration the browser would open at the top. Fonts and late pictures can move the page, so it is set again at
+  // load, unless the reader has already moved.
+  const reopenedY=history.state?.madsScrollY,reopened=performance.getEntriesByType?.("navigation")[0]?.type;
+  if((reopened==="reload"||reopened==="back_forward")&&typeof reopenedY==="number"&&reopenedY>0){
+    let moved=false;for(const type of ["wheel","touchstart","keydown","pointerdown"])window.addEventListener(type,()=>{moved=true;},{once:true,passive:true});
+    const reopen=()=>{if(!moved)window.scrollTo({top:reopenedY,behavior:"instant"});};
+    reopen();window.addEventListener("load",reopen,{once:true});document.fonts?.ready.then(reopen);
+  }
   let contentAnimation;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   function stopContentAnimation() {
@@ -181,6 +190,7 @@
     try { target = hash.startsWith('#mission-view=') ? document.getElementById('missions-title') : hash && !hash.startsWith('#observe=') ? document.getElementById(decodeURIComponent(hash.slice(1))) : null; } catch {}
     if (target) target.scrollIntoView({block:'start',behavior:'instant'});
     else if (!hash.startsWith('#observe=')) window.scrollTo({top:0,behavior:'instant'});
+    return hash.startsWith('#mission-view=') ? null : target;
   }
 
   function cancelPendingNavigation() {
@@ -303,6 +313,13 @@
       for(const selector of ['link[rel="canonical"]','meta[property^="og:"]','meta[name^="twitter:"]']) {
         nextDoc.querySelectorAll(selector).forEach(next=>{const key=next.getAttribute('property')||next.getAttribute('name');const current=key?document.head.querySelector('meta['+(next.hasAttribute('property')?'property':'name')+'="'+key+'"]'):document.head.querySelector(selector);if(current)current.replaceWith(next.cloneNode(true));});
       }
+      // Robots and structured data as a direct load of the next page has them (owner, 2026-11-30).
+      const nextRobots=nextDoc.head.querySelector('meta[name="robots"]'),currentRobots=document.head.querySelector('meta[name="robots"]');
+      if(nextRobots&&currentRobots)currentRobots.setAttribute('content',nextRobots.getAttribute('content')||'');
+      else if(nextRobots)document.head.append(nextRobots.cloneNode());
+      else currentRobots?.remove();
+      document.head.querySelectorAll('script[type="application/ld+json"]').forEach(node=>node.remove());
+      nextDoc.head.querySelectorAll('script[type="application/ld+json"]').forEach(node=>document.head.append(node.cloneNode(true)));
       const nextDescription = nextDoc.querySelector('meta[name="description"]');
       const currentDescription = document.querySelector('meta[name="description"]');
       if (nextDescription && currentDescription) {
@@ -327,8 +344,11 @@
       }
       runPageScripts(scripts);
       dispatchSoftNavEvent("mads:soft-nav-content", { url, pageName });
-      restorePosition(url, restoreY);
-      const heading=nextMain.querySelector('h1')||nextMain;heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});
+      const target=restorePosition(url, restoreY);
+      // A link to a section of another page hands the focus to that section's heading, so the next Tab follows it (owner,
+      // 2026-11-30); every other arrival focuses the page's h1, as before.
+      const heading=(restoreY===undefined&&target&&(target.matches('h1,h2,h3,h4')?target:target.querySelector('h2,h3,h4')||target))||nextMain.querySelector('h1')||nextMain;
+      if(!heading.matches('a[href],button,input,select,textarea,[tabindex]'))heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});
       dispatchSoftNavEvent("mads:soft-nav-ready", { url, pageName });
       await fadeContent(nextMain, 1, 260);
     } catch {
@@ -348,7 +368,9 @@
     if (target.origin !== window.location.origin) return;
     if (!target.pathname.endsWith(".html") && target.pathname !== "/" && target.pathname !== window.location.pathname) return;
 
-    if(documentKey(target.href)===renderedDocument){
+    // A page that keeps its own state in the address (Paper Shelf's ?q=) is a new visit when the link names another
+    // state, so the header's Paper Shelf opens the whole shelf (owner, 2026-11-30).
+    if(documentKey(target.href)===renderedDocument&&target.search===location.search){
       cancelPendingNavigation();
       if(!target.hash){
         event.preventDefault();

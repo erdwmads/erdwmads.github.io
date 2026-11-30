@@ -8,14 +8,69 @@ Until 2026-11-30 the agents kept this record in a local handoff note outside the
 
 ## Now
 
-- Updated: 2026-11-30 by Claude Code (after Codex).
-- Active editor: Codex, based on e96fd92 (mission baseline 6bf93d1). Implement Stardust collector, capture and Earth return, then verified Hayabusa2 and OSIRIS-REx science corrections.
-- Reserved: mission components, sample-missions scenes/data/physics, mission asset sources, mission tests, trajectory tooling and the Returned samples feature snapshot. Claude Code's entrance/Home round is committed (entry below); its files are free again.
+- Updated: 2026-11-30 by Claude Code.
+- Active editor: Claude Code, on `8ec001e`: the fixes from the whole-site review (Origins phone steps, Space replay and Back/reload state, the leave-time cleanup; soft-navigation focus, reload position, robots and JSON-LD, the Paper Shelf reset; the deep 404; Home's `Now:` line). Reserved, uncommitted: `src/pages/origins-study.astro`, `src/scripts/origins-study/main.js` and `loader.js`, `src/styles/folio/components/origins.css`, `public/assets/js/legacy-navigation.js`, `src/lib/rooted.ts`, `src/components/SiteShell.astro`, `SiteHeader.astro`, `SiteFooter.astro`, `src/pages/404.astro`, `src/pages/index.astro`, `src/styles/folio/pages/home.css`, `scripts/check-site/core.mjs` and `styles.mjs`, `scripts/lib/js-hooks.mjs`, `scripts/home-shell.test.mjs`, `scripts/soft-nav-scripts.test.mjs`, `scripts/tokens-contract.test.mjs`, `scripts/origins-study-keyboard.test.mjs`, `scripts/navigation-state.browser.test.mjs`, `scripts/origins-phone-steps.browser.test.mjs`, plus lines in `docs/ui-invariants.md` and `scripts/README.md`.
+- Codex active on `8ec001e` for the second review: mission readout lifecycle, radial-direction cues, narrow mission selector and notebook rotation. Reserved separately: `src/scripts/sample-missions/{loader.js,flight-cues.js,data.js,flight-cues.test.mjs}`, `src/components/SampleMissions.astro`, `src/styles/folio/components/sample-missions.css` and `scripts/sample-missions-observations.browser.test.mjs`. Build and browser checks use a separate copy.
+- Uncommitted: Stardust phase 2, asteroid-mission science corrections, launch separation playback, Returned Samples mobile contents and asteroid captions, regression tests and the features snapshot.
 - Live site: `main` = `origin/main` with the entrance fade-in (entry below) on top of `e96fd92` (maintainer guide) and Stardust phase 1 `6bf93d1`.
 - Stardust phase 1 (built by Codex) was published at the owner's request so that it can be reviewed on the live site.
 - Waiting for the owner:
-  - Phase 2 approved for local implementation. Publication awaits the owner.
+  - Stardust phase 2 and the asteroid-mission corrections are ready for the owner’s release decision.
   - Deferred ideas, not started: Talks & Posters, a favicon, a Japanese edition.
+
+## 2026-11-30 — Claude Code — Fixes from the whole-site review
+
+- Did: Origins on phones puts the chapter's steps in a strip under the scene, so a tapped step and the scene stay on screen together (the list stays in the chapter text from 761 px); Space at the end replays like Play; Back and a reload return to the chapter, progress and view left, paused, written once into the history entry on leaving; the GPU cleanup runs a frame after the next page is in place. Soft navigation: a reload keeps the reading position, a section link on another page focuses that section's heading, robots and JSON-LD follow the page, and the header's Paper Shelf reopens the whole shelf after a search. The 404 page names its files from the root, so it works at any depth (src/lib/rooted.ts). Home has a line Now: Dolomite in Orgueil CI1 → after the affiliations; the opening is unchanged.
+- Measured first: leaving a loaded Origins in Edge on this computer (Iris Xe, reduced motion) gave a 200–225 ms frame, 100–150 ms of it Origins' cleanup inside the swap; the 1.3 s of the review was not reproduced.
+- Checks: 742 unit tests, build, site check, CSS lint (bundle 263,248 B); new browser tests 
+avigation-state and origins-phone-steps pass here and fail on the old build; 23 related browser tests pass (four only when re-run alone on a quiet machine); origins-continuity now expects the restored view.
+- Commit: uncommitted.
+- Status: uncommitted, waiting for the owner.
+- Next: after this, the photo-viewer focus on close, the Paper Shelf fallback without its script, a shared mission link opening at its chapter on a fresh load, and DOI search on the shelf (from Codex's second review).
+## 2026-11-30 — Codex — Follow-up review of the public site
+
+- Did: reproduced six issues in a separate build, including stale flyby readings across missions, inconsistent Bennu departure cues, overlapping mission names at narrow widths and gallery focus outside the viewport. Tested shared views, tablet rotation and paper search. Evidence and design recommendations are in site-review-followup/第二輪審查.md in the local handoff folder.
+- Commit: uncommitted. Review only.
+- Status: audit complete.
+- Next: correct the two mission readouts first, then address narrow layouts and keyboard focus.
+
+## 2026-11-30 — Codex — Returned Samples mobile contents and asteroid plates
+
+- Did: moved the existing text contents before the two photographs on phones, in document order. On tablets it follows the photographs and on desktop the plates remain beside the introduction. Both captions explicitly identify the asteroid, with the mission credits and comparison-material statements retained. No new image asset.
+- Checks: the new browser regression failed on the old phone layout and passed after the change. Keyboard traversal, no-JavaScript links, sticky contents, wide layouts and the Stardust player passed in the independent build, along with 741 unit tests, site and CSS checks. The feature snapshot changed only for the Returned Samples masthead and plate pair.
+- Commit: uncommitted.
+- Status: uncommitted, waiting for the owner.
+- Next: ship with Stardust phase 2 when the owner requests publication.
+
+## 2026-11-30 — Codex — Whole-site interaction and design review
+
+- Did: audited 11 page views across six layout and theme configurations. Reproduced mobile Origins feedback and history issues, lost reading position after reload, misplaced keyboard focus on a cross-page anchor, and nested 404 paths. The handoff report is whole-site-review/全站審查.md.
+- Checks: 741 unit tests and 14 selected browser suites passed in the separate copy, with one entrance-focus retry. The nested 404 path was also verified on the published site.
+- Commit: uncommitted (review record only).
+- Status: review complete, findings delivered for prioritisation.
+
+## 2026-11-30 — Codex — H-IIA and Atlas V launch separations
+
+- Did: checked four release events per launcher in the local player. Corrected Atlas V's singular solid booster caption, named each upper stage, attached the release label to the departing spacecraft, and removed a pause in the illustrative drift of spent hardware.
+- Checks: 741 unit tests, build, PPT export, site and CSS checks passed in the independent copy. The flight-frames and Stardust browser suites passed, including all eight release labels and rewind on desktop and phone layouts. Two 12-frame sheets are in the local handoff folder.
+- Commit: uncommitted.
+- Status: waiting for the owner’s release decision.
+
+## 2026-11-30 — Codex — Visible launch separations
+
+- Did: replaced disappearing Delta II motors, core and fairing with continuously separating meshes. The close-up holds the stack in frame until the parts clear. The three launch chapters allocate more screen time to separation, preserve their mission event order and support reverse scrubbing. Stardust reaches parking orbit in this chapter. Relative drift and rotation are illustrative.
+- Checks: 737 unit tests, standalone build, PPT export, site check and CSS audit passed. Flight frames, mission continuity and the Stardust browser suite passed. The final desktop and phone run checks part labels on all three missions and scrubs back across each release. Before and after frame sheets are in the local handoff folder.
+- Commit: uncommitted.
+- Status: uncommitted, waiting for the owner.
+- Next: publish the local changes on the owner's instruction.
+
+## 2026-11-30 — Codex — Stardust dust capture and Utah return
+
+- Did: extended the player to seven Stardust chapters with a deployable collector, a scrub-linked aerogel section, sealing, separate carrier and capsule tracks, two parachutes and Utah recovery. Corrected Hayabusa2 antennas, sampling geometry, OSIRIS-REx TAG and entry timing, and two close-encounter interpolations. The player identifies estimated and illustrated motion.
+- Checks: 733 unit tests, build, PPT export, site check, CSS audit, image inventory and 21 mission and flight browser scripts passed in independent copies. Recorded the Returned samples snapshot across six theme and width combinations and compared Origins. The handoff, full file list and visual checks are in STARDUST_PHASE2.md.
+- Commit: uncommitted.
+- Status: uncommitted, waiting for the owner.
+- Next: publish upon the owner's instruction. The local handoff lists optional measured terrain, spacecraft details and real-phone performance work.
 
 ## 2026-11-30 — Claude Code — The entrance closes softly; Home's name comes out of the dark
 

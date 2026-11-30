@@ -20,7 +20,7 @@ test("navigation has no Home entry and groups research pages before personal pag
   assert.deepEqual(groups, ["research", "research", "research", "research", "personal", "personal", "personal"]);
   assert.match(shell, /<span class="nav__divider" aria-hidden="true"><\/span>/);
   // The brand is the way home; its accessible name is all of its visible text plus ", home" (no aria-label).
-  assert.match(shell, /<a class="brand" href=\{brand\.homeHref\}>\s*<strong>\{brand\.name\}<\/strong>\s*<span set:html=\{brand\.tagline\} \/>\s*<span class="visually-hidden">, home<\/span>\s*<\/a>/);
+  assert.match(shell, /<a class="brand" href=\{rooted\(brand\.homeHref, root\)\}>\s*<strong>\{brand\.name\}<\/strong>\s*<span set:html=\{brand\.tagline\} \/>\s*<span class="visually-hidden">, home<\/span>\s*<\/a>/);
 });
 
 test("the phone menu button shows the word Menu and names its action (R5)", () => {
