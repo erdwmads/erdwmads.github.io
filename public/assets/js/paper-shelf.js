@@ -11,6 +11,8 @@
   }));
 
   if (!cards.length || !search || !filters.length) return;
+  // The controls wait hidden in the markup (PaperShelf.astro) until this script can run them.
+  document.querySelectorAll("[data-paper-control]").forEach((node) => { node.hidden = false; });
 
   let activeFilter = "";
   let active = true;
@@ -20,13 +22,20 @@
       .replace(/ß/g, "ss").replace(/[\u2010-\u2015\u2212]/g, "-");
   }
 
+  // A pasted DOI link or doi: reference searches as the bare DOI, which every card's text carries (owner, 2026-11-30).
+  function searchText(value) {
+    let text = normalise(value);
+    try { text = decodeURIComponent(text); } catch {}
+    return text.replace(/^(?:https?:\/\/)?(?:dx\.)?doi\.org\//, "").replace(/^doi:\s*/, "");
+  }
+
   function matchesAllTerms(text, query) {
     const terms = normalise(query).split(/\s+/).filter(Boolean);
     return terms.every((term) => normalise(text).includes(term));
   }
 
   function sync() {
-    const query = normalise(search.value);
+    const query = searchText(search.value);
     let visibleCount = 0;
 
     cards.forEach((card) => {

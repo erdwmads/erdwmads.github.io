@@ -106,7 +106,46 @@ try {
     assert.equal(facts.skip, '#main-content', 'the skip link stays on the page');
     await context.close();
   }
-  console.log('navigation-state: reload keeps the place, section links take the focus, head tags follow the page, the shelf reopens whole, the deep 404 works');
+  // 6. A shared mission link on a phone opens on its chapter: the Wild 2 flyby heading under the header, the model in
+  //    view, paused at 50 %. In-page links and Back keep their behaviour (2026-11-30, Codex's second review).
+  {
+    const { context, page, errors } = await open({ width: 390, height: 844 }, { isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+    await page.goto(`${base}/ryugu-bennu.html#mission-view=1&mission=stardust&chapter=wild-2-flyby&progress=0.5`, { waitUntil: 'load' });
+    await page.waitForFunction(() => document.querySelector('[data-sample-missions]')?.dataset.ready === 'true', null, { timeout: 60000 });
+    await page.waitForTimeout(800);
+    const first = await page.evaluate(() => {
+      // The phone header scrolls away with the page; only the part still on screen counts.
+      const header = Math.max(0, document.querySelector('.site-header').getBoundingClientRect().bottom);
+      const heading = document.querySelector('.mission-stage-heading').getBoundingClientRect();
+      const stage = document.querySelector('[data-mission-viewport]').getBoundingClientRect();
+      const shown = Math.max(0, Math.min(stage.bottom, innerHeight) - Math.max(stage.top, header));
+      return { header, headingTop: heading.top, headingText: document.querySelector('.mission-stage-heading').textContent.replace(/\s+/g, ' ').trim(), stageShown: shown / stage.height, state: window.sampleMissions?.state };
+    });
+    assert.ok(first.headingTop >= first.header - 2 && first.headingTop <= first.header + 120, `the chapter heading is the first thing under the header (${Math.round(first.headingTop)} px, header ${Math.round(first.header)})`);
+    assert.match(first.headingText, /Wild 2/i, `the heading names the Wild 2 flyby (${first.headingText})`);
+    assert.ok(first.stageShown >= .6, `the model is in the first view (${Math.round(first.stageShown * 100)} %)`);
+    assert.ok(first.state && Math.abs(first.state.progress - .5) < .001 && !first.state.playing, `the player waits at 50 % (${JSON.stringify(first.state && { progress: first.state.progress, playing: first.state.playing })})`);
+    // An in-page link still goes to its section.
+    await page.evaluate(() => document.querySelector('main a[href="#planetary-title"]').click());
+    await page.waitForTimeout(400);
+    assert.ok(await page.evaluate(() => { const r = document.getElementById('planetary-title').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight / 2; }), 'an in-page link reaches its section');
+    // Back after a soft navigation returns to what was being read, not to the chapter heading again. The mission
+    // section settles its height after it re-enters and the browser keeps the visible text in place, so the check is
+    // the text at the middle of the screen, not a pixel offset.
+    await page.evaluate(() => window.scrollTo({ top: 3000, behavior: 'instant' }));
+    await page.waitForTimeout(400);
+    const reading = await page.evaluate(() => { const node = document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('p, h2, h3, li, figcaption'); return node?.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) || ''; });
+    assert.ok(reading.length > 10, 'some text is being read at 3000 px');
+    const away = softNav(page); await page.evaluate(() => document.querySelector('.site-header a[href="cv.html"]').click()); await away;
+    const back = softNav(page); await page.goBack(); await back;
+    await page.waitForTimeout(2000);
+    const stillThere = await page.evaluate(text => [...document.querySelectorAll('main p, main h2, main h3, main li, main figcaption')].some(node => { if (!node.textContent.replace(/\s+/g, ' ').trim().startsWith(text)) return false; const r = node.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }), reading);
+    assert.ok(stillThere, `Back returns to the text being read ("${reading}")`);
+    assert.ok(await page.evaluate(() => document.querySelector('.mission-stage-heading').getBoundingClientRect().bottom < 0), 'Back does not jump to the chapter heading');
+    assert.deepEqual(errors, [], 'no page errors on the mission link');
+    await context.close();
+  }
+  console.log('navigation-state: reload keeps the place, section links take the focus, head tags follow the page, the shelf reopens whole, the deep 404 works, a mission link opens on its chapter');
 } finally {
   await browser.close();
 }

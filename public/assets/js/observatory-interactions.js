@@ -283,11 +283,17 @@
     };
     return true;
   }
+  // The tile the viewer closes onto comes into view first (owner, 2026-11-30): after stepping to a later photograph its
+  // tile can lie far below where the viewer opened, and the photograph flies back to it and the focus returns to it.
+  function revealTile(tile) {
+    const box = tile.getBoundingClientRect();
+    if (box.top < 0 || box.bottom > innerHeight) tile.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }
   function requestClosePresentation() {
     imageRequest += 1;
     if (imageReady && !closingPhoto && origin?.hasAttribute('data-photo-index')) {
       const tile = images[imageIndex]?.tile;
-      if (tile?.isConnected) origin = tile;
+      if (tile?.isConnected) { origin = tile; revealTile(tile); }
       if (flyPhoto(tile, true)) return;
     }
     closePresentation();
@@ -384,7 +390,7 @@
     root.classList.remove('obs-presenting', 'mission-lightbox-open');
     body.classList.remove('obs-presenting', 'mission-lightbox-open');
     powerState();
-    if (origin?.isConnected) origin.focus({ preventScroll: true });
+    if (origin?.isConnected) { origin.focus({ preventScroll: true }); if (origin.hasAttribute('data-photo-index')) revealTile(origin); }
     origin = null;
   }
   function closePresentation() { if (dialog.open) dialog.close(); purgePresentation(); }

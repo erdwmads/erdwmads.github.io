@@ -8,17 +8,30 @@ Until 2026-11-30 the agents kept this record in a local handoff note outside the
 
 ## Now
 
-- Updated: 2026-11-30 by Codex.
-- Release: the owner approved Stardust phase 2 and the mission-player revisions. Codex is publishing from c155536 using an isolated build.
-- Other maintenance continues separately. The last confirmed live revision is c155536.
-- Deferred ideas: Talks & Posters, a favicon, a Japanese edition.
+
+- Updated: 2026-11-30 by Claude Code.
+- Active editor: Claude Code, on `7c31c92`: the photo viewer's focus on close, the Paper Shelf without its script, a shared mission link opening at its chapter on a fresh load, DOI search on the shelf (from Codex's second review). Reserved: `public/assets/js/legacy-navigation.js`, `public/assets/js/observatory-interactions.js` (the photo viewer), `src/scripts/sample-missions/loader.js` (its own first scroll only), `public/assets/js/paper-shelf.js`, `src/components/PaperShelf.astro`, and their tests.
+- Codex release batch: deployed at 7c31c92 (run 46355733224); no mission-player work pending in this batch.
+- Live site: 7c31c92, Stardust phase 2 and mission-player corrections, deployed on top of c155536.
+- Stardust phase 1 (built by Codex) was published at the owner's request so that it can be reviewed on the live site.
+- Waiting for the owner:
+  - Deferred ideas, not started: Talks & Posters, a favicon, a Japanese edition.
+
+## 2026-11-30 — Claude Code — Four items from Codex's second review
+
+- Did: the photograph viewer closes onto a tile brought into view first, so after stepping to a later photograph the focus lands on a visible tile (observatory-interactions.js); Paper Shelf's search, filters and Copy reference wait hidden, keeping their place, until paper-shelf.js runs them, and every card's search text carries its DOI, so a bare DOI, a doi: reference or a https://doi.org/ link finds the paper; a shared mission link opens with its chapter heading under the header and the model below it on a fresh load (legacy-navigation.js; the player's own scroll to the top of the section is removed from sample-missions/loader.js).
+- Checks, in a separate copy (the shared dist/ untouched): 744 unit tests (repo), build, site check, CSS lint (bundle 263,600 B); browser tests photo-return-focus, paper-shelf-fallback and the new mission-link case of 
+avigation-state pass here and fail against the live 7c31c92; 20 related tests (photo, paper shelf, navigation, sample missions, Stardust, Returned samples) pass. Back to a mission link keeps the text being read; its pixel offset moves as the mission section settles, here and on the live site.
+- Commit: uncommitted.
+- Status: uncommitted, waiting for the owner.
+- Next: the owner's "上線".
 
 ## 2026-11-30 — Codex — Publish Stardust collection and Earth return
 
-- Did: prepared the approved mission release on top of c155536. It includes Stardust collector deployment, aerogel capture, stowage, capsule separation and Utah recovery, along with launch staging, asteroid mission corrections and the Returned Samples reading and player controls.
-- Commit: pending publication.
-- Status: owner approved release.
-- Next: verify the published mission player on GitHub Pages.
+- Did: published the approved collection, aerogel capture, stowage, capsule separation and Utah recovery. Includes asteroid-mission corrections, launch staging, Returned Samples reading order and the four second-review player fixes.
+- Commit: `7c31c92` Complete Stardust sample return and fix mission player observations.
+- Status: deployed (run 46355733224). All 744 unit tests, isolated build, PPT data export, site checks, CSS lint and 17 browser suites passed. Live Edge confirmed Wild 2 capture, carrier diversion, ground recovery and the Bennu range cue.
+- Next: the next review batch belongs to Claude Code as recorded in Now.
 
 ## 2026-11-30 — Codex — Mission observations and narrow-screen controls
 
@@ -34,8 +47,8 @@ Until 2026-11-30 the agents kept this record in a local handoff note outside the
 - Measured first: leaving a loaded Origins in Edge on this computer (Iris Xe, reduced motion) gave a 200–225 ms frame, 100–150 ms of it Origins' cleanup inside the swap; the 1.3 s of the review was not reproduced.
 - Checks: 742 unit tests, build, site check, CSS lint (bundle 263,248 B); new browser tests 
 avigation-state and origins-phone-steps pass here and fail on the old build; 23 related browser tests pass (four only when re-run alone on a quiet machine); origins-continuity now expects the restored view.
-- Commit: uncommitted.
-- Status: uncommitted, waiting for the owner.
+- Commit: `c155536` Fix where readers land: Origins on phones, reload and Back, section focus, the deep 404.
+- Status: deployed (run 46353065852); checked live: the deep 404 links `/assets/css/site.css` and `/index.html`, Home shows the `Now:` line, Origins carries the step strip.
 - Next: after this, the photo-viewer focus on close, the Paper Shelf fallback without its script, a shared mission link opening at its chapter on a fresh load, and DOI search on the shelf (from Codex's second review).
 ## 2026-11-30 — Codex — Follow-up review of the public site
 

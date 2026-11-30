@@ -207,7 +207,8 @@ function enter(){
  reduced.addEventListener('change',()=>{if(reduced.matches){playing=false;viewer?.play(false);controlsUI();}},{signal});
  const api={choose,select,setProgress,get state(){return ready?viewer.state:{mission,stage,progress,playing,ready:false};}};window.sampleMissions=api;
  missionUI(mission);touchMode(false);busy(true);chapterUI(true);controlsUI();
- if(linked&&history.state?.madsScrollY===undefined)requestAnimationFrame(()=>{if(!disposed){root.scrollIntoView({block:'start',behavior:'instant'});start();}});
+ // A linked view starts playing its frame here; legacy-navigation.js brings its chapter heading into view (2026-11-30).
+ if(linked)requestAnimationFrame(()=>{if(!disposed)start();});
  leave=()=>{shareVersion++;remember();disposed=true;document.documentElement.removeAttribute('data-mission-in-view');abort.abort();observer.disconnect();displayObserver.disconnect();viewer?.dispose();root.querySelector('.mission-copy').getAnimations().forEach(a=>a.cancel());delete root.dataset.initialized;if(window.sampleMissions===api)delete window.sampleMissions;};
 }
 window.addEventListener('mads:soft-nav-before-swap',()=>leave());

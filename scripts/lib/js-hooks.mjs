@@ -63,9 +63,9 @@ export const scripts = {
   },
   "public/assets/js/legacy-navigation.js": {
     queried: [
-      "#missions-title", ".home-opening__sky", ".mads-soft-nav-active", ".nav a, .nav-log-gate",
+      "#missions-title", ".home-opening__sky", ".mads-soft-nav-active", ".mission-stage-heading", ".nav a, .nav-log-gate",
       ".site-header a[href], main a[href], .site-footer a[href]", "[data-footer-credits]", "[data-full-nav]",
-      "body script[data-page-script], body script[type=\"module\"][src]"
+      "[data-sample-missions]", "body script[data-page-script], body script[type=\"module\"][src]"
     ],
     created: [
       ".backdrop-fade", ".backdrop-fade--plate", ".mads-soft-nav-active", "[data-backdrop-fade]"
@@ -152,7 +152,7 @@ export const scripts = {
   },
   "public/assets/js/paper-shelf.js": {
     queried: [
-      "[data-paper-card]", "[data-paper-copy-fallback]", "[data-paper-copy-status]", "[data-paper-copy]",
+      "[data-paper-card]", "[data-paper-control]", "[data-paper-copy-fallback]", "[data-paper-copy-status]", "[data-paper-copy]",
       "[data-paper-count]", "[data-paper-empty]", "[data-paper-filter]", "[data-paper-filters]",
       "[data-paper-group-count]", "[data-paper-group]", "[data-paper-reference-text]", "[data-paper-reference]",
       "[data-paper-reset]", "[data-paper-search]", "[data-paper-text]"

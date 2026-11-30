@@ -35,6 +35,15 @@
     const reopen=()=>{if(!moved)window.scrollTo({top:reopenedY,behavior:"instant"});};
     reopen();window.addEventListener("load",reopen,{once:true});document.fonts?.ready.then(reopen);
   }
+  // A fresh load of a shared mission link brings its chapter into view, again at load and once the player is ready,
+  // as fonts and the stage settle, unless the reader has moved.
+  else if(location.hash.startsWith("#mission-view=")){
+    let moved=false;for(const type of ["wheel","touchstart","keydown","pointerdown"])window.addEventListener(type,()=>{moved=true;},{once:true,passive:true});
+    const open=()=>{if(!moved)missionHeading()?.scrollIntoView({block:"start",behavior:"instant"});};
+    const player=document.querySelector("[data-sample-missions]");
+    if(player){const watch=new MutationObserver(()=>{if(player.dataset.ready){watch.disconnect();requestAnimationFrame(open);}});watch.observe(player,{attributes:true,attributeFilter:["data-ready"]});setTimeout(()=>watch.disconnect(),10000);}
+    open();window.addEventListener("load",open,{once:true});document.fonts?.ready.then(open);
+  }
   let contentAnimation;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   function stopContentAnimation() {
@@ -183,11 +192,16 @@
     });
   }
 
+  // A shared mission link opens on its chapter (owner, 2026-11-30): the chapter heading under the header and the model
+  // below it, on a phone too; the section's opening is skipped. Scroll padding keeps the header clear.
+  function missionHeading() {
+    return document.querySelector('[data-sample-missions] .mission-stage-heading') || document.getElementById('missions-title');
+  }
   function restorePosition(url, savedY) {
     const hash = new URL(url, location.href).hash;
     if (savedY !== undefined) { window.scrollTo({top:savedY,behavior:'instant'}); return; }
     let target;
-    try { target = hash.startsWith('#mission-view=') ? document.getElementById('missions-title') : hash && !hash.startsWith('#observe=') ? document.getElementById(decodeURIComponent(hash.slice(1))) : null; } catch {}
+    try { target = hash.startsWith('#mission-view=') ? missionHeading() : hash && !hash.startsWith('#observe=') ? document.getElementById(decodeURIComponent(hash.slice(1))) : null; } catch {}
     if (target) target.scrollIntoView({block:'start',behavior:'instant'});
     else if (!hash.startsWith('#observe=')) window.scrollTo({top:0,behavior:'instant'});
     return hash.startsWith('#mission-view=') ? null : target;

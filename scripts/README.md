@@ -98,8 +98,8 @@ The runner serves `dist/` on a free local port (`lib/static-server.mjs`, so runs
 | Ryugu & Bennu: planetary field guide | `planetary-*`, `research-navigation`, `research-review` |
 | Ryugu & Bennu: published microscopy | `research-scale`, `research-scale-mobile`, `experimental-folio`, `experimental-folio-access` |
 | Origins | `origins-*`, `porous-continuum` |
-| Paper Shelf | `paper-shelf` |
-| Photography, CV, Contact | `photo-flight`, `photo-wall`, `portrait-framing`, `progress-polish`, `page-light` (the old site's light on the pages and records: Mission Log photographs, viewer and index with a synthetic archive, photo wall, layout switch, full-screen label, CV shadow and frost, Home chip, 404 card, Paper Shelf filter and search ring, with their off states) |
+| Paper Shelf | `paper-shelf`, `paper-shelf-fallback` (2026-11-30: the whole list reads with paper-shelf.js blocked and no control shows; a bare DOI and its https://doi.org/ link find the same paper) |
+| Photography, CV, Contact | `photo-flight`, `photo-wall`, `photo-return-focus` (2026-11-30: closing the viewer, also after stepping to a later photograph, leaves the focus on a tile on screen), `portrait-framing`, `progress-polish`, `page-light` (the old site's light on the pages and records: Mission Log photographs, viewer and index with a synthetic archive, photo wall, layout switch, full-screen label, CV shadow and frost, Home chip, 404 card, Paper Shelf filter and search ring, with their off states) |
 | Protected Research Log | `research-passkey`, `research-passkey-virtual` (virtual authenticator: API flow only, not a real Windows Hello check) |
 | Whole site | `site-audit`, `site-refinement`, `whole-site-content`, `observatory`, `style-snapshot`, `late-light` (the owner's late decisions: heading glow, glass band and glint, record glow, the effects button shadow by browser, the lite phone field and the effects panel in the phone menu, with their off states) |
 
