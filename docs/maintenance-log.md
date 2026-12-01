@@ -9,27 +9,36 @@ Until 2026-11-30 the agents kept this record in a local handoff note outside the
 ## Now
 
 - Updated: 2026-12-02 by Claude Code.
-- Active editor: Claude Code. The entrance-to-Space and comet rounds released on the owner's "上線" (2026-12-02). Next: the photo wall once the owner sends photographs. Reserved: `src/data/photography.ts` and the photography images.
+- Active editor: Claude Code. Mission Log 022–024 and the lab link on Contact released on the owner's "上線" (2026-12-02). Next: the photo wall once the owner sends photographs (no captions, owner 2026-12-02). Reserved: `src/data/photography.ts` and the photography images.
 - Codex: Home comet tablet fix deployed at `9054a8f` (run 46417035063); three-mission player and header gold trace at `d64f462` (run 46366115344); release batch at 7c31c92 (run 46355733224).
-- Live site: `19b11f5` (run 46710241818), on top of `9054a8f`.
+- Live site: `d9deb6e` (run 46718846312), on top of `19b11f5`.
 - Stardust phase 1 (built by Codex) was published at the owner's request so that it can be reviewed on the live site.
 - Waiting for the owner:
   - Deferred ideas, not started: Talks & Posters, a favicon, a Japanese edition.
+
+## 2026-12-02 — Claude Code — Mission Log 022–024 and the lab link on Contact
+
+- Did: three Mission Log entries drafted in the private source, in English and Japanese, from the owner's records of October and November: an EBSD session (27 October), the FIB preparation of a block at Waseda (29–30 October) and its single-crystal X-ray diffraction at The University of Tokyo (11–12 November). Eight display images (instruments with no one in them, two FIB-SEM images, the mounted block and the diffractometer's centring camera), their originals backed up in the private archive, thumbnails derived; the 26 older thumbnails the derivation re-encoded were restored to their committed bytes. Contact names the Mikouchi Laboratory with a link to its site, as the Mineralogy Laboratory is linked. The owner asked for no captions on the photo wall.
+- Published: the owner ran `scripts/publish-mission-log.ps1 -CheckLeaks` (24 entries, round trip verified, no leaks). Windows refused the script until `-ExecutionPolicy Bypass` was added for that one run, so README.md, docs/content-workflow.md and the script's examples now carry it. Scratch files holding entry or thesis text were deleted.
+- Checks: 757 unit tests (repo); build, PPT export, site check and image audit (98 Mission Log display images within the limits) in a separate copy; the style snapshots after the Contact change.
+- Commit: released on the owner's "上線" (2026-12-02); SHA and run added after the push.
+- Status: released, deploy to be verified.
+- Next: whether the public Analytical Pathway statuses change is the owner's decision.
 
 ## 2026-12-02 — Claude Code — Home's comet dissolves on a fast scroll
 
 - Did: the owner saw the Home comet vanish when scrolling fast. Measured on the live site: at 150 px a frame its scroll-linked fade went from full to nothing in three frames. Where the sky is fixed (wider than 760 px, motion allowed) home-path.js now eases its opacity toward the scroll's value (200 ms time constant; `html.home-sky-eased` takes the CSS fade off): a fast scroll dissolves it over about half a second, a slow one is followed closely, a jump sets it at once; phones, reduced motion and no script keep the CSS. The lift still follows the scroll. pages/home-opening.css budget raised from 19 to 20 KB for the override (19,803 B; bundle 264,041 B of 266,240). New home-sky-ease.browser; home-scroll-light no longer asks the sky for one opacity per scroll, and its film hands the sky back to the CSS fade (it measures the path). Recorded in ui-invariants.md.
 - Checks, in a separate copy: 757 unit tests (repo), build, site check, CSS lint; home-sky-ease, opening-cover, backdrop-fade, home-comet-tablet, page-width, home-background, arrival-theme and phone-menu pass. home-scroll-light's film fails at scroll 900 (name 6.4 % above, spread 5.8 %) with and without this change and on the live site, the gap Codex noted on 2026-11-30; with those two limits eased the rest passes. home-opening's jump timing failure is as in the round below.
-- Commit: released on the owner's "上線" (2026-12-02), with the entrance round below; SHA and run added after the push.
-- Status: released, deploy to be verified.
+- Commit: `d9deb6e` Lead every entrance into Space and let Home's comet dissolve on a fast scroll.
+- Status: deployed (run 46718846312); on the live site the comet takes about half a second to dissolve on a fast scroll.
 - Next: owner review on the live site; the film's gap at scroll 900 is still open for separate review.
 
 ## 2026-12-02 — Claude Code — The entrance leads into Space
 
 - Did: the owner found that a visitor whose saved choice was Light came out of the entrance into Light. Now every entrance leads into Space and saves it: the inline opener switches the page under the opaque dialog when it opens the entrance (before the deferred theme.js reads the choice), and a replay asks theme.js to switch (`mads:set-theme`) as the dialog opens. A switch to Light after the entrance stands for the session; with no entrance the saved choice stays. New arrival-theme.browser; recorded in ui-invariants.md (Theme Behavior). Also fixed the imprint's middle dot in arrival.browser, garbled by Claude Code's own edit in `8ec001e`.
 - Checks, in a separate copy: 757 unit tests (repo), build, site check, CSS lint; arrival-theme, arrival, arrival-focus, arrival-handover, arrival-skip-icon, first-paint and backdrop-fade pass. home-opening fails at "rows reached at a jump show at once" here and against the live site (`19b11f5`) alike, and passes with a longer wait after the jump: a timing failure on this machine, not this change (the test sets the entrance as already played).
-- Commit: released on the owner's "上線" (2026-12-02), with the comet round above; SHA and run added after the push.
-- Status: released, deploy to be verified.
+- Commit: `d9deb6e` Lead every entrance into Space and let Home's comet dissolve on a fast scroll.
+- Status: deployed (run 46718846312); the live entrance opener saves Space.
 - Next: the photo wall when the owner sends photographs.
 
 ## 2026-12-02 — Claude Code — Home's open phone menu covered by the comet's sky

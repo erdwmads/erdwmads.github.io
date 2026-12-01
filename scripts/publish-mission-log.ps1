@@ -17,13 +17,13 @@ long body sentences and reports only file paths and entry ids.
 Only success or failure and the entry count are printed (plus leak-check paths and entry ids).
 
 .EXAMPLE
-powershell -NoProfile -File scripts\publish-mission-log.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\publish-mission-log.ps1
 
 .EXAMPLE
-powershell -NoProfile -File scripts\publish-mission-log.ps1 -CheckLeaks -Node 'C:\Program Files\nodejs\node.exe'
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\publish-mission-log.ps1 -CheckLeaks -Node 'C:\Program Files\nodejs\node.exe'
 
 .EXAMPLE
-powershell -NoProfile -File scripts\publish-mission-log.ps1 -RotatePassphrase
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\publish-mission-log.ps1 -RotatePassphrase
 #>
 [CmdletBinding()]
 param(
