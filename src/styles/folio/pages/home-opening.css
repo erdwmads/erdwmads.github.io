@@ -442,8 +442,13 @@ html.cosmic-arrival-active .ui-page-home .home-opening__sky::before {
     --open-head-x: 31vw;
   }
 
-  html:not(.mobile-nav-open) .ui-page-home .site-header {
+  /* Raised above main, open or closed: the sky reaches 98 px up under the header, and with the menu open (the header
+     grown in the flow) that reach would cover the sheet's foot (owner, 2026-12-02). */
+  .ui-page-home .site-header {
     z-index: calc(var(--z-content) + 1);
+  }
+
+  html:not(.mobile-nav-open) .ui-page-home .site-header {
     border-bottom-color: transparent;
     background: none;
     box-shadow: none;

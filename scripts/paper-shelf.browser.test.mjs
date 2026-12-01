@@ -4,6 +4,13 @@
 // version 1; "My reading" and the Keywords line on every width; 44 px between visible groups (32 px on phones).
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import fs from 'node:fs';
+// The number of papers comes from the shelf's data (src/data/papers.ts), so adding a paper needs no change here.
+const papersSource = fs.readFileSync(new URL('../src/data/papers.ts', import.meta.url), 'utf8');
+const shelf = JSON.parse(papersSource.slice(papersSource.indexOf('[', papersSource.indexOf('export const papers')), papersSource.indexOf('] as const') + 1));
+const shelved = shelf.length;
+// Papers shelved under a group, optionally only those a filter shows.
+const inGroup = (id, filter) => shelf.filter(paper => paper.primaryFilter === id && (!filter || paper.filters.includes(filter))).length;
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const base = process.env.SITE_TEST_URL || process.env.TEST_BASE_URL || 'http://127.0.0.1:52523';
@@ -67,7 +74,7 @@ const readCards = page => page.locator('[data-paper-card]').evaluateAll(cards =>
   };
 }));
 function checkCards(cards, label, phone = false) {
-  assert.equal(cards.length, 11);
+  assert.equal(cards.length, shelved);
   for (const card of cards) {
     if (phone) assert.ok(card.yearOpensCitation, `${label}: year opens the citation line of ${card.id} ${JSON.stringify(card)}`);
     else assert.ok(card.yearLeft && card.yearLevel <= 6, `${label}: year beside the title of ${card.id} ${JSON.stringify(card)}`);
@@ -93,12 +100,12 @@ try {
       years: [...node.querySelectorAll('[data-paper-card] .paper-year')].map(year => Number(year.textContent))
     })));
     assert.deepEqual(groups.map(group => group.id), groupIds);
-    assert.equal(groups.reduce((sum, group) => sum + group.years.length, 0), 11);
+    assert.equal(groups.reduce((sum, group) => sum + group.years.length, 0), shelved);
     for (const group of groups) {
       assert.equal(group.count, `${group.years.length} ${group.years.length === 1 ? 'paper' : 'papers'}`);
       assert.deepEqual(group.years, [...group.years].sort((a, b) => a - b), `${group.id} is ordered by year`);
     }
-    assert.equal(await page.locator('.masthead__meta').innerText(), '11 papers in 5 sections');
+    assert.equal(await page.locator('.masthead__meta').innerText(), `${shelved} papers in 5 sections`);
     const links = await page.locator('[data-paper-card]').evaluateAll(cards => cards.map(card => [...card.querySelectorAll('a')].map(link => link.closest('.paper-title') ? link.href : 'extra')));
     assert.ok(links.every(list => list.length === 1 && list[0].startsWith('https://doi.org/')), 'the title is the only link on each paper');
     assert.equal(await page.locator('.paper-source').count(), 0);
@@ -122,14 +129,14 @@ try {
     assert.equal(await page.locator('[data-paper-filter="chronology"]').getAttribute('aria-pressed'), 'true');
     assert.equal(await page.locator('[data-paper-card]:visible').count(), 1);
     assert.deepEqual(await page.locator('[data-paper-group]:visible').evaluateAll(nodes => nodes.map(node => node.dataset.paperGroup)), ['chronology']);
-    assert.equal(await page.locator('[data-paper-count]').innerText(), '1 of 11 papers');
+    assert.equal(await page.locator('[data-paper-count]').innerText(), `1 of ${shelved} papers`);
     assert.equal(await page.locator('[data-paper-count]').getAttribute('role'), 'status');
     await page.locator('[data-paper-filter="dolomite"]').click();
-    assert.deepEqual(await page.locator('[data-paper-group]:visible').evaluateAll(nodes => nodes.map(node => node.dataset.paperGroup)), ['dolomite', 'ci-orgueil', 'ryugu-bennu', 'chronology']);
-    assert.equal((await page.locator('[data-paper-group="ryugu-bennu"] [data-paper-group-count]').innerText()).trim(), '2 of 5');
+    assert.deepEqual(await page.locator('[data-paper-group]:visible').evaluateAll(nodes => nodes.map(node => node.dataset.paperGroup)), groupIds.filter(id => inGroup(id, 'dolomite') > 0));
+    assert.equal((await page.locator('[data-paper-group="ryugu-bennu"] [data-paper-group-count]').innerText()).trim(), `${inGroup('ryugu-bennu', 'dolomite')} of ${inGroup('ryugu-bennu')}`);
     await page.locator('[data-paper-reset]').click();
     assert.equal(await page.locator('[data-paper-group]:visible').count(), 5);
-    assert.equal((await page.locator('[data-paper-group="ryugu-bennu"] [data-paper-group-count]').innerText()).trim(), '5 papers');
+    assert.equal((await page.locator('[data-paper-group="ryugu-bennu"] [data-paper-group-count]').innerText()).trim(), `${inGroup('ryugu-bennu')} papers`);
     await checkFilteredRules(page, '44px', `${theme} 1440`);
 
     // Old #paper-N links land on the same paper as before; stable ids work too.
@@ -163,7 +170,8 @@ try {
     // Re-measured for the rebuilt entries, which show Keywords and the Copy reference label on phones (spec §4.6):
     // 5389 px, with about 5 % headroom.
     console.log(`${theme}: phone shelf ${Math.round(layout.shelf)} px`);
-    assert.ok(layout.shelf < 5650, `${theme}: phone shelf is ${Math.round(layout.shelf)} px`);
+    // The budget is per paper (5650 px for 11 in 2026-11), so a longer shelf passes while a bloated entry does not.
+    assert.ok(layout.shelf < 514 * shelved, `${theme}: phone shelf is ${Math.round(layout.shelf)} px for ${shelved} papers`);
     await checkFilteredRules(phone, await token(phone, '--ed-space-6'), `${theme} 390`);
     await phone.close();
   }

@@ -8,34 +8,46 @@ Until 2026-11-30 the agents kept this record in a local handoff note outside the
 
 ## Now
 
-- Codex is releasing the approved tablet Home comet fix on top of d64f462. Scope: the Home opening stylesheet, the outgoing backdrop, the tablet regression test and this record.
-
-- Codex release: three-mission player and header gold trace fixes deployed at `d64f462` (run 46366115344).
-
-
-- Updated: 2026-11-30 by Claude Code (released).
-- Active editor: none. Claude Code's rounds are deployed (`c155536`, `9406584`); nothing of theirs is left uncommitted except this log's last edit.
-- Codex release batch: deployed at 7c31c92 (run 46355733224); no mission-player work pending in this batch.
-- Live site: `d64f462` (run 46366115344), on top of `9406584`.
+- Updated: 2026-12-02 by Claude Code.
+- Active editor: Claude Code. Paper Shelf and phone menu released on the owner's "上線" (2026-12-02). Next: the site stays in Space after the entrance (owner, 2026-12-02), then the photo wall once the owner sends photographs. Reserved: the theme and entrance scripts, `src/data/photography.ts` and the photography images.
+- Codex: Home comet tablet fix deployed at `9054a8f` (run 46417035063); three-mission player and header gold trace at `d64f462` (run 46366115344); release batch at 7c31c92 (run 46355733224).
+- Live site: `9054a8f` (run 46417035063), until the Paper Shelf and phone menu release deploys.
 - Stardust phase 1 (built by Codex) was published at the owner's request so that it can be reviewed on the live site.
 - Waiting for the owner:
   - Deferred ideas, not started: Talks & Posters, a favicon, a Japanese edition.
+
+## 2026-12-02 — Claude Code — Home's open phone menu covered by the comet's sky
+
+- Did: on phones the Home sky reaches 98 px up under the header; with the menu open the header grows in the flow, the reach lands inside the sheet, and the sky (in main, painted later) covered its last lines. Home's header now stays raised above main whether the menu is open or closed (pages/home-opening.css). New phone-menu.browser opens the menu on every page at 390 px, both themes, two heights, and fails if anything of the page paints over an item (it fails on the live site before this fix).
+- Checks, in a separate copy: 756 unit tests (repo), build, site check, CSS lint; phone-menu, home-opening, home-background, shell-light, site-header and every style-snapshot area pass.
+- Commit: released with the Paper Shelf round on the owner's "上線" (2026-12-02); SHA and run added after the push.
+- Status: released, deploy to be verified.
+- Next: the owner decided against rebuilding the phone menu as an overlay sheet; the guard test stays.
 
 ## 2026-11-30 — Codex — Keep the Home comet steady on touch tablets
 
 - Did: sized the comet plate and its horizontal anchor from the same stable viewport used by the opening, including the outgoing plate during navigation. Kept the existing two prints, scroll motion and light effects.
 - Checks: reproduced a 64 px rescale with Chromium mobile emulation before the fix. Verified the stable framing in landscape and portrait, both themes, reduced motion and touch scrolling. The independent build, unit tests, site check and CSS audit passed. The separate desktop name-brightness test measured 5.8% variation at the same scroll position in the old and fixed versions (limit 5%); left for separate review.
-- Commit: uncommitted.
-- Status: release approved by the owner.
-- Next: verify the public deployment.
+- Commit: `9054a8f` Keep the home comet steady as tablet browser controls move.
+- Status: deployed (run 46417035063).
+- Next: owner review on the physical tablet.
+
+## 2026-11-30 — Claude Code — Twenty papers added to the Paper Shelf
+
+- Did: added the papers from the owner's literature folder that were not yet shelved, 11 to 31: dolomite structure and formation (Shen 2013, 2014; Németh 2021; Malone 1996; Raudsepp 2022; Liu 2019; Zheng 2021; Kim 2023), CI and Orgueil (Gounelle & Zolensky 2014; Fredriksson & Kerridge 1988; Morlok 2006; Barrat 2012; Tomeoka & Buseck 1988; Lodders 2025; Viennet 2025), Ryugu and Bennu (Ito 2022; Leroux 2024; Imae 2024) and methods (Kogure 2003; Mikouchi 2022). Every bibliographic field from the Crossref record of the DOI; two titles follow the printed paper (noted in the file header). Summaries are literature; no relevance line states a result of the owner's own work. Not added, for want of a Crossref DOI: Reeder & Wenk 1983 and Miser et al. 1987 (American Mineralogist), Kogure et al. 2026 (JaLC DOI only), two LPSC abstracts and a Rigaku Journal course note.
+- Tests: paper-shelf.browser now takes its counts from src/data/papers.ts and holds the phone shelf to a per-paper height budget; style snapshots re-recorded where the shelf grew (collections) and where they were stale since the Returned samples rename and Home's Now: line (shell, research).
+- Checks, in a separate copy: 756 unit tests (repo), build, PPT export (31 papers), site check, CSS lint; paper-shelf, paper-shelf-fallback, research-review, page-width and every style-snapshot area pass. Rechecked on 2026-12-02 with Codex’s `9054a8f` and the phone menu fix together: 756 unit tests, build, PPT export, site check, CSS lint (bundle 263,823 B); phone-menu, home-comet-tablet, paper-shelf, paper-shelf-fallback and home-opening (the last on a second run, a busy-machine failure) pass.
+- Commit: released on the owner’s “上線” (2026-12-02); SHA and run added after the push.
+- Status: released, deploy to be verified.
+- Next: the photo wall, when the owner sends photographs.
 
 ## 2026-11-30 — Codex — Mission close-ups, flyby timing and header transitions
 
 - Did: computed the Earth flyby minimum per mission and made it inspectable; blended the launch and reentry sky with altitude; handed focus between the mobile overview and chapter; moved inset captions below both models; separated landing and later recovery at Woomera and in Utah. Header feedback now starts at the activated control, even on Home or a rapid reselect; the perimeter uses transform animations and the new page fades in once.
 - Checks in an independent copy: all 756 unit tests, production build, PPT-data export, site check and CSS audit passed. Compared actual pixels at all six 30 km crossings, checked all three landing endpoints, both themes, 320/390 px mobile controls, and the header trace along the right and bottom screen edges. The features style snapshot matched. The production CSS bundle is 263,784 bytes.
-- Commit: uncommitted.
-- Status: ready for owner review. The four earlier Claude fixes remain intact.
-- Next: wait for the owner's release instruction.
+- Commit: `d64f462` Refine mission flybys, atmospheric transitions and the header gold trace.
+- Status: deployed at `d64f462` (run 46366115344). The four earlier Claude fixes remain intact.
+- Next: owner review on the public site.
 
 ## 2026-11-30 — Codex — Live mission player review
 

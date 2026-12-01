@@ -225,11 +225,11 @@
    },
    ".continue-reading": {
     "space@1440": {"display": "block", "size": "1280x180", "margin": "40px 80px 0px", "padding": "0px 40px", "font-family": "Montserrat, \"Sans Fallback\", \"Avenir Next\", \"Helvetica Neue\", Arial, sans-serif", "font-size": "16px", "font-weight": "400", "line-height": "27.2px", "color": "rgb(238, 233, 224)"},
-    "space@900": {"size": "900x166", "margin": "40px 0px 0px"},
-    "space@390": {"size": "390x275", "margin": "64px 0px 0px", "padding": "0px 20px", "font-size": "15.5px", "line-height": "26.35px"},
+    "space@900": {"size": "900x186", "margin": "40px 0px 0px"},
+    "space@390": {"size": "390x295", "margin": "64px 0px 0px", "padding": "0px 20px", "font-size": "15.5px", "line-height": "26.35px"},
     "light@1440": {"color": "rgb(29, 36, 52)"},
-    "light@900": {"size": "900x166", "margin": "40px 0px 0px", "color": "rgb(29, 36, 52)"},
-    "light@390": {"size": "390x275", "margin": "64px 0px 0px", "padding": "0px 20px", "font-size": "15.5px", "line-height": "26.35px", "color": "rgb(29, 36, 52)"}
+    "light@900": {"size": "900x186", "margin": "40px 0px 0px", "color": "rgb(29, 36, 52)"},
+    "light@390": {"size": "390x295", "margin": "64px 0px 0px", "padding": "0px 20px", "font-size": "15.5px", "line-height": "26.35px", "color": "rgb(29, 36, 52)"}
    },
    ".continue-reading-label": {
     "space@1440": {"display": "block", "size": "1200x41", "padding": "22px 0px 0px", "font-family": "Montserrat, \"Sans Fallback\", \"Avenir Next\", \"Helvetica Neue\", Arial, sans-serif", "font-size": "12px", "font-weight": "600", "line-height": "19.2px", "letter-spacing": "1.68px", "text-transform": "uppercase", "color": "rgb(175, 182, 194)", "background-image": "linear-gradient(90deg, rgba(0, 0, 0, 0), rgba(238, 233, 224, 0.16) 10%, rgba(238, 233, 224, 0.16) 90%, rgba(0, 0, 0, 0))"},
@@ -241,11 +241,11 @@
    },
    ".continue-reading a": {
     "space@1440": {"display": "grid", "size": "580x115", "padding": "18px 0px 24px", "gap": "normal 16px", "grid-template-columns": "24px 496px 28px", "font-family": "Montserrat, \"Sans Fallback\", \"Avenir Next\", \"Helvetica Neue\", Arial, sans-serif", "font-size": "16px", "font-weight": "400", "line-height": "27.2px", "color": "rgb(238, 233, 224)", "background-image": "linear-gradient(90deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0) 38%, rgba(0, 0, 0, 0) 72%), radial-gradient(farthest-side at 50% 100%, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0)), linear-gradient(90deg, rgba(238, 233, 224, 0.2), rgba(238, 233, 224, 0.12) 60%, rgba(0, 0, 0, 0))"},
-    "space@900": {"size": "390x101", "grid-template-columns": "24px 306px 28px"},
-    "space@390": {"size": "350x101", "grid-template-columns": "24px 266px 28px", "font-size": "15.5px", "line-height": "26.35px", "background-image": "linear-gradient(90deg, rgba(238, 233, 224, 0.2), rgba(238, 233, 224, 0.12) 60%, rgba(0, 0, 0, 0))"},
+    "space@900": {"size": "390x121", "grid-template-columns": "24px 306px 28px"},
+    "space@390": {"size": "350x121", "grid-template-columns": "24px 266px 28px", "font-size": "15.5px", "line-height": "26.35px", "background-image": "linear-gradient(90deg, rgba(238, 233, 224, 0.2), rgba(238, 233, 224, 0.12) 60%, rgba(0, 0, 0, 0))"},
     "light@1440": {"color": "rgb(29, 36, 52)", "background-image": "linear-gradient(90deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0) 38%, rgba(0, 0, 0, 0) 72%), radial-gradient(farthest-side at 50% 100%, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0)), linear-gradient(90deg, rgba(29, 36, 52, 0.22), rgba(29, 36, 52, 0.12) 60%, rgba(0, 0, 0, 0))"},
-    "light@900": {"size": "390x101", "grid-template-columns": "24px 306px 28px", "color": "rgb(29, 36, 52)", "background-image": "linear-gradient(90deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0) 38%, rgba(0, 0, 0, 0) 72%), radial-gradient(farthest-side at 50% 100%, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0)), linear-gradient(90deg, rgba(29, 36, 52, 0.22), rgba(29, 36, 52, 0.12) 60%, rgba(0, 0, 0, 0))"},
-    "light@390": {"size": "350x101", "grid-template-columns": "24px 266px 28px", "font-size": "15.5px", "line-height": "26.35px", "color": "rgb(29, 36, 52)", "background-image": "linear-gradient(90deg, rgba(29, 36, 52, 0.22), rgba(29, 36, 52, 0.12) 60%, rgba(0, 0, 0, 0))"}
+    "light@900": {"size": "390x121", "grid-template-columns": "24px 306px 28px", "color": "rgb(29, 36, 52)", "background-image": "linear-gradient(90deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0) 38%, rgba(0, 0, 0, 0) 72%), radial-gradient(farthest-side at 50% 100%, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0)), linear-gradient(90deg, rgba(29, 36, 52, 0.22), rgba(29, 36, 52, 0.12) 60%, rgba(0, 0, 0, 0))"},
+    "light@390": {"size": "350x121", "grid-template-columns": "24px 266px 28px", "font-size": "15.5px", "line-height": "26.35px", "color": "rgb(29, 36, 52)", "background-image": "linear-gradient(90deg, rgba(29, 36, 52, 0.22), rgba(29, 36, 52, 0.12) 60%, rgba(0, 0, 0, 0))"}
    },
    ".continue-reading-number": {
     "space@1440": {"display": "block", "size": "24x24", "padding": "7px 0px 0px", "font-family": "Montserrat, \"Sans Fallback\", \"Avenir Next\", \"Helvetica Neue\", Arial, sans-serif", "font-size": "12px", "font-weight": "400", "line-height": "16.8px", "color": "rgb(175, 182, 194)"},
@@ -813,7 +813,7 @@
     "light@390": {"size": "0x0", "padding": "0px", "font-size": "13px", "line-height": "13px", "color": "rgb(29, 36, 52)", "background-image": "linear-gradient(90deg, rgba(0, 0, 0, 0), rgba(29, 36, 52, 0.16) 10%, rgba(29, 36, 52, 0.16) 90%, rgba(0, 0, 0, 0))"}
    },
    ".nav a[aria-current=\"page\"]": {
-    "space@1440": {"display": "flex", "position": "relative", "size": "117x42", "padding": "0px 10px", "font-family": "Montserrat, \"Sans Fallback\", \"Avenir Next\", \"Helvetica Neue\", Arial, sans-serif", "font-size": "12px", "font-weight": "600", "line-height": "12px", "color": "rgb(238, 233, 224)"},
+    "space@1440": {"display": "flex", "position": "relative", "size": "133x42", "padding": "0px 10px", "font-family": "Montserrat, \"Sans Fallback\", \"Avenir Next\", \"Helvetica Neue\", Arial, sans-serif", "font-size": "12px", "font-weight": "600", "line-height": "12px", "color": "rgb(238, 233, 224)"},
     "space@390": {"size": "0x0", "padding": "0px", "font-size": "13px", "line-height": "13px", "background-image": "linear-gradient(90deg, rgba(0, 0, 0, 0), rgba(238, 233, 224, 0.16) 10%, rgba(238, 233, 224, 0.16) 90%, rgba(0, 0, 0, 0))"},
     "light@1440": {"color": "rgb(29, 36, 52)"},
     "light@900": {"color": "rgb(29, 36, 52)"},
