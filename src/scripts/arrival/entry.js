@@ -63,6 +63,9 @@ if(gate){
   finish(true);replayed=Boolean(event);if(replays.includes(event?.currentTarget))replaySource=event.currentTarget;const run=++serial;active=true;for(const button of replays)button.hidden=true;chapter=-1;
   // cosmic-arrival-seen stays after the close, so Home's name comes out of the dark (pages/home-opening.css).
   gate.showModal();root.classList.add('cosmic-arrival-active','cosmic-arrival-seen');gate.dataset.state='preparing';gate.dataset.progress='0';
+  // Every entrance leads into Space (owner, 2026-12-02); the first one switched already (src/scripts/inline/arrival-gate.js),
+  // a replay switches here, under the opaque dialog, in the same restyle as its opening.
+  if(root.getAttribute('data-theme')!=='space')window.dispatchEvent(new CustomEvent('mads:set-theme',{detail:'space'}));
   // Prime the underlying homepage compositor before the final single-overlay fade.
   gate.style.opacity='.999';signature.style.opacity='0';name.style.opacity='0';track.style.transform='scaleX(0)';
   number.textContent='01';label.textContent='GALACTIC DUST';

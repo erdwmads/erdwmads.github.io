@@ -71,4 +71,12 @@
     event.preventDefault();
     toggleTheme();
   });
+
+  // A replayed entrance leads into Space, as the first one does (src/scripts/arrival/entry.js, owner 2026-12-02).
+  window.addEventListener("mads:set-theme", function (event) {
+    const theme = event.detail;
+    if (theme !== "space" && theme !== "light") return;
+    applyTheme(theme);
+    saveTheme(theme);
+  });
 })();

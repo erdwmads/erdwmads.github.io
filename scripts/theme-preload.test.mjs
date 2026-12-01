@@ -42,3 +42,18 @@ test("the theme is settled before the first font or stylesheet request, the same
   assert.match(themeScript, /root\.toggleAttribute\("data-theme-space", useSpace\);\s*root\.setAttribute\("data-theme", useSpace \? "space" : "light"\);/);
   assert.match(themeScript, /root\.style\.backgroundColor = useSpace \? "#0f1625" : "#f7f3eb";/);
 });
+
+// Every entrance leads into Space (owner, 2026-12-02): the inline opener switches the page and saves Space when it opens
+// the dialog, before the deferred theme.js reads the saved choice; a replay asks theme.js to switch. The browser side is
+// arrival-theme.browser.test.mjs.
+test("the entrance leads into Space and saves it", () => {
+  const gate = read("src/scripts/inline/arrival-gate.js");
+  const entry = read("src/scripts/arrival/entry.js");
+  const opened = gate.indexOf("gate.showModal()");
+  const saved = gate.indexOf("localStorage.setItem('mads-theme','space')");
+  assert.ok(opened > 0 && saved > opened, "the opener saves Space once it has opened the entrance, never when it skips it");
+  assert.match(gate, /setAttribute\('data-theme','space'\);root\.setAttribute\('data-theme-space',''\)/);
+  assert.match(themeScript, /window\.addEventListener\("mads:set-theme"[\s\S]*?applyTheme\(theme\);\s*saveTheme\(theme\);/);
+  const play = entry.slice(entry.indexOf("async function play("), entry.indexOf("const {createGalaxy}"));
+  assert.match(play, /new CustomEvent\('mads:set-theme',\{detail:'space'\}\)/, "a replay switches to Space as it opens");
+});

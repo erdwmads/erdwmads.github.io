@@ -6,8 +6,8 @@
 // the opening and back up twice with wheel steps, at 1504 x 900 (DPR 1.5) and 1440 x 900 in both themes:
 // - every part of the who block and Current Focus is first seen dark (at most 5 %), only ever gets brighter while any
 //   of it is in the window, and has come out to full once it has passed the line;
-// - the sky and the opening's lockup, which fade with the scroll, have the same opacity at the same scroll going down
-//   and up;
+// - the opening's lockup, which fades with the scroll, has the same opacity at the same scroll going down and up (the
+//   sky eases toward its scroll value since 2026-12-02, so a fast scroll never cuts it: home-sky-ease.browser);
 // - a film of the window (every painted frame with its scroll offset, the effects field off so no dust moves) shows
 //   the name, the affiliations and the portrait starting dark on the first pass (their contrast with the ground at most
 //   35 % of its later value at the same scroll), never above that later value, and on the later passes at one
@@ -108,13 +108,13 @@ try {
     }
     for (const [i, seen] of firstSeen) assert.ok(seen.opacity <= .05, `${label}: part ${i} is first seen dark, not already showing (${seen.opacity} at scroll ${seen.y})`);
     for (const i of passed) assert.equal(last.get(i), 1, `${label}: part ${i} has come out to full`);
-    // The scroll-linked layers: one opacity per scroll position.
-    for (const key of ['sky', 'lockup']) {
+    // The scroll-linked layer: one opacity per scroll position (the sky eases instead: home-sky-ease.browser).
+    for (const key of ['lockup']) {
       const at = new Map();
       for (const s of samples) { const v = at.get(s.y); if (v === undefined) at.set(s.y, s[key]); else assert.ok(Math.abs(v - s[key]) <= .02, `${label}: the ${key} has one opacity at scroll ${s.y} (${v} and ${s[key]})`); }
     }
     assert.deepEqual(errors, [], `${label}: page errors`);
-    summary.push(`${label}: ${samples.length} samples, ${firstSeen.size} parts first seen dark, none dimmed, ${passed.size} out to full; sky and lockup follow the scroll`);
+    summary.push(`${label}: ${samples.length} samples, ${firstSeen.size} parts first seen dark, none dimmed, ${passed.size} out to full; the lockup follows the scroll`);
     await context.close();
   }
 
@@ -131,6 +131,9 @@ try {
     await page.waitForFunction(() => document.documentElement.classList.contains('backdrop-ready'), null, { timeout: 15000 });
     await page.waitForTimeout(2200);
     await page.addStyleTag({ content: '.ambient-space-layer, .ambient-meteor, .ui2046-system-orbit { visibility: hidden !important; } .home-opening__sky { animation-play-state: paused, running, running !important; }' });
+    // The film measures the path, so the ground under it must depend on the scroll alone: the sky goes back to its
+    // scroll-linked fade (the easing that follows it a moment late, home-sky-ease.browser, stops).
+    await page.evaluate(() => window.madsHomePath?.skyStop?.());
     // Regions at rest (below the window nothing is moving): the caption with the name line, the affiliations and the
     // portrait, each with the 18 px of its rise below it.
     const geo = await page.evaluate(() => {

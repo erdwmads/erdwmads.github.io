@@ -20,6 +20,13 @@
 // 3. While the opening's sky covers the whole window (fixed over it, opaque, with no feathering mask), the FX field and
 //    the orrery under it pause: an observer reports it to power-manager.js (mads:cover), which pauses them as when the
 //    page is idle, and they resume as soon as any of the window shows past the sky. Nothing on the sky pauses.
+// 4. Where the sky is fixed and scroll-driven (wider than 760 px, motion allowed), its lift follows the scroll and its
+//    fade follows it through an easing (owner, 2026-12-02: on a fast scroll the comet vanished, in two or three frames):
+//    the opacity eases toward the scroll's value (full down to 58 % of the opening's height, gone at its height, as the
+//    scroll-linked fade was) with a 200 ms time constant, so a fast scroll lets the comet dissolve over about half a
+//    second while a slow one is followed closely. A jump (one scroll of more than one and a half openings: find-in-page,
+//    a fragment, a restored position) sets it at once. html.home-sky-eased takes the scroll-linked fade off
+//    (pages/home-opening.css), so without this script that fade stands.
 (() => {
   const root = document.documentElement;
   const state = window.madsHomePath || (window.madsHomePath = {});
@@ -34,6 +41,8 @@
     state.edge?.disconnect();
     state.cover?.disconnect();
     state.recheckCover = undefined;
+    state.skyStop?.();
+    state.skyStop = undefined;
     cover(false);
     delete root.dataset.homeOpening;
   };
@@ -149,6 +158,54 @@
 
   const name = document.querySelector("#home-name");
   const driven = CSS.supports("animation-timeline: scroll()") && !reduced();
+  const opening = sky?.closest(".home-opening");
+  if (sky && opening && CSS.supports("animation-timeline: scroll()")) {
+    const TAU = 200;
+    const wide = matchMedia("(min-width: 761px)");
+    let shown = 1, frame = 0, then = 0, lastY = scrollY;
+    const eased = () => wide.matches && !reduced();
+    const height = () => opening.getBoundingClientRect().height || 1;
+    const goal = () => Math.min(1, Math.max(0, (height() - scrollY) / (height() * .42)));
+    const paint = () => { sky.style.opacity = String(+shown.toFixed(4)); sky.style.visibility = shown === 0 ? "hidden" : ""; };
+    const settle = () => { cancelAnimationFrame(frame); frame = 0; then = 0; shown = goal(); paint(); state.recheckCover?.(); };
+    const tick = (time) => {
+      frame = 0;
+      const target = goal(), dt = Math.min(100, Math.max(0, time - then));
+      then = time;
+      shown += (target - shown) * (1 - Math.exp(-dt / TAU));
+      if (Math.abs(target - shown) < .003) shown = target;
+      paint();
+      if (shown !== target) frame = requestAnimationFrame(tick);
+      else { then = 0; state.recheckCover?.(); }
+    };
+    const follow = () => {
+      if (!eased()) return;
+      const y = scrollY, jump = Math.abs(y - lastY) > height() * 1.5;
+      lastY = y;
+      if (jump) settle();
+      else if (!frame) { then ||= performance.now(); frame = requestAnimationFrame(tick); }
+    };
+    // Wide and moving: the script eases the fade; narrow (the sky scrolls with its opening) or reduced: CSS alone.
+    const mode = () => {
+      cancelAnimationFrame(frame); frame = 0; then = 0; lastY = scrollY;
+      if (eased()) { root.classList.add("home-sky-eased"); settle(); }
+      else { root.classList.remove("home-sky-eased"); sky.style.removeProperty("opacity"); sky.style.removeProperty("visibility"); }
+    };
+    const media = [wide, matchMedia("(prefers-reduced-motion: reduce)")];
+    addEventListener("scroll", follow, { passive: true });
+    addEventListener("resize", follow, { passive: true });
+    media.forEach((query) => query.addEventListener?.("change", mode));
+    mode();
+    state.skyStop = () => {
+      cancelAnimationFrame(frame);
+      removeEventListener("scroll", follow);
+      removeEventListener("resize", follow);
+      media.forEach((query) => query.removeEventListener?.("change", mode));
+      root.classList.remove("home-sky-eased");
+      sky.style.removeProperty("opacity");
+      sky.style.removeProperty("visibility");
+    };
+  }
   if (!name || driven) return;
   state.edge = new IntersectionObserver(([entry]) => {
     root.dataset.homeOpening = entry.isIntersecting ? "in" : "out";

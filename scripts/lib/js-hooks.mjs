@@ -37,12 +37,12 @@ export const scripts = {
   },
   "public/assets/js/home-path.js": {
     queried: [
-      "#home-name", ".ambient-fx-disabled", ".current-focus-section", ".folio-section__number", ".home-explore",
+      "#home-name", ".ambient-fx-disabled", ".current-focus-section", ".folio-section__number", ".home-explore", ".home-opening",
       ".home-opening__sky", ".home-timeline", ".home-title", ".kicker", ".mads-power-low", ".ui-page-home", "[data-path]",
       "[data-path-part]"
     ],
     created: [
-      "[data-home-opening]", "[data-path]", "[data-path-part]"
+      ".home-sky-eased", "[data-home-opening]", "[data-path]", "[data-path-part]"
     ]
   },
   "public/assets/js/interface-2046.js": {
@@ -232,7 +232,7 @@ export const scripts = {
       "#arrival-skip", "#cosmic-arrival", "[data-home]"
     ],
     created: [
-      ".cosmic-arrival-active", "[data-state]"
+      ".cosmic-arrival-active", ".theme-preloaded-space", "[data-state]", "[data-theme-space]", "[data-theme]"
     ]
   },
   "src/scripts/inline/theme-preload.js": {

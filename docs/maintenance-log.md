@@ -9,19 +9,35 @@ Until 2026-11-30 the agents kept this record in a local handoff note outside the
 ## Now
 
 - Updated: 2026-12-02 by Claude Code.
-- Active editor: Claude Code. Paper Shelf and phone menu released on the owner's "上線" (2026-12-02). Next: the site stays in Space after the entrance (owner, 2026-12-02), then the photo wall once the owner sends photographs. Reserved: the theme and entrance scripts, `src/data/photography.ts` and the photography images.
+- Active editor: Claude Code. The entrance-to-Space and comet rounds released on the owner's "上線" (2026-12-02). Next: the photo wall once the owner sends photographs. Reserved: `src/data/photography.ts` and the photography images.
 - Codex: Home comet tablet fix deployed at `9054a8f` (run 46417035063); three-mission player and header gold trace at `d64f462` (run 46366115344); release batch at 7c31c92 (run 46355733224).
-- Live site: `9054a8f` (run 46417035063), until the Paper Shelf and phone menu release deploys.
+- Live site: `19b11f5` (run 46710241818), on top of `9054a8f`.
 - Stardust phase 1 (built by Codex) was published at the owner's request so that it can be reviewed on the live site.
 - Waiting for the owner:
   - Deferred ideas, not started: Talks & Posters, a favicon, a Japanese edition.
+
+## 2026-12-02 — Claude Code — Home's comet dissolves on a fast scroll
+
+- Did: the owner saw the Home comet vanish when scrolling fast. Measured on the live site: at 150 px a frame its scroll-linked fade went from full to nothing in three frames. Where the sky is fixed (wider than 760 px, motion allowed) home-path.js now eases its opacity toward the scroll's value (200 ms time constant; `html.home-sky-eased` takes the CSS fade off): a fast scroll dissolves it over about half a second, a slow one is followed closely, a jump sets it at once; phones, reduced motion and no script keep the CSS. The lift still follows the scroll. pages/home-opening.css budget raised from 19 to 20 KB for the override (19,803 B; bundle 264,041 B of 266,240). New home-sky-ease.browser; home-scroll-light no longer asks the sky for one opacity per scroll, and its film hands the sky back to the CSS fade (it measures the path). Recorded in ui-invariants.md.
+- Checks, in a separate copy: 757 unit tests (repo), build, site check, CSS lint; home-sky-ease, opening-cover, backdrop-fade, home-comet-tablet, page-width, home-background, arrival-theme and phone-menu pass. home-scroll-light's film fails at scroll 900 (name 6.4 % above, spread 5.8 %) with and without this change and on the live site, the gap Codex noted on 2026-11-30; with those two limits eased the rest passes. home-opening's jump timing failure is as in the round below.
+- Commit: released on the owner's "上線" (2026-12-02), with the entrance round below; SHA and run added after the push.
+- Status: released, deploy to be verified.
+- Next: owner review on the live site; the film's gap at scroll 900 is still open for separate review.
+
+## 2026-12-02 — Claude Code — The entrance leads into Space
+
+- Did: the owner found that a visitor whose saved choice was Light came out of the entrance into Light. Now every entrance leads into Space and saves it: the inline opener switches the page under the opaque dialog when it opens the entrance (before the deferred theme.js reads the choice), and a replay asks theme.js to switch (`mads:set-theme`) as the dialog opens. A switch to Light after the entrance stands for the session; with no entrance the saved choice stays. New arrival-theme.browser; recorded in ui-invariants.md (Theme Behavior). Also fixed the imprint's middle dot in arrival.browser, garbled by Claude Code's own edit in `8ec001e`.
+- Checks, in a separate copy: 757 unit tests (repo), build, site check, CSS lint; arrival-theme, arrival, arrival-focus, arrival-handover, arrival-skip-icon, first-paint and backdrop-fade pass. home-opening fails at "rows reached at a jump show at once" here and against the live site (`19b11f5`) alike, and passes with a longer wait after the jump: a timing failure on this machine, not this change (the test sets the entrance as already played).
+- Commit: released on the owner's "上線" (2026-12-02), with the comet round above; SHA and run added after the push.
+- Status: released, deploy to be verified.
+- Next: the photo wall when the owner sends photographs.
 
 ## 2026-12-02 — Claude Code — Home's open phone menu covered by the comet's sky
 
 - Did: on phones the Home sky reaches 98 px up under the header; with the menu open the header grows in the flow, the reach lands inside the sheet, and the sky (in main, painted later) covered its last lines. Home's header now stays raised above main whether the menu is open or closed (pages/home-opening.css). New phone-menu.browser opens the menu on every page at 390 px, both themes, two heights, and fails if anything of the page paints over an item (it fails on the live site before this fix).
 - Checks, in a separate copy: 756 unit tests (repo), build, site check, CSS lint; phone-menu, home-opening, home-background, shell-light, site-header and every style-snapshot area pass.
-- Commit: released with the Paper Shelf round on the owner's "上線" (2026-12-02); SHA and run added after the push.
-- Status: released, deploy to be verified.
+- Commit: `19b11f5` Shelve twenty papers read and keep Home's open phone menu above the comet sky (with the Paper Shelf round).
+- Status: deployed (run 46710241818); the live stylesheet carries the raised header.
 - Next: the owner decided against rebuilding the phone menu as an overlay sheet; the guard test stays.
 
 ## 2026-11-30 — Codex — Keep the Home comet steady on touch tablets
@@ -37,8 +53,8 @@ Until 2026-11-30 the agents kept this record in a local handoff note outside the
 - Did: added the papers from the owner's literature folder that were not yet shelved, 11 to 31: dolomite structure and formation (Shen 2013, 2014; Németh 2021; Malone 1996; Raudsepp 2022; Liu 2019; Zheng 2021; Kim 2023), CI and Orgueil (Gounelle & Zolensky 2014; Fredriksson & Kerridge 1988; Morlok 2006; Barrat 2012; Tomeoka & Buseck 1988; Lodders 2025; Viennet 2025), Ryugu and Bennu (Ito 2022; Leroux 2024; Imae 2024) and methods (Kogure 2003; Mikouchi 2022). Every bibliographic field from the Crossref record of the DOI; two titles follow the printed paper (noted in the file header). Summaries are literature; no relevance line states a result of the owner's own work. Not added, for want of a Crossref DOI: Reeder & Wenk 1983 and Miser et al. 1987 (American Mineralogist), Kogure et al. 2026 (JaLC DOI only), two LPSC abstracts and a Rigaku Journal course note.
 - Tests: paper-shelf.browser now takes its counts from src/data/papers.ts and holds the phone shelf to a per-paper height budget; style snapshots re-recorded where the shelf grew (collections) and where they were stale since the Returned samples rename and Home's Now: line (shell, research).
 - Checks, in a separate copy: 756 unit tests (repo), build, PPT export (31 papers), site check, CSS lint; paper-shelf, paper-shelf-fallback, research-review, page-width and every style-snapshot area pass. Rechecked on 2026-12-02 with Codex’s `9054a8f` and the phone menu fix together: 756 unit tests, build, PPT export, site check, CSS lint (bundle 263,823 B); phone-menu, home-comet-tablet, paper-shelf, paper-shelf-fallback and home-opening (the last on a second run, a busy-machine failure) pass.
-- Commit: released on the owner’s “上線” (2026-12-02); SHA and run added after the push.
-- Status: released, deploy to be verified.
+- Commit: `19b11f5` Shelve twenty papers read and keep Home's open phone menu above the comet sky.
+- Status: deployed (run 46710241818); the live shelf shows 31 papers.
 - Next: the photo wall, when the owner sends photographs.
 
 ## 2026-11-30 — Codex — Mission close-ups, flyby timing and header transitions
