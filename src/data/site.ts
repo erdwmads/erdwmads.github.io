@@ -137,6 +137,7 @@ export const stylesheets = [
   "src/styles/folio/components/form.css",
   "src/styles/folio/components/frames.css",
   "src/styles/folio/components/header.css",
+  "src/styles/folio/components/brand-mark.css",
   "src/styles/folio/components/footer.css",
   "src/styles/folio/components/continue-reading.css",
   "src/styles/folio/components/fx-dock.css",
@@ -147,13 +148,16 @@ export const stylesheets = [
   "src/styles/folio/components/arrival.css",
   "src/styles/folio/components/research-guide.css",
   "src/styles/folio/components/pathway.css",
+  "src/styles/folio/components/method-figure.css",
   "src/styles/folio/components/comparison.css",
+  "src/styles/folio/components/living-crystal.css",
   "src/styles/folio/components/image-inspector.css",
   "src/styles/folio/components/research-scale.css",
   "src/styles/folio/components/scene.css",
   "src/styles/folio/components/planetary.css",
   "src/styles/folio/components/sample-missions.css",
   "src/styles/folio/components/origins.css",
+  "src/styles/folio/components/accretion.css",
   "src/styles/folio/components/presentation.css",
   "src/styles/folio/components/lightbox.css",
   "src/styles/folio/components/atlas.css",
@@ -205,7 +209,9 @@ const interfaceScript: ScriptSpec = { file: "interface-2046.js", defer: true };
 
 const shellScriptsAfterPage: ScriptSpec[] = [
   { file: "observatory-interactions.js", defer: true },
-  { file: "mineral-interactions.js", defer: true }
+  { file: "mineral-interactions.js", defer: true },
+  // The brand's grain (2026-12-02): its entrance once a session, the extinction sweep on hover and focus.
+  { file: "brand-mark.js", defer: true }
 ];
 
 // legacy-navigation.js runs last, after any inline HTML a page adds.

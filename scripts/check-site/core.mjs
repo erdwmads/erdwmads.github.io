@@ -12,13 +12,14 @@ export default async function checkCore({ root, distDir, publicDir, assetsDir, p
   const expectedFullName = "Ioong Mads Lieu";
   // Retired spellings of the owner's name in any case, joined by spaces, underscores, hyphens, entities or markup:
   // LIU Yong / Lieu Yong forms, Mads Yong Lieu, and "Mads Lieu" without "I." or "Ioong" before it (so Y. Mads Lieu too),
-  // plus Chinese-character forms (built from code points so this file never carries them).
+  // plus Chinese-character forms (built from code points so this file never carries them). The header writes the "I."
+  // with its full stop in the grain's span (I<span class="brand__grain">.</span>, the brand's mark, 2026-12-02).
   const nameGap = "(?:[\\s_-]|&nbsp;|&#160;|<[^>]+>)";
   const staleNamePattern = new RegExp(
     [
       `(?:liu|lieu)${nameGap}*yong`,
       `mads${nameGap}+yong${nameGap}+lieu`,
-      `(?<!\\bI\\.\\s|\\bIoong\\s)\\bmads${nameGap}+lieu\\b`,
+      `(?<!\\bI\\.\\s|\\bIoong\\s|\\bI<span class="brand__grain">\\.</span>\\s)\\bmads${nameGap}+lieu\\b`,
       String.fromCodePoint(0x5289, 0x96cd),
       String.fromCodePoint(0x5218, 0x96cd)
     ].join("|"),

@@ -1,6 +1,7 @@
 // Reading UI (spec §6.3): on phones the navigation sheet holds the links, the Research Log gate, the theme toggle, the
 // one Visual effects panel right after it (FX switch, intensity and coordinates; R3 amended, owner decision E136), with
-// no fixed dock, its links two by two in version 1's 48 px rows while the tagline stays under the name in the bar; the lite ambient field (E103) follows the switch there. Escape closes the sheet and
+// no fixed dock, its links two by two in version 1's 48 px rows, and the tagline on one line at its foot (the bar shows
+// the name and Menu, owner 2026-12-02); the lite ambient field (E103) follows the switch there. Escape closes the sheet and
 // returns focus to Menu. The reading sheet (main's own
 // background below its rise since 2026-11-26) is a static gradient without blur in both themes. Wider windows keep one
 // settings dock; narrowing to a phone moves its panel into the sheet and its focus to Menu, widening moves it back
@@ -35,7 +36,9 @@ try {
   assert.equal(await menu.getAttribute('aria-expanded'), 'true');
   assert.equal(await sheet.locator('.nav a').count(), 7, 'The sheet holds the seven links');
   for (const part of ['.nav-log-gate', '.theme-toggle', '.obs-fx-panel', '.ambient-fx-toggle', '.research-coordinates']) assert.ok(await sheet.locator(part).isVisible(), `The sheet shows ${part}`);
-  assert.ok(await page.locator('.brand > strong + span').isVisible() && !(await sheet.locator('.header-actions__tagline').isVisible()), 'The tagline stays under the name, never twice');
+  // The tagline (owner, 2026-12-02): not in the bar, where it wrapped at 390 px, but quietly at the foot of the sheet.
+  assert.ok(!(await page.locator('.brand > strong + span').isVisible()) && await sheet.locator('.header-actions__tagline').isVisible(), 'The tagline lies in the sheet, never twice');
+  assert.ok(await sheet.evaluate(element => { const items = [...element.children].filter(child => child.getClientRects().length); const last = items.at(-1); return last.matches('.header-actions__tagline') && Math.round(last.getBoundingClientRect().height) <= Math.ceil(parseFloat(getComputedStyle(last).lineHeight) * 1.5); }), 'The tagline is the sheet\'s last item, on one line');
   for (const label of await sheet.locator('.obs-fx-panel label').all()) assert.ok((await label.boundingBox()).height >= 44, 'Intensity choices are at least 44 px');
   // The switch works on a phone: off removes the field, on brings the lite field back.
   await sheet.locator('.ambient-fx-toggle').click();

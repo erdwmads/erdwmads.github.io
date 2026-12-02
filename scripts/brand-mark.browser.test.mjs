@@ -1,0 +1,295 @@
+// The brand's mark (owner, 2026-12-02; "Brand Mark And Favicon" in docs/ui-invariants.md, public/assets/js/brand-mark.js,
+// src/styles/folio/components/brand-mark.css):
+// - at rest, in both themes and all three header layouts, the name reads and is named "I. Mads Lieu" and its full stop
+//   is a gold rhombic grain (4 : 3, a light upper facet over a darker lower one in the accent's hue) between the I and
+//   the M; no cross, no comet, no mask and no running animation; phones show no tagline in the bar;
+// - the entrance plays once a session on the first page: the grain waits off its place from the first frame, flies in
+//   on an arc over the name from beyond its end with a tail of a few striae and two specks, lands on its place, and the
+//   name stays fully readable; a soft navigation and a reload of the session never replay it;
+// - on Home it waits until the entrance dialog has closed;
+// - reduced motion and FX off: no flight and no sweep, the grain rests from the first frame;
+// - hover and keyboard focus sweep a band of at least 40 % brightness across the name once, left to right, with the
+//   cross turning; a touch tap only navigates;
+// - forced colours show the plain period; the SVG, 32 px PNG and touch icons are linked and well formed.
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const browser = await chromium.launch({ headless: true, ...(process.env.EDGE_EXECUTABLE ? { executablePath: process.env.EDGE_EXECUTABLE } : {}) });
+const base = process.env.SITE_TEST_URL || 'http://127.0.0.1:4322';
+const ARRIVAL = 'mads-cosmic-arrival-v1', LANDED = 'mads-brand-landed-v1';
+
+// Runs in the page before any script: the classes and the grain's opacity in the first frame that has the brand.
+function recordFirstFrame() {
+  new MutationObserver((records, observer) => {
+    const grain = document.querySelector('.brand__grain');
+    if (!grain) return;
+    observer.disconnect();
+    requestAnimationFrame(() => { window.__firstFrame = { classes: document.documentElement.className, opacity: getComputedStyle(grain, '::before').opacity }; });
+  }).observe(document, { childList: true, subtree: true });
+  window.__comets = 0;
+  window.__sweeps = 0;
+  new MutationObserver(() => {
+    const comet = document.querySelector('.brand__comet');
+    if (comet && !window.__flight) sampleFlight();
+    if (comet) window.__comets += 1;
+    if (document.querySelector('.brand.is-sweeping')) window.__sweeps += 1;
+  }).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  // From the comet's first frame to its removal: the head's centre, the name's state, then the grain's resting place.
+  function sampleFlight() {
+    const strong = document.querySelector('.brand > strong'), range = document.createRange();
+    range.selectNodeContents(strong);
+    const text = range.getBoundingClientRect();
+    const svg = document.querySelector('.brand__comet svg');
+    const flight = window.__flight = { samples: [], rest: null, done: false, text: { top: text.top, right: text.right, left: text.left, height: text.height },
+      tail: { strokes: svg.querySelectorAll('path[stroke-width]').length, specks: svg.querySelectorAll('circle').length } };
+    const tick = () => {
+      const comet = document.querySelector('.brand__comet'), head = comet?.querySelector('.brand__comet-head'), style = getComputedStyle(strong);
+      if (head) { const box = head.getBoundingClientRect(); flight.samples.push({ x: box.x + box.width / 2, y: box.y + box.height / 2, opacity: style.opacity, mask: style.maskImage, text: strong.textContent }); }
+      else if (comet && !flight.rest) { const box = comet.getBoundingClientRect(); flight.rest = { x: box.x + box.width / 2, y: box.y + box.height / 2, waiting: document.documentElement.classList.contains('brand-waiting'), grain: getComputedStyle(document.querySelector('.brand__grain'), '::before').opacity }; }
+      if (!comet) { flight.done = true; return; }
+      requestAnimationFrame(tick);
+    };
+    tick();
+  }
+}
+
+async function context(options = {}, storage = {}) {
+  const { theme, ...rest } = options;
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...rest });
+  await ctx.addInitScript(({ storage, theme }) => {
+    for (const [key, value] of Object.entries(storage)) sessionStorage.setItem(key, value);
+    if (theme) localStorage.setItem('mads-theme', theme);
+  }, { storage, theme });
+  await ctx.addInitScript(recordFirstFrame);
+  return ctx;
+}
+
+// Runs in the page: the mark at rest.
+function readRest() {
+  const brand = document.querySelector('.brand'), strong = brand.querySelector('strong'), grain = brand.querySelector('.brand__grain');
+  const before = getComputedStyle(grain, '::before'), after = getComputedStyle(grain, '::after');
+  const token = (name) => { const probe = document.createElement('i'); probe.style.color = `var(${name})`; document.body.append(probe); const value = getComputedStyle(probe).color; probe.remove(); return value; };
+  const text = strong.firstChild, range = document.createRange();
+  range.setStart(text, 0); range.setEnd(text, 1);
+  const initial = range.getBoundingClientRect();
+  const tail = grain.nextSibling;
+  range.setStart(tail, 1); range.setEnd(tail, 2);
+  const m = range.getBoundingClientRect(), dot = grain.getBoundingClientRect();
+  const inBrand = document.getAnimations().filter((animation) => { const target = animation.effect?.target; return target && brand.contains(target); });
+  return {
+    name: strong.textContent, stop: grain.textContent, colour: getComputedStyle(grain).color, nameColour: getComputedStyle(strong).color, fill: getComputedStyle(grain).webkitTextFillColor,
+    before: { content: before.content, opacity: before.opacity, clip: before.clipPath, image: before.backgroundImage, width: parseFloat(before.width), height: parseFloat(before.height), transform: before.transform, display: before.display },
+    cross: after.opacity, mask: getComputedStyle(strong).maskImage, comets: document.querySelectorAll('.brand__comet').length, animations: inBrand.length,
+    tokens: { hi: token('--obs-grain-hi'), lo: token('--obs-grain-lo'), accent: token('--obs-accent') },
+    between: dot.left >= initial.right - 1 && dot.right <= m.left + 1, tagline: Boolean(brand.querySelector('strong + span').getClientRects().length),
+    classes: document.documentElement.className
+  };
+}
+
+const rgb = (value) => value.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number);
+const hue = ([r, g, b]) => { const max = Math.max(r, g, b), min = Math.min(r, g, b); if (max === min) return 0; const d = max - min; const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4; return (h * 60 + 360) % 360; };
+const luminance = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+
+try {
+  // At rest: three header layouts, both themes.
+  for (const width of [1440, 1024, 390]) {
+    for (const theme of ['space', 'light']) {
+      const where = `${width} ${theme}`;
+      const ctx = await context({ viewport: { width, height: 800 }, reducedMotion: 'reduce', theme }, { [ARRIVAL]: 'done', [LANDED]: 'done' });
+      const page = await ctx.newPage();
+      await page.goto(`${base}/research.html`, { waitUntil: 'networkidle' });
+      const rest = await page.evaluate(readRest);
+      assert.equal(rest.name, 'I. Mads Lieu', `${where}: the name keeps its full stop in the text`);
+      assert.equal(rest.stop, '.', `${where}: the grain's span holds the period`);
+      assert.equal(rest.fill, 'rgba(0, 0, 0, 0)', `${where}: the period's glyph is not painted under the grain`);
+      assert.equal(rest.colour, rest.nameColour, `${where}: the period keeps the name's colour (contrast, selection, forced colours)`);
+      // The browser's own accessible name (Playwright's model puts a space where the grain's positioned layers sit,
+      // as it does for any block-level pseudo-element, so the guards compare like with like; assistive technology
+      // reads the browser's).
+      const cdp = await ctx.newCDPSession(page);
+      const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+      const names = nodes.filter((node) => node.role?.value === 'link' && /Mads/.test(node.name?.value || '')).map((node) => node.name.value.replace(/\s+/g, ' ').trim());
+      assert.deepEqual(names, [width > 760 ? 'I. Mads Lieu Astromineralogy · Planetology · Meteoritics , home' : 'I. Mads Lieu , home'], `${where}: the brand is named by its visible text, full stop included`);
+      assert.equal(rest.before.opacity, '1', `${where}: the grain rests on its place`);
+      assert.match(rest.before.clip, /polygon\(50% 0(px|%)?, 100% 50%, 50% 100%, 0(px|%)? 50%\)/, `${where}: the grain is a rhomb`);
+      assert.ok(Math.abs(rest.before.width / rest.before.height - 4 / 3) < .06, `${where}: 4 : 3 across its diagonals, a rhomb rather than a dash (${rest.before.width} x ${rest.before.height})`);
+      assert.ok(rest.before.image.includes(rest.tokens.hi) && rest.before.image.includes(rest.tokens.lo), `${where}: the grain's facets take the grain tokens: ${rest.before.image}`);
+      for (const facet of ['hi', 'lo']) assert.ok(Math.abs(hue(rgb(rest.tokens[facet])) - hue(rgb(rest.tokens.accent))) < 6, `${where}: the ${facet} facet keeps the accent's hue`);
+      assert.ok(luminance(rgb(rest.tokens.hi)) > luminance(rgb(rest.tokens.lo)) + 40, `${where}: a light upper facet over a darker lower one`);
+      assert.notEqual(rest.before.transform, 'none', `${where}: the grain is turned as a crystal`);
+      assert.ok(rest.between, `${where}: the grain sits between the I and the M`);
+      assert.equal(rest.cross, '0', `${where}: no cross at rest`);
+      assert.equal(rest.mask, 'none', `${where}: no mask at rest`);
+      assert.equal(rest.comets, 0, `${where}: no comet at rest`);
+      assert.equal(rest.animations, 0, `${where}: nothing in the brand animates at rest`);
+      assert.doesNotMatch(rest.classes, /brand-(landing|waiting)/, `${where}: the entrance has played`);
+      assert.equal(rest.tagline, width > 760, `${where}: the tagline stands under the name above 760 px only`);
+      if (width <= 760) {
+        assert.equal(await page.locator('.header-actions__tagline').isVisible(), false, `${where}: the sheet's tagline waits in the closed sheet`);
+        await page.locator('[data-nav-toggle]').click();
+        assert.equal(await page.locator('.header-actions__tagline').isVisible(), true, `${where}: the open sheet carries the tagline`);
+      }
+      await ctx.close();
+    }
+  }
+  console.log('PASS rest: the grain as the full stop at three layouts in both themes, nothing animating');
+
+  // The entrance: once, on the first page, from the first frame to the landing.
+  {
+    const ctx = await context({ reducedMotion: 'no-preference' }, { [ARRIVAL]: 'done' });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto(`${base}/research.html`);
+    await page.waitForFunction(() => window.__firstFrame);
+    const first = await page.evaluate(() => window.__firstFrame);
+    assert.match(first.classes, /\bbrand-(landing|waiting)\b/, 'the grain waits from the first frame');
+    assert.equal(first.opacity, '0', 'the grain is not on its place before it lands');
+    await page.waitForFunction(() => window.__flight?.done, null, { timeout: 8000 });
+    const flight = await page.evaluate(() => window.__flight);
+    assert.ok(flight.samples.length >= 10, `the flight is drawn over many frames (${flight.samples.length})`);
+    const [start, end] = [flight.samples[0], flight.samples.at(-1)];
+    assert.ok(start.x > flight.text.right - flight.text.height * .3, `it comes from beyond the end of the name (${start.x} vs ${flight.text.right})`);
+    assert.ok(Math.min(...flight.samples.map((sample) => sample.y)) < flight.text.top, 'it arcs over the name');
+    assert.ok(flight.rest && Math.hypot(end.x - flight.rest.x, end.y - flight.rest.y) < 1.5, `it lands on the full stop's place (${JSON.stringify([end, flight.rest])})`);
+    assert.equal(flight.rest.waiting, false, 'the grain is back on its place when the comet lands');
+    assert.equal(flight.rest.grain, '1', 'the resting grain shows from the landing');
+    assert.ok(flight.samples.every((sample) => sample.opacity === '1' && sample.mask === 'none' && sample.text === 'I. Mads Lieu'), 'the name stays whole and fully readable throughout');
+    assert.deepEqual(flight.tail, { strokes: 4, specks: 2 }, 'a bright trail, three striae and two specks');
+    assert.equal(await page.evaluate((key) => sessionStorage.getItem(key), LANDED), 'done');
+    const after = await page.evaluate(readRest);
+    assert.equal(after.comets, 0, 'the comet is gone after the landing');
+    assert.equal(after.animations, 0, 'nothing animates after the landing');
+    assert.doesNotMatch(after.classes, /brand-(landing|waiting)/);
+    // A soft navigation and a reload in the same session never replay it.
+    await page.evaluate(() => { window.__comets = 0; });
+    await page.locator('.site-header a[href="cv.html"]').click();
+    await page.waitForURL('**/cv.html');
+    await page.waitForTimeout(1500);
+    assert.equal(await page.evaluate(() => window.__comets), 0, 'no flight after a soft navigation');
+    await page.reload();
+    await page.waitForFunction(() => window.__firstFrame);
+    assert.doesNotMatch((await page.evaluate(() => window.__firstFrame)).classes, /brand-(landing|waiting)/, 'a reload of the session shows the grain at rest from the first frame');
+    await page.waitForTimeout(1500);
+    assert.equal(await page.evaluate(() => window.__comets), 0, 'no flight after a reload of the session');
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+  console.log('PASS entrance: waits from the first frame, arcs over the readable name with its tail, lands, never replays');
+
+  // Home: the flight waits for the entrance dialog to close.
+  {
+    const ctx = await context({ reducedMotion: 'no-preference' });
+    const page = await ctx.newPage();
+    await page.goto(`${base}/index.html`);
+    await page.waitForFunction(() => document.documentElement.classList.contains('cosmic-arrival-active'));
+    await page.waitForTimeout(900);
+    assert.equal(await page.evaluate(() => window.__comets), 0, 'no flight while the entrance dialog is open');
+    assert.match(await page.evaluate(() => document.documentElement.className), /\bbrand-(landing|waiting)\b/, 'the grain waits under the dialog');
+    await page.locator('#arrival-skip').click();
+    await page.waitForFunction(() => !document.documentElement.classList.contains('cosmic-arrival-active'));
+    await page.waitForSelector('.brand__comet', { state: 'attached', timeout: 4000 });
+    await page.waitForFunction(() => !document.querySelector('.brand__comet') && !/brand-(landing|waiting)/.test(document.documentElement.className), null, { timeout: 5000 });
+    await ctx.close();
+  }
+  console.log('PASS Home: the flight starts once the entrance dialog has closed');
+
+  // Reduced motion and FX off: the grain rests from the first frame, no flight, no sweep.
+  for (const [label, options, fx] of [['reduced motion', { reducedMotion: 'reduce' }, null], ['FX off', { reducedMotion: 'no-preference' }, '0']]) {
+    const ctx = await context(options, { [ARRIVAL]: 'done' });
+    if (fx) await ctx.addInitScript((fx) => localStorage.setItem('madsAmbientFxEnabled', fx), fx);
+    const page = await ctx.newPage();
+    await page.goto(`${base}/research.html`);
+    await page.waitForFunction(() => window.__firstFrame);
+    const first = await page.evaluate(() => window.__firstFrame);
+    assert.doesNotMatch(first.classes, /brand-(landing|waiting)/, `${label}: no waiting state`);
+    assert.equal(first.opacity, '1', `${label}: the grain rests from the first frame`);
+    await page.waitForTimeout(1500);
+    await page.hover('.brand > strong');
+    await page.waitForTimeout(300);
+    assert.deepEqual(await page.evaluate(() => [window.__comets, window.__sweeps]), [0, 0], `${label}: no flight and no sweep`);
+    await ctx.close();
+  }
+  console.log('PASS quiet: reduced motion and FX off rest the grain without flight or sweep');
+
+  // The extinction sweep: hover and keyboard focus, both themes; a touch tap only navigates.
+  for (const theme of ['space', 'light']) {
+    const ctx = await context({ reducedMotion: 'no-preference', theme }, { [ARRIVAL]: 'done', [LANDED]: 'done' });
+    const page = await ctx.newPage();
+    await page.goto(`${base}/research.html`, { waitUntil: 'networkidle' });
+    const colour = await page.locator('.brand > strong').evaluate((element) => getComputedStyle(element).color);
+    await page.hover('.brand > strong');
+    const sweep = await page.evaluate(() => new Promise((resolve) => {
+      const strong = document.querySelector('.brand > strong'), grain = document.querySelector('.brand__grain'), samples = [];
+      const started = performance.now();
+      const tick = () => {
+        const style = getComputedStyle(strong);
+        samples.push({ sweeping: document.querySelector('.brand').classList.contains('is-sweeping'), mask: style.maskImage, position: parseFloat(style.maskPosition), colour: style.color, cross: Number(getComputedStyle(grain, '::after').opacity) });
+        if (performance.now() - started > 2600) resolve(samples); else requestAnimationFrame(tick);
+      };
+      tick();
+    }));
+    const live = sweep.filter((sample) => sample.sweeping);
+    assert.ok(live.length > 10, `${theme}: hovering sweeps the name`);
+    const alphas = (live[0].mask.match(/rgba\(0, 0, 0, ([\d.]+)\)/g) || []).map((value) => Number(value.match(/([\d.]+)\)$/)[1]));
+    assert.ok(alphas.length && Math.min(...alphas) >= .35, `${theme}: the band keeps at least 40 % of the name's brightness (${live[0].mask})`);
+    assert.ok(live.every((sample) => sample.colour === colour), `${theme}: one hue: the name's colour never changes`);
+    assert.ok(live[0].position > live.at(-1).position + 50, `${theme}: the band crosses left to right (${live[0].position}% to ${live.at(-1).position}%)`);
+    assert.ok(Math.max(...live.map((sample) => sample.cross)) > .3, `${theme}: the hairline cross turns over the grain`);
+    assert.equal(sweep.at(-1).sweeping, false, `${theme}: the sweep runs once and the name returns to full brightness`);
+    assert.equal(sweep.at(-1).mask, 'none');
+    // Keyboard focus sweeps too.
+    await page.mouse.move(700, 600);
+    await page.evaluate(() => { document.activeElement?.blur(); window.__sweeps = 0; });
+    await page.keyboard.press('Tab');
+    for (let i = 0; i < 4 && !(await page.evaluate(() => document.activeElement?.matches('.brand'))); i++) await page.keyboard.press('Tab');
+    assert.ok(await page.evaluate(() => document.activeElement?.matches('.brand')), `${theme}: the brand takes keyboard focus`);
+    await page.waitForTimeout(120);
+    assert.ok(await page.evaluate(() => window.__sweeps > 0), `${theme}: keyboard focus sweeps the name`);
+    await ctx.close();
+  }
+  {
+    const ctx = await context({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'no-preference' }, { [ARRIVAL]: 'done', [LANDED]: 'done' });
+    const page = await ctx.newPage();
+    await page.goto(`${base}/research.html`, { waitUntil: 'networkidle' });
+    await page.locator('.brand').tap();
+    await page.waitForURL('**/index.html');
+    assert.equal(await page.evaluate(() => window.__sweeps), 0, 'a tap navigates home without a sweep');
+    await ctx.close();
+  }
+  console.log('PASS sweep: hover and focus, a band of at least 40 %, one hue, left to right, once; a tap only navigates');
+
+  // Forced colours and the icons.
+  {
+    const ctx = await context({ forcedColors: 'active', reducedMotion: 'reduce' }, { [ARRIVAL]: 'done', [LANDED]: 'done' });
+    const page = await ctx.newPage();
+    await page.goto(`${base}/research.html`, { waitUntil: 'networkidle' });
+    const forced = await page.evaluate(readRest);
+    assert.equal(forced.before.display, 'none', 'forced colours draw no grain');
+    assert.notEqual(forced.fill, 'rgba(0, 0, 0, 0)', 'forced colours paint the period itself');
+    const icons = await page.evaluate(() => [...document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]')].map((link) => ({ rel: link.rel, type: link.type, sizes: link.getAttribute('sizes'), href: link.href })));
+    const svgIcon = icons.find((icon) => icon.type === 'image/svg+xml');
+    const pngIcon = icons.find((icon) => icon.sizes === '32x32');
+    const touchIcon = icons.find((icon) => icon.rel === 'apple-touch-icon');
+    assert.ok(svgIcon && pngIcon && touchIcon, `the SVG, 32 px and touch icons are linked: ${JSON.stringify(icons)}`);
+    const svg = await page.request.get(svgIcon.href);
+    assert.equal(svg.status(), 200);
+    const svgText = await svg.text();
+    assert.match(svgText, /rotate\(-18 16 16\)/, 'the favicon turns its grain as the header does');
+    assert.match(svgText, /prefers-color-scheme:dark/, 'the favicon follows a dark tab strip');
+    assert.equal((svgText.match(/class="[hl]"/g) || []).length, 2, 'two facets');
+    for (const [icon, size] of [[pngIcon, 32], [touchIcon, 180]]) {
+      const body = await (await page.request.get(icon.href)).body();
+      assert.equal(body.subarray(1, 4).toString(), 'PNG', `${icon.href} is a PNG`);
+      assert.deepEqual([body.readUInt32BE(16), body.readUInt32BE(20)], [size, size], `${icon.href} is ${size} px`);
+    }
+    const ico = await (await page.request.get(`${base}/favicon.ico`)).body();
+    assert.deepEqual([...ico.subarray(0, 4)], [0, 0, 1, 0], '/favicon.ico is an icon file');
+    await ctx.close();
+  }
+  console.log('PASS forced colours show the period; the SVG, 32 px PNG, touch and ICO icons are well formed');
+} finally {
+  await browser.close();
+}

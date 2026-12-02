@@ -1,0 +1,134 @@
+/* @owner WP4 · @budget 3.5KB · @important 0 · The accretion at the opening of Origins (.accretion) */
+/* An illustration with a museum caption (2026-12-02): a small stage where fine gold dust settles into a small body
+   (src/scripts/origins-study/accretion.js draws the dust on the canvas; the resting body is the SVG under it, in the
+   theme's own colours), its name in the gold label capitals and "Illustration · not a measurement" under it. No frame.
+   Its place in the intro: pages/origins.css. */
+.accretion {
+  display: grid;
+  align-content: start;
+  gap: var(--ed-space-2);
+  width: 9rem;
+  max-width: 100%;
+  margin: 0;
+}
+
+.accretion__stage {
+  position: relative;
+  aspect-ratio: 144 / 64;
+}
+
+.accretion__art,
+.accretion__dust {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.accretion__art {
+  overflow: visible;
+  filter: drop-shadow(0 0 6px var(--obs-gold-glow));
+}
+
+.accretion__dust {
+  pointer-events: none;
+}
+
+.accretion__lit {
+  stop-color: var(--obs-art-lift);
+}
+
+/* The body's ground lets a little of the page through, so it stays a fine drawing in both themes. */
+.accretion__mid {
+  stop-color: var(--obs-accent);
+  stop-opacity: .8;
+}
+
+.accretion__clear,
+.accretion__dark {
+  stop-color: var(--obs-art-shade);
+}
+
+.accretion__clear {
+  stop-opacity: 0;
+}
+
+.accretion__speck {
+  fill: var(--obs-art-sheen);
+  opacity: .55;
+}
+
+.accretion__caption {
+  display: grid;
+  gap: 2px;
+  font-size: var(--ed-label);
+  line-height: 1.45;
+}
+
+.accretion__name {
+  color: var(--obs-accent);
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-track);
+  text-transform: uppercase;
+}
+
+.accretion__note {
+  color: var(--obs-muted);
+}
+
+/* With a script and motion the body waits unseen until accretion.js takes it over and gathers it from dust, so it is
+   never seen whole first; should the script never run, it shows by itself at 8 s. */
+@keyframes accretion-let-go {
+  to {
+    opacity: 1;
+  }
+}
+
+@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  :where(html:not(.ambient-fx-disabled)) .accretion:not([data-accretion="waiting"], [data-accretion="gathering"], [data-accretion="rest"]) .accretion__art {
+    opacity: 0;
+    animation: accretion-let-go 1ms 8s both;
+  }
+}
+
+/* From 761 px its words lie on a small feathered pool, as the plate captions there (components/masthead.css): to 1199 px
+   on Scientific context's row at the text column's end, from 1200 px in the masthead's right column (pages/origins.css). */
+@media (min-width: 761px) {
+  .masthead .accretion__caption {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .masthead .accretion__caption::after {
+    content: "";
+    position: absolute;
+    inset: -14px -28px;
+    z-index: -1;
+    background: var(--obs-pool-shade-note);
+    mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent), linear-gradient(transparent, #000 14px, #000 calc(100% - 14px), transparent);
+    mask-composite: intersect;
+    pointer-events: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .accretion {
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    align-items: end;
+    gap: var(--ed-space-4);
+    width: auto;
+    margin-block-start: var(--ed-space-2);
+  }
+}
+
+@media (forced-colors: active), print {
+  .accretion__art {
+    filter: none;
+  }
+
+  .masthead .accretion__caption::after {
+    display: none;
+  }
+}

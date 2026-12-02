@@ -1,5 +1,5 @@
 // Style contract, shell (WP2): the non-visual mechanics of the header, the FX layers, Interface 2046 and the entrance
-// (inventory §4), as written in components/{header,fx-dock,ambient,interface-2046,mineral-fx,arrival,footer}.css, and
+// (inventory §4), as written in components/{header,brand-mark,fx-dock,ambient,interface-2046,mineral-fx,arrival,footer}.css, and
 // the script edits of spec §3.4 that the stylesheets depend on. Global states are written in :where(), so the rows that
 // name them match by pattern.
 import assert from "node:assert/strict";
@@ -490,6 +490,23 @@ export const contract = [
         const glowing = cssRules(read(`src/styles/folio/${file}`)).filter((entry) => entry.declarations.some((declaration) => declaration.property === "text-shadow" && declaration.value !== "none"));
         for (const entry of glowing) assert.ok(entry.selectors.every((selector) => allowed.includes(selector)), `${file}: ${entry.selectors.join(", ")} gives text a glow`);
       }
+    }
+  },
+  {
+    name: "the brand's mark (2026-12-02): the period stays in the text in the name's colour, its glyph unpainted under the rhombic grain; the grain waits only while the entrance is pending, with an 8 s fallback; the sweep runs only with motion allowed and keeps 40 % of the name; forced colours show the period; phones carry the tagline in the sheet, not the bar",
+    has: [
+      rule(".brand__grain", "-webkit-text-fill-color: transparent", "text-shadow: none", { media: null }),
+      rule(".brand__grain", "-webkit-text-fill-color: currentColor", { media: "(forced-colors: active)" }),
+      rule(".brand__grain::before", "clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%)", "transform: rotate(-18deg)", { media: null }),
+      rule(".brand__grain::before", "animation: brand-wait 8s step-end", { media: null }),
+      rule(".brand.is-sweeping > strong", "animation: brand-extinction 1.7s ease-in-out both", { media: "(prefers-reduced-motion: no-preference)" }),
+      rule(".brand__comet", "display: none", { media: "(forced-colors: active)" }),
+      rule(".brand > strong + span", "display: none", { media: phoneMedia }),
+      rule(".header-actions__tagline", "display: block", { media: phoneMedia })
+    ],
+    lacks: [rule(".brand.is-sweeping > strong", "animation: brand-extinction 1.7s ease-in-out both", { media: null })],
+    check(source) {
+      assert.match(source, /linear-gradient\(90deg, #000 40%, rgb\(0 0 0 \/ \.4\) 47% 53%, #000 60%\)/, "the extinction band keeps 40 % of the name's brightness");
     }
   },
   {

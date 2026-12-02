@@ -21,6 +21,10 @@ test('only the features whose root element is on the page are imported', () => {
   assert.deepEqual(run(new Set()).imports, [], 'Contact and CV import no 3D feature');
   assert.deepEqual(run(new Set(['[data-planetary-explorer]', '[data-sample-missions]', '[data-image-inspector]'])).imports, ['./planetary-explorer.js', './sample-missions/loader.js', './image-inspector.js']);
   assert.deepEqual(run(new Set(['.origins-study'])).imports, ['./origins-study/loader.js']);
+  assert.deepEqual(run(new Set(['[data-method-illustration]'])).imports, ['./method-illustrations.js'], 'Research alone loads the method illustrations');
+  // The drawn illustrations (2026-12-02): Home's living crystal, the Origins opening's accretion beside its scene.
+  assert.deepEqual(run(new Set(['[data-living-crystal]'])).imports, ['./living-crystal/crystal.js']);
+  assert.deepEqual(run(new Set(['.origins-study', '[data-accretion]'])).imports, ['./origins-study/loader.js', './origins-study/accretion.js']);
 });
 
 test('soft navigation imports a feature the first time its page appears, and only once', () => {

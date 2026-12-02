@@ -1,0 +1,23 @@
+---
+// The living crystal beside Current Focus on Home (2026-12-02): a cleavage rhomb of dolomite in fine gold edges, with a
+// museum caption that names it and says it is an illustration. This file writes the resting drawing (the edges seen,
+// the hidden ones dashed), which is what shows without JavaScript; src/scripts/living-crystal/crystal.js (loaded by
+// src/scripts/feature-loader.js on [data-living-crystal]) takes it over: it assembles once when seen, parts on its twin
+// plane on hover, a tap or keyboard focus in Current Focus, and lets the light follow a fine pointer. Geometry:
+// src/scripts/living-crystal/geometry.js. Styles: src/styles/folio/components/living-crystal.css.
+import { FRAME, restingDrawing } from '../scripts/living-crystal/geometry.js';
+
+const still = restingDrawing();
+const n = (x: number) => x.toFixed(2);
+const viewBox = `${FRAME.x} ${FRAME.y} ${FRAME.w} ${FRAME.h}`;
+---
+<figure class="living-crystal" data-living-crystal>
+  <svg class="living-crystal__art" viewBox={viewBox} width={FRAME.w * 1.25} height={FRAME.h * 1.25} role="img" aria-label="Drawing of a cleavage rhomb of dolomite, an elongated rhombohedral fragment">
+    <defs><filter id="living-crystal-soft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.2" /></filter></defs>
+    <g class="living-crystal__still" fill="none" stroke-linecap="round">
+      {still.edges.filter((edge) => !edge.visible).map((edge) => <line class="living-crystal__hidden" x1={n(edge.a[0])} y1={n(edge.a[1])} x2={n(edge.b[0])} y2={n(edge.b[1])} />)}
+      {still.edges.filter((edge) => edge.visible).map((edge) => <line class="living-crystal__edge" x1={n(edge.a[0])} y1={n(edge.a[1])} x2={n(edge.b[0])} y2={n(edge.b[1])} />)}
+    </g>
+  </svg>
+  <figcaption class="living-crystal__caption"><span class="living-crystal__name">Dolomite · cleavage rhomb</span><span class="living-crystal__note">Illustration · not a measurement</span></figcaption>
+</figure>

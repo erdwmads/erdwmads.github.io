@@ -94,6 +94,32 @@ test('a second run replaces the first controller and leaves the navigation ready
   assert.equal(header.isOpen(), false);
 });
 
+// The brand's entrance (brand-mark.js, 2026-12-02) is decided here, before the first paint: html.brand-landing only
+// when it has not played this session, FX is not stored as off and motion is allowed; a storage error leaves it off.
+function brandLanding({ landed = null, fx = null, reduced = false, storageThrows = false } = {}) {
+  const classes = new Set();
+  const element = { setAttribute() {}, removeAttribute() {}, classList: { add: (name) => classes.add(name), contains: (name) => classes.has(name), remove: (name) => classes.delete(name), toggle() {} } };
+  const storage = (values) => ({ getItem: (key) => { if (storageThrows) throw new Error('blocked'); return values[key] ?? null; } });
+  const context = vm.createContext({
+    document: { documentElement: element, querySelector: () => null, addEventListener() {} },
+    window: { matchMedia: (query) => ({ matches: reduced && /reduce/.test(query) }) },
+    sessionStorage: storage({ 'mads-brand-landed-v1': landed }),
+    localStorage: storage({ madsAmbientFxEnabled: fx }),
+    AbortController
+  });
+  vm.runInContext(source, context);
+  return classes.has('brand-landing');
+}
+
+test('the brand entrance waits before the first paint only when it will play', () => {
+  assert.equal(brandLanding(), true, 'first page of the session');
+  assert.equal(brandLanding({ fx: '1' }), true, 'FX stored as on');
+  assert.equal(brandLanding({ landed: 'done' }), false, 'already played this session');
+  assert.equal(brandLanding({ fx: '0' }), false, 'FX stored as off');
+  assert.equal(brandLanding({ reduced: true }), false, 'reduced motion');
+  assert.equal(brandLanding({ storageThrows: true }), false, 'storage blocked');
+});
+
 test('the header controller is inlined right after the header and runs once per page load', () => {
   const shell = readShell();
   assert.match(shell, /import siteHeaderSource from "\.\.\/\.\.\/public\/assets\/js\/site-header\.js\?raw";/);

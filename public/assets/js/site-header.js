@@ -6,6 +6,13 @@
   const signal = controller.signal;
   window.__madsSiteHeaderAbort = controller;
 
+  // The brand's entrance (brand-mark.js) plays once a session, with FX on and motion allowed. Decided here, before the
+  // first paint, so the grain waits off its place instead of showing and then leaving it.
+  try {
+    if (sessionStorage.getItem("mads-brand-landed-v1") !== "done" && localStorage.getItem("madsAmbientFxEnabled") !== "0" &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("brand-landing");
+  } catch {}
+
   const toggle = document.querySelector("[data-nav-toggle]");
   const navigation = document.querySelector("[data-mobile-nav]");
   if (!toggle || !navigation) return;

@@ -1,10 +1,10 @@
-/* @owner WP2 · @budget 18.5KB · @important 0 · Site header: brand, navigation words, Research Log gate and theme as text controls, their pools on the band, menu button, phone sheet, data-nav-ready fallback */
+/* @owner WP2 · @budget 19KB · @important 0 · Site header: brand, navigation words, Research Log gate and theme as text controls, their pools on the band, menu button, phone sheet, data-nav-ready fallback */
 /* Version 1's header layout (owner, 2026-11-25), in the lab site's language (2026-11-26: no pill group, card or boxed
    buttons): the Georgia name over its tagline, the links as words on the band, the Research Log gate and the theme
    button as text controls over their beam, each text cluster on a soft pool so the band's planets never sit behind
    the words (the band keeps its strength in the gaps). Bands: one 108 px row from 1200 px, two rows (brand, gate and
-   button over the links, 119 px) from 761 px, both plus the hairline as --header-clearance; on phones the brand and
-   tagline beside the Menu control, the actions opening as a sheet in the page flow (site-header.js). From 761 x 600 px
+   button over the links, 119 px) from 761 px, both plus the hairline as --header-clearance; on phones the name beside
+   the Menu control, the actions (the tagline at their foot) opening as a sheet in the page flow. From 761 x 600 px
    the header floats (owner, 2026-11-18): sticky, on the band of components/backdrop.css. Phones, short windows and
    forced colours keep it in the flow on a translucent surface, with the old site's glow below it and its steel line
    inside the bottom edge (the band carries both where it floats). */
@@ -457,10 +457,10 @@ html[data-home-opening="in"] .ui-page-home .site-header::after {
   }
 }
 
-/* Phones: version 1's bar: the brand over its tagline beside the Menu control (the word and the three lines over the
-   beam; open, a brass beam); open (html.mobile-nav-open), the sheet in the page flow under a fading line: the links two
-   by two, each row on a fading foot, the gate and the theme button side by side as text controls, then the effects
-   panel. No box. */
+/* Phones: the name beside the Menu control (the word and the three lines over the beam; open, a brass beam); open
+   (html.mobile-nav-open), the sheet in the page flow under a fading line: the links two by two, each row on a fading
+   foot, the gate and the theme button side by side as text controls, the effects panel, then the tagline, quiet, at
+   the foot (owner, 2026-12-02: under the name it wrapped at 390 px). No box. */
 @media (max-width: 760px) {
   .header-inner {
     flex-wrap: nowrap;
@@ -476,7 +476,15 @@ html[data-home-opening="in"] .ui-page-home .site-header::after {
   }
 
   .brand > strong + span {
+    display: none;
+  }
+
+  .header-actions__tagline {
+    display: block;
+    margin: var(--ed-space-5) 0 0;
+    color: var(--obs-muted);
     font-size: var(--ed-label);
+    letter-spacing: .02em;
   }
 
   .nav-toggle {

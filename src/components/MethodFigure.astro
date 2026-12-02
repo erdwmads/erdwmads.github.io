@@ -1,0 +1,82 @@
+---
+// A method illustration in the Analytical Pathway (Research, variant "full"; 2026-12-02): beside the EBSD step a
+// Kikuchi pattern, beside the single-grain XRD step a reciprocal-lattice section, each with a museum caption that
+// names it an illustration, not a measurement, and one line on what the method shows. The drawing is complete in the
+// markup (geometry: ./method-figure.js), so it stands without a script, in print and under reduced motion;
+// src/scripts/method-illustrations.js (loaded by src/scripts/feature-loader.js) plays it once when it comes into view
+// and again under a hovering pointer or when its step takes the focus. Styles: components/method-figure.css. The
+// corner brackets are the mark of an illustrative model, as on the model plates and in the key to the marks.
+import Marker from "./Marker.astro";
+import { illustrationKinds, kikuchiPattern, modelBrackets, reciprocalLattice, reticle } from "./method-figure.js";
+
+interface Props {
+  kind: "kikuchi" | "reciprocal-lattice";
+  caption: string;
+}
+
+const { kind, caption } = Astro.props;
+if (!illustrationKinds.includes(kind)) throw new Error(`MethodFigure: unknown kind "${kind}"; use ${illustrationKinds.join(" or ")}`);
+const id = `method-figure-${kind}`;
+const kikuchi = kind === "kikuchi" ? kikuchiPattern() : undefined;
+const lattice = kind === "reciprocal-lattice" ? reciprocalLattice() : undefined;
+const label = kikuchi
+  ? "Illustration of an electron backscatter diffraction pattern: Kikuchi bands on a round screen, crossing at zone axes."
+  : "Illustration of a single-grain diffraction pattern: strong and faint reflections around the direct beam, beside one arc of a powder ring.";
+---
+<figure class="method-figure" data-method-illustration={kind}>
+  <svg class="method-figure__art" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label={label} focusable="false" fill="none" stroke-width="1">
+    <path d={modelBrackets} stroke="currentColor" opacity=".5" />
+    {kikuchi && (
+      <Fragment>
+        <defs>
+          <radialGradient id={`${id}-feather`}><stop offset=".78" stop-opacity="1" /><stop offset="1" stop-opacity="0" /></radialGradient>
+          <mask id={`${id}-screen`} mask-type="alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120">
+            <circle class="method-figure__turn" data-illus-reveal cx="60" cy="60" r={kikuchi.radius + 2} fill={`url(#${id}-feather)`} />
+          </mask>
+        </defs>
+        <circle class="method-figure__screen method-figure__live" data-illus-screen cx="60" cy="60" r={kikuchi.radius} />
+        <g class="method-figure__live" mask={`url(#${id}-screen)`}>
+          <g class="method-figure__turn" data-illus-tilt stroke="currentColor">
+            {kikuchi.bands.map((band) => (
+              <path class="method-figure__band" d={band.path} fill-opacity={band.fill} stroke-opacity={band.edge} />
+            ))}
+            {kikuchi.zones.map((zone) => (
+              <circle class="method-figure__point" data-illus-reach={zone.reach} cx={zone.cx} cy={zone.cy} r={zone.r} stroke="none" />
+            ))}
+          </g>
+        </g>
+        <circle cx="60" cy="60" r={kikuchi.radius} stroke="currentColor" opacity=".28" />
+        <circle class="method-figure__turn" data-illus-front cx="60" cy="60" r={kikuchi.radius} stroke="currentColor" opacity="0" />
+      </Fragment>
+    )}
+    {lattice && (
+      <Fragment>
+        <defs>
+          <radialGradient id={`${id}-halo`}><stop class="method-figure__halo" offset="0" /><stop class="method-figure__halo" offset="1" stop-opacity="0" /></radialGradient>
+        </defs>
+        <g class="method-figure__live" data-illus-powder stroke="currentColor">
+          {lattice.arc.map((segment) => <path d={segment.d} opacity={segment.o} />)}
+          {lattice.grains.map((grain) => <circle cx={grain.cx} cy={grain.cy} r={grain.r} fill="currentColor" stroke="none" opacity={grain.o} />)}
+        </g>
+        <path class="method-figure__live" data-illus-reticle d={reticle} stroke="currentColor" opacity=".6" />
+        <g class="method-figure__turn method-figure__live" data-illus-net>
+          {lattice.faint.map((group) => (
+            <g class="method-figure__faint" data-illus-at={group.at} data-illus-faint opacity=".72">
+              {group.spots.map((spot) => <circle cx={spot.cx} cy={spot.cy} r={spot.r} fill-opacity={spot.o} />)}
+            </g>
+          ))}
+          {lattice.strong.map((group) => (
+            <g data-illus-at={group.at}>
+              <g fill={`url(#${id}-halo)`}>{group.spots.map((spot) => <circle cx={spot.cx} cy={spot.cy} r={spot.halo} />)}</g>
+              <g class="method-figure__spot" stroke="currentColor">{group.spots.map((spot) => <circle cx={spot.cx} cy={spot.cy} r={spot.r} opacity={spot.o} />)}</g>
+            </g>
+          ))}
+        </g>
+      </Fragment>
+    )}
+  </svg>
+  <figcaption class="method-figure__caption">
+    <span class="method-figure__tag"><Marker kind="evidence" value="model" /><span>Illustration&nbsp;· not&nbsp;a&nbsp;measurement</span></span>
+    <span>{caption}</span>
+  </figcaption>
+</figure>

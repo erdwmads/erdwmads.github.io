@@ -6,7 +6,12 @@ const features = [
   ['[data-planetary-explorer]', () => import('./planetary-explorer.js')],
   ['.origins-study', () => import('./origins-study/loader.js')],
   ['[data-sample-missions]', () => import('./sample-missions/loader.js')],
-  ['[data-image-inspector]', () => import('./image-inspector.js')]
+  ['[data-image-inspector]', () => import('./image-inspector.js')],
+  // Not heavy, but only Research's Analytical Pathway carries the method illustrations.
+  ['[data-method-illustration]', () => import('./method-illustrations.js')],
+  // The two drawn illustrations (2026-12-02): Home's living crystal and the Origins opening's accretion.
+  ['[data-living-crystal]', () => import('./living-crystal/crystal.js')],
+  ['[data-accretion]', () => import('./origins-study/accretion.js')]
 ];
 const requested = new Set();
 

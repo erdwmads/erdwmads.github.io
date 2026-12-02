@@ -390,14 +390,14 @@
   window.addEventListener('mads:soft-nav-start', ({ detail }) => {
     stopEffects();
     closeAtlas();
-    if (detail.headerLink) runCleavage(detail.headerLink);
+    if (detail?.headerLink) runCleavage(detail.headerLink);
   });
-  window.addEventListener('mads:header-reselect', ({ detail }) => runCleavage(detail.headerLink));
+  window.addEventListener('mads:header-reselect', ({ detail }) => runCleavage(detail?.headerLink));
   window.addEventListener('mads:soft-nav-ready', ({ detail }) => {
     enhance();
-    if (!detail.headerLink) {
+    if (!detail?.headerLink) {
       const current = document.querySelector('.site-header [aria-current="page"]');
-      runCleavage(current || (detail.pageName === 'index.html' && document.querySelector('header a[href$="index.html"]')));
+      runCleavage(current || (detail?.pageName === 'index.html' && document.querySelector('header a[href$="index.html"]')));
     }
   });
   document.addEventListener('mads:mission-log-rendered', () => { if (privateAtlas) closeAtlas(); enhance(); });

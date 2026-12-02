@@ -6,9 +6,12 @@
 // back on 2026-11-26 now that the line under the name shows the affiliations again), the material, the methods with
 // their status markers, the broader context and the status date.
 // Keeps the hooks other checks read: current-focus-section, research-title-detail and focus-list.
-// Styles: src/styles/folio/pages/home.css.
+// At the foot of the text column, the living crystal (2026-12-02, LivingCrystal.astro): a drawing of dolomite's cleavage
+// rhomb that assembles when reached and parts on its twin plane on hover or focus, captioned as an illustration.
+// Styles: src/styles/folio/pages/home.css (the crystal: components/living-crystal.css).
 import Section from './Section.astro';
 import Marker from './Marker.astro';
+import LivingCrystal from './LivingCrystal.astro';
 import { questionShort, question, formalTitle, focusSummary, targetMaterial, broaderContext, pathway, pathwayStatuses, methodsSummary, statusAsOf } from '../data/project.mjs';
 
 interface Props { number?: string; }
@@ -27,6 +30,7 @@ if (methods.map(group => group.text).join(' · ') !== methodsSummary) throw new 
   <p class="focus-summary">{focusSummary}</p>
   <details class="research-title-detail"><summary>Full research title</summary><p><cite>{formalTitle}</cite></p></details>
   <p class="focus-next"><a class="quiet-link" href="research.html#research-focus-title">Read the Orgueil research overview <span aria-hidden="true">→</span></a></p>
+  <LivingCrystal />
   <dl class="focus-list in-notes">
     <div><dt class="kicker">Current question</dt><dd>{question}</dd></div>
     <div><dt class="kicker">Target material</dt><dd>{targetMaterial}</dd></div>

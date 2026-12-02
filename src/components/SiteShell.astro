@@ -103,8 +103,11 @@ const { version: stylesheetVersion } = await stylesheetBundle();
       // The planetary explorer, Origins, sample missions and image inspector load only on pages that contain them.
       import '../scripts/feature-loader.js';
     </script>
-  <link rel="icon" href={rooted("favicon.ico", root)} sizes="any">
+  {/* The brand's grain in its hairline cross (2026-12-02, scripts/derive-favicons.mjs): the SVG for browsers that take
+      one (brass on a light tab strip, champagne on a dark one), the 32 px PNG on the Space ground for the rest, and the
+      touch icon. /favicon.ico carries the same tile for clients that ask for it unlinked. */}
   <link rel="icon" type="image/png" href={rooted("assets/img/favicon-32x32.png", root)} sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href={rooted("assets/img/favicon.svg", root)}>
   <link rel="apple-touch-icon" href={rooted("assets/img/apple-touch-icon.png", root)}>
 </head>
 <body class={bodyClass}>

@@ -1,4 +1,4 @@
-/* @owner WP4 · @budget 2.5KB · @important 0 · Origins, scoped under .ui-page-origins */
+/* @owner WP4 · @budget 3KB · @important 0 · Origins, scoped under .ui-page-origins */
 /* Version 1's intro: eyebrow, title, lead, the evidence line and the context in the text column; Scientific context
    at the top right from 1200 px, under the context on narrower screens. */
 .ui-page-origins .study-intro { padding-block-end: 0; margin-block-end: var(--ed-space-6); }
@@ -20,13 +20,18 @@
 
 /* The HL Tauri disc (a context plate, components/plate.css): beside the intro from 761 px (its own column to 1199 px,
    under Scientific context in the notes column from 1200 px), on a flexible last row so the intro's lines keep their
-   spacing; under the button on phones. */
+   spacing; under the button on phones. The accretion (components/accretion.css, 2026-12-02): left of Scientific
+   context from 1200 px; to 1199 px on Scientific context's row at the column's end, drawing and caption side by side,
+   so the plate keeps its place and the intro its height; after the plate on phones. */
 @media (min-width: 761px) and (max-width: 1199px) {
   .ui-page-origins .study-intro { grid-template-columns: minmax(0, 1fr) 10rem; grid-template-rows: repeat(6, auto) 1fr; }
   .ui-page-origins .study-intro > * { grid-column: 1; }
+  .ui-page-origins .study-intro > .button { grid-row: 6; }
   .ui-page-origins .study-disc { grid-column: 2; grid-row: 2 / span 6; grid-template-columns: minmax(0, 1fr); align-self: start; margin: 0; }
+  .ui-page-origins .study-intro > .accretion { grid-row: 6; place-self: center end; grid-template-columns: 7.5rem auto; align-items: center; gap: var(--ed-space-4); width: auto; max-width: calc(100% - 12rem); }
 }
 @media (min-width: 1200px) {
   .ui-page-origins .study-intro { grid-template-rows: repeat(5, auto) 1fr; }
   .ui-page-origins .study-disc { grid-column: notes; grid-row: 3 / span 4; align-self: start; margin: 0; }
+  .ui-page-origins .study-intro > .accretion { grid-column: notes; grid-row: 1 / span 2; justify-self: start; }
 }

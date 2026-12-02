@@ -1,13 +1,17 @@
 // Header bands and control clearance (spec §4.0, §6.3; version 1's header, owner 2026-11-25): one row of at most
 // 110 px from 1200 px, two rows of at most 121 px at 761-1199 px, a bar of at most 104 px at 760 px and below; the
-// brand's tagline shows under the name at every width (version 1), the sheet's copy of it never; the gate's "Active
+// brand's tagline shows under the name above 760 px (version 1), and on phones only at the foot of the open sheet
+// (owner, 2026-12-02), never twice; the gate's "Active
 // Archive" shows in the header exactly from 1360 px (the phone sheet carries it as text instead); 7 links with the divider
 // before CV, on one row above 760 px; every link and action takes its own clicks; the brand is named by its visible
 // text plus ", home"; footer links stay clear of the fixed settings control, and phones have no dock. The Paper Shelf
 // targets at the end (WP5's page) are checked at every width, the old 768, 1100 and 1280 px included.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
+// Every paper on the shelf (31 on 2026-12-02), read from its source.
+const shelfSize = (readFileSync(new URL('../src/data/papers.ts', import.meta.url), 'utf8').match(/^\s*"id": "/gm) || []).length;
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const base = process.env.SITE_TEST_URL || 'http://127.0.0.1:52523';
 const browser = await chromium.launch({ headless: true, executablePath: process.env.EDGE_EXECUTABLE });
@@ -49,7 +53,7 @@ try {
       if (phone) assert(bands.bar <= 104, `${where}: phone bar ${bands.bar}px tall`);
       else if (width < 1200) assert(bands.header <= 121, `${where}: two-row header ${bands.header}px tall`);
       else assert(bands.header <= 110, `${where}: header row ${bands.header}px tall`);
-      assert.equal(bands.tagline, true, `${where}: the brand tagline shows under the name`);
+      assert.equal(bands.tagline, !phone, `${where}: the brand tagline shows under the name above 760 px, and phones keep the bar to the name`);
       if (!phone) assert.equal(bands.subLabel, width >= 1360, `${where}: "Active Archive" shows exactly from 1360 px`);
       assert.equal(bands.sheetTagline, false, `${where}: the sheet's tagline is hidden while the sheet is closed or absent`);
       // The accessible name keeps all of the visible text (label in name) and then names the destination.
@@ -60,7 +64,7 @@ try {
       if (phone) {
         await page.locator('[data-nav-toggle]').click();
         const sheet = await page.evaluate(readBands);
-        assert.deepEqual([sheet.sheetTagline, sheet.tagline, sheet.subLabel], [false, true, true], `${where}: the open sheet carries the gate's status; the tagline stays in the bar, never twice`);
+        assert.deepEqual([sheet.sheetTagline, sheet.tagline, sheet.subLabel], [true, false, true], `${where}: the open sheet carries the gate's status and the tagline at its foot, never twice`);
       }
       const links = await clearTargets(page.locator('.nav a'));
       // No Home entry (the brand links home): the research group, a divider, then the personal group.
@@ -92,13 +96,13 @@ try {
       // (WCAG 2.5.8; WP5 review B3); the Copy reference control keeps a 44 px target.
       const titles = await page.locator('[data-paper-card] .paper-title a').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().height));
       const copies = await page.locator('[data-paper-card] [data-paper-copy]').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().height));
-      assert.equal(titles.length + copies.length, 22);
+      assert.equal(titles.length + copies.length, 2 * shelfSize);
       assert(titles.every(height => height >= 24), `${where}: title link heights ${titles}`);
       assert(copies.every(height => height >= 44), `${where}: Copy reference heights ${copies}`);
       await page.locator('[data-paper-search]').fill('qzxnomatch');
       assert(await page.locator('[data-paper-empty]').isVisible());
       await page.locator('[data-paper-reset]').click();
-      assert.equal(await page.locator('[data-paper-card]:visible').count(), 11);
+      assert.equal(await page.locator('[data-paper-card]:visible').count(), shelfSize);
     }
     await page.close();
     console.log(`PASS ${width}px: header band, tagline and gate label, navigation hit targets, brand name, footer clearance`);

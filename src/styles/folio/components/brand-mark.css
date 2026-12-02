@@ -1,0 +1,147 @@
+/* @owner WP2 · @budget 5KB · @important 0 · The brand's mark: the gold rhombic grain as the name's full stop, its entrance flight and dust tail, the extinction sweep and its hairline cross */
+/* The full stop of "I. Mads Lieu" is a small gold grain, a rhomb at dolomite's cleavage angle (owner, 2026-12-02; Brand
+   Mark in docs/ui-invariants.md). The period stays in the text in the name's colour, so the name reads, selects and is
+   named as before, but its glyph is not painted (a transparent fill) and the grain lies over it: a flat rhombic slice
+   in the accent, 4 : 3 across its diagonals, a light upper facet over a darker lower one, on the period's place (a hair
+   right of its centre, clear of the I) and resting on the baseline, with a faint gold glow. In em of the name, so the
+   23 px name and the 20 px phone name carry the same mark. Forced colours paint the period instead. */
+.brand__grain {
+  position: relative;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 0 .12em var(--obs-gold-glow));
+}
+
+.brand__grain::before,
+.brand__comet {
+  position: absolute;
+  bottom: .23em;
+  left: calc(50% - .1em);
+  width: .24em;
+  height: .18em;
+  pointer-events: none;
+}
+
+.brand__grain::before {
+  content: "";
+}
+
+.brand__grain::before,
+.brand__comet-head {
+  background: linear-gradient(var(--obs-grain-hi) 50%, var(--obs-grain-lo) 0);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  transform: rotate(-18deg);
+}
+
+/* Before the entrance (brand-mark.js) the grain waits off its place: html.brand-landing from before the first paint,
+   with an 8 s fallback should the script never run, then html.brand-waiting until it lands. */
+@keyframes brand-wait {
+  from {
+    opacity: 0;
+  }
+}
+
+:where(html.brand-landing) .brand__grain::before {
+  animation: brand-wait 8s step-end;
+}
+
+:where(html.brand-waiting) .brand__grain::before {
+  opacity: 0;
+}
+
+/* The flight: the comet takes the grain's own box and moves from beyond the name to it; the head is the grain, the tail
+   an SVG in the head's frame (a bright trail, three striae, a faint sheet, two specks) drawn in currentColor, the dust
+   colour, its strokes kept fine at any scale; on landing a glint swells and fades over the grain. */
+.brand__comet-head,
+.brand__glint {
+  position: absolute;
+  inset: 0;
+}
+
+.brand__glint {
+  inset: -.3em;
+  background: radial-gradient(closest-side, var(--obs-grain-hi), transparent);
+  opacity: 0;
+}
+
+.brand__comet svg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  color: var(--obs-comet-dust);
+  transform-origin: 0 0;
+}
+
+/* Extinction under crossed polars (hover and keyboard focus, brand-mark.js sets .is-sweeping once): a dark band crosses
+   the name left to right as a mask, so only its luminance changes and never below 40 %; the box hugs the name (not the
+   tagline's width) and grows by its padding (given back as margin) so the glow is never cut. A hairline cross, open over the grain, turns a quarter turn
+   once and fades; at rest it is not there. */
+.brand__grain::after {
+  content: "";
+  position: absolute;
+  bottom: -.13em;
+  left: calc(50% - .43em);
+  width: .9em;
+  height: .9em;
+  background: linear-gradient(var(--obs-accent) 0 0) 50% / 1px 100% no-repeat, linear-gradient(var(--obs-accent) 0 0) 50% / 100% 1px no-repeat;
+  mask-image: radial-gradient(closest-side, transparent 30%, #000 42%, #000 62%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes brand-extinction {
+  from {
+    mask-position: 100% 0;
+  }
+
+  to {
+    mask-position: 0 0;
+  }
+}
+
+@keyframes brand-cross {
+  from {
+    opacity: 0;
+    transform: rotate(0);
+  }
+
+  30%,
+  70% {
+    opacity: .6;
+  }
+
+  to {
+    opacity: 0;
+    transform: rotate(90deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .brand.is-sweeping > strong {
+    align-self: flex-start;
+    margin: -.6em -1em;
+    padding: .6em 1em;
+    mask: linear-gradient(90deg, #000 40%, rgb(0 0 0 / .4) 47% 53%, #000 60%) 100% 0 / 300% 100% no-repeat;
+    animation: brand-extinction 1.7s ease-in-out both;
+  }
+
+  .brand.is-sweeping .brand__grain::after {
+    animation: brand-cross 1.7s ease-in-out both;
+  }
+}
+
+@media (forced-colors: active) {
+  .brand__grain {
+    -webkit-text-fill-color: currentColor;
+    filter: none;
+  }
+
+  .brand__grain::before,
+  .brand__grain::after,
+  .brand__comet {
+    display: none;
+  }
+}

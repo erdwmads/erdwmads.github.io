@@ -5,7 +5,7 @@
 //   the orrery's tracks paused; the sky's own drift keeps running;
 // - the pause cannot be seen: with every animation frozen, hiding the field and the orrery changes no pixel;
 // - 30 % of a window down the cover has gone and both run again; back at the top they pause again;
-// - on phones (the plate's foot is feathered, so the field shows through it) the cover never applies;
+// - on phones (the poster dissolves through a mask as the sheet rises, and its foot is feathered) the cover never applies;
 // - a soft navigation away clears it, and coming back to Home sets it again once the cross-fade has ended.
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
@@ -113,7 +113,7 @@ try {
     await context.close();
   }
 
-  // Phones: the plate's foot is feathered, so the field shows through it and keeps running.
+  // Phones: the poster carries a mask (its dissolve, its feathered foot), so the field keeps running.
   {
     const { context, page, errors } = await open({ viewport: { width: 390, height: 844 }, theme: "space" });
     const now = await state(page);

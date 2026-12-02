@@ -16,7 +16,8 @@
 // 2. Where scroll-driven animations do not run (reduced motion, or no support), the header's band, its orbit trace,
 //    the running head and the reading beam still wait while the name is in the lower two thirds of the window: one
 //    observer flips html[data-home-opening] ("in" or "out", an instant change; pages/home-opening.css and the owners
-//    of those effects read it), so the band is back before the name could pass under the header.
+//    of those effects read it), so the band is back before the name could pass under the header. On phones it turns
+//    "out" as the name's top reaches the floating bar, and the bar's brand and ground come back then.
 // 3. While the opening's sky covers the whole window (fixed over it, opaque, with no feathering mask), the FX field and
 //    the orrery under it pause: an observer reports it to power-manager.js (mads:cover), which pauses them as when the
 //    page is idle, and they resume as soon as any of the window shows past the sky. Nothing on the sky pauses.
@@ -39,6 +40,8 @@
     state.setIns?.disconnect();
     state.setIns = state.release = state.releaseAll = undefined;
     state.edge?.disconnect();
+    state.edgeStop?.();
+    state.edgeStop = undefined;
     state.cover?.disconnect();
     state.recheckCover = undefined;
     state.skyStop?.();
@@ -207,8 +210,20 @@
     };
   }
   if (!name || driven) return;
-  state.edge = new IntersectionObserver(([entry]) => {
-    root.dataset.homeOpening = entry.isIntersecting ? "in" : "out";
-  }, { rootMargin: "-35% 0px 0px 0px" });
-  state.edge.observe(name);
+  // Phones: "out" as the name's top reaches the floating bar's foot (77 px: the name and Menu), so the bar's brand and ground are back
+  // before the name passes under it; wider: once it has left the lower two thirds, so the band is back first.
+  // The rule follows the width, so a rotation across 760 px takes the other one.
+  const edgeMedia = matchMedia("(max-width: 760px)");
+  const watchEdge = () => {
+    state.edge?.disconnect();
+    const narrow = edgeMedia.matches;
+    state.edge = new IntersectionObserver(([entry]) => {
+      const shown = narrow ? entry.boundingClientRect.top >= (entry.rootBounds?.top ?? 77) - 1 : entry.isIntersecting;
+      root.dataset.homeOpening = shown ? "in" : "out";
+    }, narrow ? { rootMargin: "-77px 0px 0px 0px", threshold: [0, 1] } : { rootMargin: "-35% 0px 0px 0px" });
+    state.edge.observe(name);
+  };
+  edgeMedia.addEventListener?.("change", watchEdge);
+  state.edgeStop = () => edgeMedia.removeEventListener?.("change", watchEdge);
+  watchEdge();
 })();

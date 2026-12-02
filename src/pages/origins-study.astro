@@ -8,6 +8,10 @@ import Marker from '../components/Marker.astro';
 import ScenePoster from '../components/ScenePoster.astro';
 import Figure from '../components/Figure.astro';
 import {getPageScripts} from '../data/site';
+import {BODY,LIGHT as BODY_LIGHT,STAGE,bodyPath,outline} from '../scripts/origins-study/accretion-body.js';
+// The accretion's resting body (2026-12-02): its outline, the centre of its light, and a few grains on its lit side.
+const body=bodyPath(),litX=(BODY.cx+BODY_LIGHT[0]*BODY.r*.55).toFixed(2),litY=(BODY.cy+BODY_LIGHT[1]*BODY.r*.55).toFixed(2);
+const specks=outline(11).map(([x,y],i)=>[BODY.cx+(x-BODY.cx)*(.35+.07*(i%5)),BODY.cy+(y-BODY.cy)*(.35+.07*(i%5))]).filter(([x,y])=>x+y<BODY.cx+BODY.cy+4);
 // Mineral budget swatches: the chapter 03 phase colours, in modalReference order.
 const phaseColors=['#6c9b85','#b0915e','#6088b1','#d6ba80','#ab89b1','#273638'];
 ---
@@ -20,6 +24,24 @@ const phaseColors=['#6c9b85','#b0915e','#6088b1','#d6ba80','#ab89b1','#273638'];
     <Figure class="figure--context study-disc" caption="The disc around the young star HL Tauri, imaged by ALMA: an analogue of a young planet-forming disc." credit="Image: ALMA (ESO/NAOJ/NRAO), CC BY 4.0, cropped">
       <img src="assets/img/plates/hl-tauri-alma-320.webp" srcset="assets/img/plates/hl-tauri-alma-320.webp 320w, assets/img/plates/hl-tauri-alma-640.webp 640w" sizes="(max-width: 760px) 7.5rem, 10rem" width="640" height="640" loading="lazy" decoding="async" alt="Bright and dark rings in orange and yellow around a bright centre, tilted, on a black ground.">
     </Figure>
+    {/* Accretion (2026-12-02, components/accretion.css): fine gold dust drifts in and settles into a small body, once per
+        visit (src/scripts/origins-study/accretion.js, loaded by src/scripts/feature-loader.js). This is the resting body,
+        which shows without a script; the canvas over it carries the dust. Beside the title from 1200 px, beside
+        Scientific context from 761 px, after the HL Tauri plate on phones. An illustration, captioned as one. */}
+    <figure class="accretion" data-accretion>
+      <div class="accretion__stage">
+        <svg class="accretion__art" viewBox={`0 0 ${STAGE.w} ${STAGE.h}`} width={STAGE.w} height={STAGE.h} role="img" aria-label="Drawing of fine dust gathered into a small, lumpy body">
+          <defs>
+            <radialGradient id="accretion-light" gradientUnits="userSpaceOnUse" cx={litX} cy={litY} r={(BODY.r*1.5).toFixed(2)}><stop offset="0" class="accretion__lit"/><stop offset=".42" class="accretion__mid"/></radialGradient>
+            <radialGradient id="accretion-shadow" gradientUnits="userSpaceOnUse" cx={litX} cy={litY} r={(BODY.r*1.6).toFixed(2)}><stop offset=".22" class="accretion__clear"/><stop offset="1" class="accretion__dark"/></radialGradient>
+            <mask id="accretion-mask" maskUnits="userSpaceOnUse" x="0" y="0" width={STAGE.w} height={STAGE.h}><circle class="accretion__reveal" cx={BODY.cx} cy={BODY.cy} r="60" fill="white"/><g class="accretion__pits" fill="black"></g></mask>
+          </defs>
+          <g mask="url(#accretion-mask)"><path class="accretion__body" d={body} fill="url(#accretion-light)"/><path d={body} fill="url(#accretion-shadow)"/>{specks.map(([x,y])=><circle class="accretion__speck" cx={x.toFixed(2)} cy={y.toFixed(2)} r=".55"/>)}</g>
+        </svg>
+        <canvas class="accretion__dust" aria-hidden="true"></canvas>
+      </div>
+      <figcaption class="accretion__caption"><span class="accretion__name">Accretion</span><span class="accretion__note">Illustration · not a measurement</span></figcaption>
+    </figure>
   </header>
   <section class="study-panel" aria-label="Interactive early Solar System evolution">
     {/* Version 1's study panel (owner, 2026-11-25): the four chapters as cells across the top of the frame, then the scene

@@ -5,6 +5,9 @@
 // Statuses are the owner's; the chip carries the status as text, never colour alone (its marker, drawn by
 // components/marker.css, only repeats it). Version 1's card grid (2026-11-25): the list is a .card-grid and each step a
 // .card-grid__cell (components/frames.css). Styles: src/styles/folio/components/pathway.css.
+// In the full variant a step with an `illustration` (EBSD, single-grain XRD) carries its method illustration after its
+// purpose (MethodFigure.astro, 2026-12-02): a drawing of what the method records, captioned as not a measurement.
+import MethodFigure from './MethodFigure.astro';
 import { pathway, statusAsOf } from '../data/project.mjs';
 
 interface Props {
@@ -25,6 +28,7 @@ const statusSlug = (status: string) => status.toLowerCase().replace(/\s+/g, '-')
       </div>
       <h3>{step.title}</h3>
       {full && <p class="pathway-purpose">{step.purpose}</p>}
+      {full && step.illustration && <MethodFigure kind={step.illustration.kind} caption={step.illustration.caption} />}
       {full && (
         <details class="pathway-detail">
           <summary><span>What it can answer, and what it cannot establish</span></summary>

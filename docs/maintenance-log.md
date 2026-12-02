@@ -9,20 +9,35 @@ Until 2026-11-30 the agents kept this record in a local handoff note outside the
 ## Now
 
 - Updated: 2026-12-02 by Claude Code.
-- Active editor: Claude Code. Mission Log 022–024 and the lab link on Contact released on the owner's "上線" (2026-12-02). Next: the photo wall once the owner sends photographs (no captions, owner 2026-12-02). Reserved: `src/data/photography.ts` and the photography images.
+- Active editor: Claude Code, publishing the brand mark, the phone Home poster and four drawn illustrations on the owner's "上線" (entry below). Reserved afterwards: `src/data/photography.ts` and the photography images (the photo wall, once the owner sends photographs; no captions).
 - Codex: Home comet tablet fix deployed at `9054a8f` (run 46417035063); three-mission player and header gold trace at `d64f462` (run 46366115344); release batch at 7c31c92 (run 46355733224).
-- Live site: `d9deb6e` (run 46718846312), on top of `19b11f5`.
+- Live site: `10b4a12` (run 46725368880), on top of `d9deb6e`.
 - Stardust phase 1 (built by Codex) was published at the owner's request so that it can be reviewed on the live site.
 - Waiting for the owner:
-  - Deferred ideas, not started: Talks & Posters, a favicon, a Japanese edition.
+  - Deferred ideas, not started: Talks & Posters, a Japanese edition.
+
+## 2026-12-02 — Claude Code — Brand mark, phone Home poster and four drawn illustrations
+
+- Did: the owner asked for a mark that is more than the name, liked six animated prototypes and approved the plan ("都照建議"). Built in four worktrees and merged here:
+  - Brand mark: "I. Mads Lieu" stays in Georgia; its full stop is a gold rhombic grain (a rhomb at dolomite's cleavage angle, 73.75°). Once a session, on the first page shown, it flies in on a short arc with a fine dust tail and lands as the stop; on phone Home it waits until the brand has come back over the poster. Hover and keyboard focus sweep a dark extinction band across the name (never below 40 %). Reduced motion, FX off and low power keep it still. New favicons (SVG, 32 px, ICO, touch icon) from `scripts/derive-favicons.mjs`. On phones the tagline moves to the foot of the open menu; the bar is 77 px.
+  - Phone Home: direction A, a full-bleed poster of the comet, the name below the horizon, the credit small at the lower right, a quiet floating header whose brand returns once the opening is passed; the poster lifts and dissolves as the sheet rises (CSS scroll-driven). Desktop and tablet are unchanged.
+  - Illustrations, each captioned "Illustration · not a measurement": Kikuchi bands at the EBSD step and a reciprocal lattice at the single-grain XRD step (schematic, neither is dolomite or data), a twinning cleavage rhombohedron beside Current Focus, dust accretion at the start of Origins. Pathway statuses and pinned wording are unchanged.
+  - Merging: Origins from 761 to 1199 px puts the accretion on Scientific context's row, so the intro keeps its height (stacked over the plate it added about 100 px); the phone bar's 77 px replaces the poster's 104 px threshold.
+  - Also: the Paper Shelf tests read the shelf's size from its source (they still expected 11 papers), and whole-site-content now expects the header's Paper Shelf to reopen the whole shelf (the owner's rule of 2026-11-30); mineral-interactions.js tolerates a soft-navigation event without detail.
+- Review: four independent reviewers and a verifier each (merge, browser scripts, CSS and themes, science and privacy) confirmed 16 findings, all fixed: the accretion could stay empty when scrolled away during its first seconds; the open phone menu on Home let the page show through and scrolled the bar 30 px; in forced colours the phone credit covered the question; the phone Home stop showed during the brand's fade-in and then hopped; a quiet tap left the crystal's tone on; the opening's edge rule ignored a rotation across 760 px; and docs and comments (the grain is a rhomb at dolomite's cleavage angle, not a cleavage face; the cap history; the tablet placement; the site map; the hooks table). Two findings were refuted.
+- Budgets: CSS bundle 275,900 B, so the cap goes from 260 to 272 KB (278,528 B). The owner left the figure to Claude Code ("你决定"): 272 KB holds the bundle with 2.6 KB to spare and cuts no effect; tokens 34 KB, header 19 KB, Home opening 26 KB, Origins page 3 KB; new brand-mark, method-figure, living-crystal and accretion stylesheets.
+- Checks (local): 783 unit tests, build, PPT export, site check, CSS lint, image audit, favicon check, git diff --check; the related browser tests and all six style snapshot areas (shell, research and features re-recorded for the intended changes).
+- Commit: this commit; its SHA and the deploy run follow in the next update.
+- Status: published on the owner's "上線" (2026-12-02).
+- Next: the owner reviews it on the live site; the photo wall when the photographs come.
 
 ## 2026-12-02 — Claude Code — Mission Log 022–024 and the lab link on Contact
 
 - Did: three Mission Log entries drafted in the private source, in English and Japanese, from the owner's records of October and November: an EBSD session (27 October), the FIB preparation of a block at Waseda (29–30 October) and its single-crystal X-ray diffraction at The University of Tokyo (11–12 November). Eight display images (instruments with no one in them, two FIB-SEM images, the mounted block and the diffractometer's centring camera), their originals backed up in the private archive, thumbnails derived; the 26 older thumbnails the derivation re-encoded were restored to their committed bytes. Contact names the Mikouchi Laboratory with a link to its site, as the Mineralogy Laboratory is linked. The owner asked for no captions on the photo wall.
 - Published: the owner ran `scripts/publish-mission-log.ps1 -CheckLeaks` (24 entries, round trip verified, no leaks). Windows refused the script until `-ExecutionPolicy Bypass` was added for that one run, so README.md, docs/content-workflow.md and the script's examples now carry it. Scratch files holding entry or thesis text were deleted.
 - Checks: 757 unit tests (repo); build, PPT export, site check and image audit (98 Mission Log display images within the limits) in a separate copy; the style snapshots after the Contact change.
-- Commit: released on the owner's "上線" (2026-12-02); SHA and run added after the push.
-- Status: released, deploy to be verified.
+- Commit: `10b4a12` Add Mission Log 022-024 and link the Mikouchi Laboratory on Contact.
+- Status: deployed (run 46725368880); the live archive matches the published file and Contact carries the link.
 - Next: whether the public Analytical Pathway statuses change is the owner's decision.
 
 ## 2026-12-02 — Claude Code — Home's comet dissolves on a fast scroll

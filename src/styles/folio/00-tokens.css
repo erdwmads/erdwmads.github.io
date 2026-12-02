@@ -1,4 +1,4 @@
-/* @owner WP1 · @budget 32KB · @important 0 · Design tokens: colour for both themes, type, spacing, motion, layers and layout */
+/* @owner WP1 · @budget 34KB · @important 0 · Design tokens: colour for both themes, type, spacing, motion, layers and layout */
 /* The only file that may name [data-theme]. One attribute on html decides the theme: Space is the server default
    (data-theme="space" data-theme-space) and lives on :root; Light applies only when the preload or theme.js sets
    data-theme="light" without data-theme-space, mirroring the inline first-paint style in SiteShell.astro. The grounds
@@ -46,9 +46,12 @@
   /* The Home opening (pages/home-opening.css, 2026-11-28): Comet McNaught as a night print on a ground sampled from the
      photograph's own left edge (navy sky, the twilight band, the horizon, the sea), so its feather is seamless. The
      print files carry their margins and feathers, so the painted picture always covers the window (never the LCP).
-     Under the entrance the night print is already there; the Earth dissolves into it. */
+     Under the entrance the night print is already there; the Earth dissolves into it. Phones (the poster, 2026-12-02):
+     the sky down to the horizon, then the sea running on to the page ground; the print develops out of a blur. */
   --obs-open-ground: linear-gradient(180deg, #0b111a 0%, #0d1823 30%, #11202e 50%, #152738 63%, #1a2c3e 72%, #222f3b 79%, #2c3036 84%, #3a3530 87.5%, #322d27 89.4%, #0c1219 89.8%, #0a0e15 100%);
-  --obs-open-ground-phone: linear-gradient(180deg, #0b111a 0%, #11202e 35%, #1a2c3e 50.4%, #2c3036 58.8%, #322d27 62.6%, #0c1219 62.9%, #0a0e15 70%, #0d1320 100%);
+  --obs-open-sky-phone: linear-gradient(#0b111a, #11202e 56%, #1a2c3e 80.5%, #2c3036 94%, #322d27);
+  --obs-open-sea-phone: linear-gradient(#0c1219, #0a0e15 18%, var(--obs-paper));
+  --obs-open-develop: blur(5px) brightness(.62) saturate(.55);
   --obs-open-print: url("../img/opening/comet-mcnaught-opening-wide-1000.webp");
   --obs-open-print-hi: url("../img/opening/comet-mcnaught-opening-wide-1600.webp");
   --obs-open-print-phone: url("../img/opening/comet-mcnaught-opening-phone-1500.webp");
@@ -162,6 +165,25 @@
   --obs-caption-rule: linear-gradient(90deg, var(--obs-accent), color-mix(in srgb, var(--obs-accent) 30%, transparent));
   --obs-beam-lit: linear-gradient(90deg, var(--obs-accent), var(--obs-edge-cool));
   --obs-beam-glow: 0 6px 10px -6px var(--obs-gold-glow);
+  /* The brand's grain in the accent's hue (components/brand-mark.css): its light and dark facet, its comet's dust. */
+  --obs-grain-hi: #f2e6c9;
+  --obs-grain-lo: #b09668;
+  --obs-comet-dust: #f6ecd4;
+  /* The method illustrations on Research (components/method-figure.css, 2026-12-02); their hairlines draw in the
+     accent. Space: a glowing phosphor screen, bright reflections with a halo. Light: brass engraving on the paper, strong
+     reflections as fine rings (no fill), no glow. */
+  --obs-illus-screen: color-mix(in srgb, var(--obs-accent) 9%, transparent);
+  --obs-illus-band: color-mix(in srgb, var(--obs-accent) 17%, transparent);
+  --obs-illus-point: #fff6e2;
+  --obs-illus-spot: var(--obs-accent);
+  --obs-illus-halo: color-mix(in srgb, var(--obs-accent) 42%, transparent);
+  --obs-illus-faint: color-mix(in srgb, var(--obs-muted) 75%, var(--obs-accent));
+  /* The drawn illustrations (crystal, accretion): a lit wire, a lit grain, a face's sheen, a body's shadow side. Light:
+     ink, brass, paper, ink. */
+  --obs-art-hot: #fff6e2;
+  --obs-art-lift: #f1dfb8;
+  --obs-art-sheen: #ffeec8;
+  --obs-art-shade: rgba(10, 14, 24, .62);
 }
 
 :root:where([data-theme="light"]:not([data-theme-space])) {
@@ -197,7 +219,9 @@
      public/assets/img/opening/PROVENANCE.md); after the entrance the night dissolves into blank paper, then the print
      develops. */
   --obs-open-ground: linear-gradient(var(--obs-paper), var(--obs-paper));
-  --obs-open-ground-phone: linear-gradient(var(--obs-paper), var(--obs-paper));
+  --obs-open-sky-phone: var(--obs-open-ground);
+  --obs-open-sea-phone: var(--obs-open-ground);
+  --obs-open-develop: blur(6px);
   --obs-open-print: url("../img/opening/comet-mcnaught-ink-wide-1000.webp");
   --obs-open-print-hi: url("../img/opening/comet-mcnaught-ink-wide-1600.webp");
   --obs-open-print-phone: url("../img/opening/comet-mcnaught-ink-phone-1500.webp");
@@ -288,6 +312,19 @@
   --obs-grid-minor: rgba(29, 36, 52, .03);
   --obs-grid-major: rgba(29, 36, 52, .06);
   --obs-sweep-text: #765725;
+  --obs-grain-hi: #ae8a44;
+  --obs-grain-lo: #57401a;
+  --obs-comet-dust: #8a6a33;
+  --obs-illus-screen: transparent;
+  --obs-illus-band: transparent;
+  --obs-illus-point: var(--obs-accent);
+  --obs-illus-spot: transparent;
+  --obs-illus-halo: transparent;
+  --obs-illus-faint: var(--obs-accent);
+  --obs-art-hot: #3a280a;
+  --obs-art-lift: #b08a45;
+  --obs-art-sheen: #fffefb;
+  --obs-art-shade: rgba(58, 40, 10, .42);
 }
 
 /* The two glow tokens at the default intensity, Immersive (observatory-interactions.js), as the old site set them.

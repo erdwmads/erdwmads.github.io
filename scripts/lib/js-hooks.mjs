@@ -20,6 +20,15 @@ export const scripts = {
       ".ambient-space-layer", ".is-flying", ".is-gold-dust", ".is-gold-meteor", ".is-on"
     ]
   },
+  "public/assets/js/brand-mark.js": {
+    queried: [
+      ".ambient-fx-disabled", ".brand-landing", ".brand-waiting", ".brand__comet-head", ".brand__glint", ".brand__grain",
+      ".cosmic-arrival-active", ".is-sweeping", ".mads-power-low", ".mobile-nav-open", ".site-header .brand", ".ui-page-home"
+    ],
+    created: [
+      ".brand-waiting", ".brand__comet", ".brand__comet-head", ".brand__glint", ".is-sweeping"
+    ]
+  },
   "public/assets/js/contact.js": {
     queried: [
       "[data-email-actions]", "[data-email-address]", "[data-email-compose]", "[data-email-copy]",
@@ -190,7 +199,7 @@ export const scripts = {
       ".mobile-nav-open", "[data-mobile-nav]", "[data-nav-toggle]"
     ],
     created: [
-      ".mobile-nav-open", "[data-nav-ready]"
+      ".brand-landing", ".mobile-nav-open", "[data-nav-ready]"
     ]
   },
   "public/assets/js/theme.js": {
@@ -239,6 +248,34 @@ export const scripts = {
     queried: [],
     created: [
       ".theme-preloaded-space", "[data-theme-space]", "[data-theme]"
+    ]
+  },
+  "src/scripts/method-illustrations.js": {
+    queried: [
+      ".ambient-fx-disabled", ".mads-power-low", "[data-illus-at]", "[data-illus-faint]", "[data-illus-front]",
+      "[data-illus-net]", "[data-illus-powder]", "[data-illus-reach]", "[data-illus-reticle]", "[data-illus-reveal]",
+      "[data-illus-screen]", "[data-illus-state]", "[data-illus-tilt]", "[data-initialized]", "[data-method-illustration]"
+    ],
+    created: [
+      "[data-illus-state]", "[data-initialized]"
+    ]
+  },
+  "src/scripts/living-crystal/crystal.js": {
+    queried: [
+      ".ambient-fx-disabled", ".living-crystal__live", ".living-crystal__still", ".mads-power-low", "[data-crystal]",
+      "[data-living-crystal]", "[data-path-part]", "[data-twin]"
+    ],
+    created: [
+      ".living-crystal__live", "[data-crystal]", "[data-twin]"
+    ]
+  },
+  "src/scripts/origins-study/accretion.js": {
+    queried: [
+      ".accretion__pits", ".accretion__reveal", ".accretion__stage", ".ambient-fx-disabled", ".mads-power-low",
+      ".origins-study", "[data-accretion]", "[data-loose]", "[data-render-state]"
+    ],
+    created: [
+      "[data-accretion]", "[data-loose]"
     ]
   },
   "src/scripts/origins-study/chapter-reader.js": {

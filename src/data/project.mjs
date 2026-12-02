@@ -30,6 +30,15 @@
  * @property {PathwayStatus} status Set by the owner; see `statusAsOf`.
  * @property {string} [methodLabel] Label used in `methodsSummary`.
  * @property {Technique} [technique] Present when the step has a method entry in the research atlas.
+ * @property {Illustration} [illustration] Present when the step carries a method illustration on Research.
+ */
+
+/**
+ * @typedef {object} Illustration A drawing of what the method records, beside its step on Research
+ * (src/components/MethodFigure.astro). Always captioned "Illustration · not a measurement": it shows the method, never
+ * a result, and its pattern belongs to a schematic crystal, not to dolomite or to the owner's data.
+ * @property {'kikuchi' | 'reciprocal-lattice'} kind Which drawing (src/components/method-figure.js).
+ * @property {string} caption One short line on what the method shows.
  */
 
 /** Stable project label, also the Mission Log `questionShort`. */
@@ -123,7 +132,8 @@ export const pathway = Object.freeze([
     canAnswer: 'Which crystalline grains and contacts are suitable for structural work, and how they are oriented, so that FIB sections and a single grain can be cut from the intended regions.',
     cannotEstablish: 'Preparation selects and shapes material; it is not a structural result. Fine-grained or poorly polished areas may give weak patterns, and a FIB section samples only a small part of a grain.',
     status: 'Next',
-    methodLabel: 'EBSD-guided FIB preparation'
+    methodLabel: 'EBSD-guided FIB preparation',
+    illustration: { kind: 'kikuchi', caption: 'Kikuchi bands, one for each set of lattice planes; where they cross, the orientation of a grain can be read.' }
   },
   {
     id: 'single-grain-xrd',
@@ -133,7 +143,8 @@ export const pathway = Object.freeze([
     cannotEstablish: 'A suitable crystalline grain and usable diffraction are required; here the grain is planned to be prepared by focused ion beam (FIB). Mixed phases or weak diffraction complicate interpretation, and diffraction does not by itself explain a growth history.',
     status: 'Planned',
     methodLabel: 'single-grain XRD',
-    technique: { title: 'XRD / X-ray diffraction', href: 'https://serc.carleton.edu/research_education/geochemsheets/techniques/SXD.html', linkLabel: 'XRD method reference' }
+    technique: { title: 'XRD / X-ray diffraction', href: 'https://serc.carleton.edu/research_education/geochemsheets/techniques/SXD.html', linkLabel: 'XRD method reference' },
+    illustration: { kind: 'reciprocal-lattice', caption: 'The reflections of one grain: their positions give its lattice, their strengths the arrangement of its atoms.' }
   },
   {
     id: 'tem',
@@ -153,7 +164,11 @@ export const pathway = Object.freeze([
     cannotEstablish: 'This is an interpretation, not a measurement. Without independent constraints it cannot fix temperature, fluid composition or timing, and it does not identify Orgueil’s parent body.',
     status: 'Interpretation'
   }
-].map(step => Object.freeze({ ...step, ...(step.technique ? { technique: Object.freeze(step.technique) } : {}) })));
+].map(step => Object.freeze({
+  ...step,
+  ...(step.technique ? { technique: Object.freeze(step.technique) } : {}),
+  ...(step.illustration ? { illustration: Object.freeze(step.illustration) } : {})
+})));
 
 /**
  * Methods with their current status, derived from the pathway so the two cannot drift:

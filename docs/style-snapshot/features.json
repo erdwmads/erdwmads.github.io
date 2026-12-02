@@ -324,7 +324,7 @@
     "space@1440": {
      "display": "grid",
      "position": "relative",
-     "size": "1200x313",
+     "size": "1200x325",
      "margin": "0px 0px 32px",
      "gap": "16px 48px",
      "grid-template-columns": "[full-start wide-start margin-start text-start] 56px 56px 56px 56px 56px 56px 56px 56px [margin-end text-end notes-start] 56px 56px 56px 56px [notes-end wide-end full-end]",
@@ -334,14 +334,14 @@
      "line-height": "27.2px",
      "color": "rgb(238, 233, 224)"
     },
-    "space@900": {"size": "820x370", "gap": "16px 20px", "grid-template-columns": "640px 160px"},
-    "space@390": {"size": "350x635", "gap": "12px 16px", "grid-template-columns": "75.5px 75.5px 75.5px 75.5px", "font-size": "15.5px", "line-height": "26.35px"},
+    "space@900": {"size": "820x379", "gap": "16px 20px", "grid-template-columns": "640px 160px"},
+    "space@390": {"size": "350x708", "gap": "12px 16px", "grid-template-columns": "75.5px 75.5px 75.5px 75.5px", "font-size": "15.5px", "line-height": "26.35px"},
     "light@1440": {"color": "rgb(29, 36, 52)"},
-    "light@900": {"size": "820x370", "gap": "16px 20px", "grid-template-columns": "640px 160px", "color": "rgb(29, 36, 52)"},
-    "light@390": {"size": "350x635", "gap": "12px 16px", "grid-template-columns": "75.5px 75.5px 75.5px 75.5px", "font-size": "15.5px", "line-height": "26.35px", "color": "rgb(29, 36, 52)"}
+    "light@900": {"size": "820x379", "gap": "16px 20px", "grid-template-columns": "640px 160px", "color": "rgb(29, 36, 52)"},
+    "light@390": {"size": "350x708", "gap": "12px 16px", "grid-template-columns": "75.5px 75.5px 75.5px 75.5px", "font-size": "15.5px", "line-height": "26.35px", "color": "rgb(29, 36, 52)"}
    },
    ".masthead h1": {
-    "space@1440": {"display": "block", "size": "784x77", "font-family": "Montserrat, \"Sans Fallback\", \"Avenir Next\", \"Helvetica Neue\", Arial, sans-serif", "font-size": "70.4px", "font-weight": "400", "line-height": "77.44px", "letter-spacing": "-1.408px", "color": "rgb(238, 233, 224)"},
+    "space@1440": {"display": "block", "size": "784x84", "font-family": "Montserrat, \"Sans Fallback\", \"Avenir Next\", \"Helvetica Neue\", Arial, sans-serif", "font-size": "70.4px", "font-weight": "400", "line-height": "77.44px", "letter-spacing": "-1.408px", "color": "rgb(238, 233, 224)"},
     "space@900": {"size": "640x51", "font-size": "46.8px", "line-height": "51.48px", "letter-spacing": "-0.936px"},
     "space@390": {"size": "350x79", "font-size": "36px", "line-height": "39.6px", "letter-spacing": "-0.72px"},
     "light@1440": {"color": "rgb(29, 36, 52)"},

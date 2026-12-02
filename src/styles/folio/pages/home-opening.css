@@ -1,4 +1,4 @@
-/* @owner WP3 · @budget 20KB · @important 0 · The Home opening: the comet plate, the name and its lines, the sheet rising over it, its motion */
+/* @owner WP3 · @budget 26KB · @important 0 · The Home opening: the comet plate, the name and its lines, the sheet rising over it, its motion; the phone poster */
 /* The owner's choice of 2026-11-28 (direction A, "Comet opening", with direction B's imprint): one plate, two
    printings. Space shows Comet McNaught (S. Deiries/ESO, CC BY 4.0) as a night print on the night ground, feathered on
    its left so the name stands on the ground, never on the picture; Light shows the same plate as a sepia ink impression
@@ -242,7 +242,7 @@ html.cosmic-arrival-seen .ui-page-home {
 
   100% {
     opacity: 0;
-    translate: 0 calc(3.5rem - 4px);
+    translate: 0 calc(var(--open-cue, 3.5rem) - 4px);
   }
 }
 
@@ -308,12 +308,6 @@ html.cosmic-arrival-seen .ui-page-home {
   animation: open-cue 3.2s cubic-bezier(.6, 0, .4, 1) 2.4s infinite both;
 }
 
-@media (min-width: 761px) {
-  .ui-page-home .home-opening__sky {
-    animation: open-drift 80s ease-in-out infinite alternate;
-  }
-}
-
 /* The entrance: on Home main stays visible under the dialog, so its last second dissolves the Earth into the comet;
    everything but the sky waits, as main did, and rises in 700 ms when the dialog closes. */
 html.cosmic-arrival-active .ui-page-home main {
@@ -336,15 +330,29 @@ html.cosmic-arrival-active .ui-page-home .home-opening__sky::before {
   opacity: var(--obs-open-print-entrance);
 }
 
-/* Low power: the ambient motion pauses (hidden or idle page, low power, the entrance, overlays) and stops with FX off. */
-:where(html.mads-page-hidden, html.mads-power-idle, html.mads-power-low, html.cosmic-arrival-active, html.mission-lightbox-open, html.mineral-atlas-open, html.obs-presenting) .ui-page-home .home-opening__sky,
+/* Low power: the ambient motion (the sky's drift, wider than 760 px, and the cue's bead) pauses (hidden or idle page,
+   low power, the entrance, overlays) and stops with FX off. On phones the sky has no drift and only answers the scroll,
+   which never pauses. */
 :where(html.mads-page-hidden, html.mads-power-idle, html.mads-power-low, html.cosmic-arrival-active, html.mission-lightbox-open, html.mineral-atlas-open, html.obs-presenting) .ui-page-home .home-opening__cue::after {
   animation-play-state: paused;
 }
 
-:where(html.ambient-fx-disabled) .ui-page-home .home-opening__sky,
 :where(html.ambient-fx-disabled) .ui-page-home .home-opening__cue::after {
   animation: none;
+}
+
+@media (min-width: 761px) {
+  .ui-page-home .home-opening__sky {
+    animation: open-drift 80s ease-in-out infinite alternate;
+  }
+
+  :where(html.mads-page-hidden, html.mads-power-idle, html.mads-power-low, html.cosmic-arrival-active, html.mission-lightbox-open, html.mineral-atlas-open, html.obs-presenting) .ui-page-home .home-opening__sky {
+    animation-play-state: paused;
+  }
+
+  :where(html.ambient-fx-disabled) .ui-page-home .home-opening__sky {
+    animation: none;
+  }
 }
 
 /* Scroll-driven (no script, no hijacking, reversible). Without support or with reduced motion none of this runs: the
@@ -441,18 +449,24 @@ html.cosmic-arrival-active .ui-page-home .home-opening__sky::before {
   transition: none;
 }
 
-/* Phones (and narrow portrait windows): the comet in the upper two thirds, the name on the ground below. The header
-   stays in the flow, transparent over the sky (raised above main); the photograph is drawn 68 % of the window tall with
-   the head 31 % across, its sea feathering into the ground. The sky scrolls with its opening (a fixed sky would pass
-   under the name as soon as the page moved), so the picture and the name leave together and the name only fades. */
+/* Phones (760 px and narrower; owner, 2026-12-02, direction A "cinematic poster"): the photograph fills the whole first
+   window, edge to edge and toolbar-stable (svh), under a header that floats over it (below). The print's horizon lies at
+   --open-horizon; the print is drawn as wide as the window, past its top and past its foot (--open-print-h), so it
+   always covers the window and stays a background, never the LCP. Below the horizon the photograph's own dark sea (the
+   paper in Light) runs on to the page ground with no seam, and on it, at the lower left, the name, its rule, the
+   imprint and the question; the credit small at the lower right, the cue at the foot. The opening lies under the sheet
+   (z -2) and carries its sky, so the poster moves as one; the sky's foot (feathered) waits below the window. */
 @media (max-width: 760px) {
   .ui-page-home {
-    --open-top: 6.125rem;
-    --open-head-x: 31vw;
+    --open-top: 4.8125rem;
+    --open-horizon: clamp(44svh, calc(74.7svh - 132px), 62svh);
+    --open-print-h: max(calc(183.2vw + 8px), calc((var(--open-horizon) + 3px) / .628), calc((100svh + 3px - var(--open-horizon)) / .372));
+    --open-foot: max(18px, 2.8svh);
+    --open-cue: clamp(36px, 6svh, 56px);
   }
 
-  /* Raised above main, open or closed: the sky reaches 98 px up under the header, and with the menu open (the header
-     grown in the flow) that reach would cover the sheet's foot (owner, 2026-12-02). */
+  /* Raised above main, open or closed: the sky reaches up under the header (77 px, the name and Menu, since 2026-12-02),
+     and the open menu lies over the poster. */
   .ui-page-home .site-header {
     z-index: calc(var(--z-content) + 1);
   }
@@ -464,6 +478,8 @@ html.cosmic-arrival-active .ui-page-home .home-opening__sky::before {
   }
 
   .ui-page-home .home-opening {
+    position: relative;
+    z-index: -2;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) auto auto;
     margin-block-start: -1.5rem;
@@ -471,52 +487,63 @@ html.cosmic-arrival-active .ui-page-home .home-opening__sky::before {
 
   .ui-page-home .home-opening__sky {
     position: absolute;
-    inset: auto 0;
     top: calc(-1 * var(--open-top) - 2px);
-    height: calc(100svh + 4px);
-    background: var(--obs-open-ground-phone);
-    transform-origin: var(--open-head-x) 60%;
+    inset-inline: calc(-1 * var(--page-pad));
+    height: calc(100svh + 4px + 4.5rem);
+    background: var(--obs-open-sky-phone) 0 0 / 100% calc(var(--open-horizon) + 2px) no-repeat, var(--obs-open-sea-phone) 0 calc(var(--open-horizon) + 2px) / 100% calc(100svh - var(--open-horizon)) no-repeat, var(--obs-paper);
     mask-image: linear-gradient(#000 calc(100% - 4.5rem), transparent);
     animation: none;
   }
 
   .ui-page-home .home-opening__sky::before {
-    background: var(--obs-open-print-phone) min(-1px, calc(var(--open-head-x) - 14.37svh)) 0 / auto 100% no-repeat;
+    background: var(--obs-open-print-phone) 42% calc(var(--open-horizon) + 2px - var(--open-print-h) * .628) / auto var(--open-print-h) no-repeat;
+    transform-origin: 22% calc(var(--open-horizon) + 2px);
   }
 
   .ui-page-home .home-opening__lockup {
-    grid-area: 2 / 1;
     max-width: none;
+    padding-block-end: clamp(14px, 2.4svh, 24px);
   }
 
   .ui-page-home .home-opening h1 {
-    font-size: 2.75rem;
+    font-size: clamp(2.6rem, min(15.6vw, 7.5svh), 4.5rem);
   }
 
   .ui-page-home .home-opening h1::after {
-    margin-block-start: 1rem;
+    margin-block-start: clamp(12px, 2svh, 20px);
   }
 
   .ui-page-home .home-opening__imprint {
-    margin-block-start: .625rem;
+    margin-block-start: clamp(12px, 1.9svh, 18px);
   }
 
   .ui-page-home .home-opening__line {
-    margin-block-start: .125rem;
-    font-size: .9375rem;
+    max-width: 21em;
+    margin-block-start: clamp(8px, 1.5svh, 14px);
+    font-size: clamp(14.5px, 2svh, 17px);
+    line-height: 1.55;
   }
 
   .ui-page-home .home-opening__cue {
-    grid-area: 3 / 1;
-    height: 2rem;
-    margin-block: 1rem .75rem;
+    height: var(--open-cue);
+    margin-block: 0 var(--open-foot);
   }
 
+  /* The credit in two lines: the separator becomes the line break. */
   .ui-page-home .home-opening__credit {
     position: absolute;
-    top: calc(70svh - var(--open-top) - 1.75rem);
-    right: var(--page-pad);
+    grid-area: auto;
+    right: 0;
+    bottom: var(--open-foot);
     margin: 0;
+    font-size: .6875rem;
+    line-height: 1.55;
+  }
+
+  .ui-page-home .home-opening__credit > span {
+    display: block;
+    height: 0;
+    overflow: hidden;
   }
 
   .ui-page-home main {
@@ -533,10 +560,148 @@ html.cosmic-arrival-active .ui-page-home .home-opening__sky::before {
   }
 }
 
+/* The print develops out of a soft, dim blur as it fades in (the poster's arrival); reduced motion shows it at once. */
+@media (max-width: 760px) and (scripting: enabled) {
+  .ui-page-home .home-opening__sky::before {
+    transition: opacity 1.8s cubic-bezier(.45, 0, .25, 1), scale 2.6s cubic-bezier(.2, .7, .2, 1), filter 2.1s cubic-bezier(.45, 0, .25, 1);
+  }
+
+  html:not(.backdrop-ready) .ui-page-home .home-opening__sky::before {
+    scale: 1.035;
+    filter: var(--obs-open-develop);
+  }
+}
+
+/* The phone header on Home floats over the poster, transparent and quiet: Menu alone while the opening's own name is
+   in view; once the opening has been passed the brand comes back over a feathered ground of the sheet (scroll-driven
+   below; otherwise html[data-home-opening] from home-path.js, an instant change). The open menu, the brand's focus and
+   the open sheet show the brand at once; the sheet scrolls within the window. Without the controller, in forced colours
+   and in print the header stays in the flow (R1). */
+@media screen and (max-width: 760px) and (forced-colors: none) {
+  :where(html[data-nav-ready]) .ui-page-home {
+    --open-top: 0px;
+  }
+
+  :where(html[data-nav-ready]) .ui-page-home .site-header {
+    position: fixed;
+    inset: 0 0 auto;
+  }
+
+  :where(html.mobile-nav-open) .ui-page-home .site-header {
+    max-height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  :where(html[data-nav-ready]) .ui-page-home .site-header::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 -1.875rem;
+    z-index: -1;
+    background: linear-gradient(var(--obs-sheet-solid) calc(100% - 1.875rem), transparent);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  :where(html[data-nav-ready]) .ui-page-home .brand {
+    opacity: 0;
+  }
+
+  html[data-home-opening="out"] .ui-page-home .brand,
+  html[data-home-opening="out"] .ui-page-home .site-header::before,
+  html.mobile-nav-open .ui-page-home .brand,
+  html.mobile-nav-open .ui-page-home .site-header::before,
+  .ui-page-home .brand:focus-visible {
+    opacity: 1;
+    animation: none;
+  }
+
+  /* Open over the page, the sheet lies on the solid sheet: the header's own ground, which stays put while the sheet
+     scrolls inside it, so no word of the page shows through at any height; the ground's feather adds no overflow. */
+  html.mobile-nav-open .ui-page-home .site-header {
+    background: var(--obs-sheet-solid);
+  }
+
+  html.mobile-nav-open .ui-page-home .site-header::before {
+    inset: 0;
+    background: var(--obs-sheet-solid);
+  }
+
+  /* Anchors and focus land below the floating bar. */
+  :root[data-nav-ready]:has(> .ui-page-home) {
+    scroll-padding-top: 5.5rem;
+  }
+}
+
+/* Scroll (phones): the poster (the sky, the name and its lines, the cue and the credit) lifts at under half the page's
+   speed while the sheet rises at full speed, and it dissolves from the bottom up ahead of the sheet's edge: a 256 px
+   feather (--open-cut, the transparent edge, measured from the sky's top) comes in over the first quarter of the
+   opening, reaches the edge, then draws ahead of it (a fifth of the window by the opening's end), so the horizon has
+   gone before the sheet comes to it and no line of the name lies under the path's words.
+   The sky also fades as a whole from 10 % of the opening and is gone at its height; the name fades from 22 to 62 %,
+   the cue and the credit by 20 %; the header's brand and ground come in from 72 to 90 %. Reversible, never hijacked;
+   under reduced motion and without support the poster stands at rest and scrolls away. */
+@property --open-cut {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@keyframes open-trail {
+  to {
+    translate: 0 calc(var(--open-h) * .52);
+  }
+}
+
+@keyframes open-dissolve {
+  from {
+    --open-cut: calc(100svh + 4px + 16rem);
+  }
+
+  25% {
+    --open-cut: calc(100svh + 2px - var(--open-h) * .13);
+  }
+
+  to {
+    --open-cut: calc(100svh + 2px - var(--open-h) * .72);
+  }
+}
+
+@keyframes open-head {
+  to {
+    opacity: 1;
+  }
+}
+
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) and (max-width: 760px) {
+    .ui-page-home .home-opening {
+      animation: open-trail linear both, open-dissolve linear both;
+      animation-timeline: scroll(root), scroll(root);
+      animation-range: 0 var(--open-h), 0 var(--open-h);
+    }
+
+    .ui-page-home .home-opening__sky {
+      mask-image: linear-gradient(#000 calc(var(--open-cut) - 16rem), transparent var(--open-cut));
+      animation: open-away linear both;
+      animation-timeline: scroll(root);
+      animation-range: calc(var(--open-h) * .1) var(--open-h);
+    }
+
+    /* The lockup's foot lies --open-foot and --open-cue above the window's foot: the same edge, seen from there. */
     .ui-page-home .home-opening__lockup {
+      --open-edge: calc(100svh + 2px - var(--open-foot) - var(--open-cue) - var(--open-cut));
+      mask-image: linear-gradient(0deg, transparent var(--open-edge), #000 calc(var(--open-edge) + 16rem));
       animation-name: none, open-gone;
+    }
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) and (max-width: 760px) and (forced-colors: none) {
+    .ui-page-home .brand,
+    .ui-page-home .site-header::before {
+      animation: open-head linear both;
+      animation-timeline: scroll(root);
+      animation-range: calc(var(--open-h) * .72) calc(var(--open-h) * .9);
     }
   }
 }
@@ -574,5 +739,11 @@ html.cosmic-arrival-active .ui-page-home .home-opening__sky::before {
     height: auto;
     min-height: 0;
     margin-block-start: 0;
+  }
+
+  /* The credit back in the flow, under the words (the cue's row; on wider screens its own place). */
+  .ui-page-home .home-opening__credit {
+    position: static;
+    grid-row: 3;
   }
 }

@@ -121,20 +121,20 @@ The main research question is "What controlled dolomite formation in the Orgueil
 
 - Shell: `SiteShell.astro` (head, SEO, Content Security Policy, scripts) with `SiteHeader.astro` and `SiteFooter.astro`; `CosmicArrival.astro` (the entrance dialog).
 - Primitives, each with a validator module beside it: `Masthead`, `Section`, `Kicker`, `Marker`, `Plate`, `Figure`, `Ledger`, `EvidenceStatus`.
-- Research: `CurrentFocus`, `AnalyticalPathway`, `ResearchQuestions`, `ResearchGuide`, `EvidenceAtlasData`, `ContinueReading`.
+- Research: `CurrentFocus` (with `LivingCrystal`, the drawn twin crystal), `AnalyticalPathway` (with `MethodFigure`, the Kikuchi and reciprocal-lattice illustrations), `ResearchQuestions`, `ResearchGuide`, `EvidenceAtlasData`, `ContinueReading`.
 - Workspaces: `SampleMissions`, `PlanetaryExplorer`, `ResearchScaleJourney`, `ScenePoster`.
 - Collections and archive: `PaperShelf`, `PhotographyGallery`, `MissionLogShell` (protected).
 
 ### Scripts that run in the browser
 
-- `public/assets/js/`: classic scripts registered in `src/data/site.ts`: theme, `ambient-space` (FX), `power-manager`, `legacy-navigation` (soft navigation), `site-header` (inlined by the shell), `observatory-interactions`, `interface-2046`, `home-path`, `research-lock`, `research-passkey`, `mission-index`, `mission-lightbox`, `paper-shelf`, `contact`, `cv`, `mineral-interactions`, `research-coordinates`.
-- `src/scripts/`: bundled modules: `arrival/`, `sample-missions/`, `origins-study/`, `planetary-*`, `image-inspector`, `feature-loader.js` (loads the heavy features only on pages that contain them) and `inline/` (inline scripts allowed by hash).
+- `public/assets/js/`: classic scripts registered in `src/data/site.ts`: theme, `ambient-space` (FX), `power-manager`, `legacy-navigation` (soft navigation), `site-header` (inlined by the shell), `brand-mark` (the header grain's entrance and sweep), `observatory-interactions`, `interface-2046`, `home-path`, `research-lock`, `research-passkey`, `mission-index`, `mission-lightbox`, `paper-shelf`, `contact`, `cv`, `mineral-interactions`, `research-coordinates`.
+- `src/scripts/`: bundled modules: `arrival/`, `sample-missions/`, `origins-study/` (with the opening's accretion), `living-crystal/`, `method-illustrations.js`, `planetary-*`, `image-inspector`, `feature-loader.js` (loads the heavy features only on pages that contain them) and `inline/` (inline scripts allowed by hash).
 - `src/lib/`: build helpers: `csp.mjs`, `inline-scripts.ts`, `script-version.ts` (the `?v=` content hashes), `stylesheet-bundle.ts`, `photo-rows.js`, `revision.ts`.
 
 ### Styles (`src/styles/folio/`)
 
 - Cascade: `00-tokens.css` (every colour; the only file that may name a theme) → `01-fonts` → `02-reset` → `03-base` → `04-layout` → `05-utilities` → `components/` (one block each; `backdrop.css` draws the page pictures, `surface-light.css` comes last) → `pages/` (scoped under the body class) → `states/` (overlays, motion, contrast, print). Built into the one `assets/css/site.css`.
-- Each file starts with a header line giving its owner, its budget in bytes and its `!important` allowance, pinned in `scripts/lib/css-lint.mjs`. The minified bundle is capped at 260 KB (266,240 B, set by the owner on 2026-11-25); at `286468a` it was 260,895 B, so the cap is nearly full. Ask the owner to raise it; never cut an effect to fit.
+- Each file starts with a header line giving its owner, its budget in bytes and its `!important` allowance, pinned in `scripts/lib/css-lint.mjs`. The minified bundle is capped at 272 KB (278,528 B; 260 KB from 2026-11-25, raised on 2026-12-02 for the brand mark, the phone Home poster and four drawn illustrations, the figure left to the editor by the owner); with them it is 275,900 B. Ask the owner to raise it; never cut an effect to fit.
 - No `<style>` in `.astro` files, no CSS under `public/`, colours only from tokens, flat rules, the specificity limits, `backdrop-filter` only on its allow-list.
 - After a CSS change run `npm run audit:css:check` and the style snapshot (`node scripts/run-browser-tests.mjs style-snapshot`).
 

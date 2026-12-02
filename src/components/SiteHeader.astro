@@ -4,6 +4,10 @@
 // theme.js (scripts/lib/js-hooks.mjs). Styles: src/styles/folio/components/header.css.
 // Three bands: one 72 px row at 1200 px and wider; brand, gate and theme above the links at 761-1199 px; a 56 px bar
 // with the Menu button at 760 px and below, where the actions open as a sheet in the page flow.
+// The brand's mark (owner, 2026-12-02): the full stop of the name is a gold rhombic grain. The period stays in the text,
+// in .brand__grain, so the name reads and is named "I. Mads Lieu"; components/brand-mark.css draws the grain over it
+// and public/assets/js/brand-mark.js flies it in once a session and sweeps the name on hover. .brand, .brand > strong
+// and .brand__grain are stable hooks (scripts/lib/js-hooks.mjs).
 import { brand, navItems, researchLogGate } from "../data/site";
 import { rooted } from "../lib/rooted";
 
@@ -17,11 +21,13 @@ interface Props {
 const { current, root = "" } = Astro.props;
 // A quiet divider separates the research pages from the personal ones (navItems order).
 const navLinks = navItems.map((item, index) => ({ ...item, groupStart: index > 0 && navItems[index - 1].group !== item.group }));
+// The name split at its full stop, which becomes the grain.
+const stop = brand.name.indexOf(".");
 ---
 <header class="site-header">
   <div class="header-inner page page--wide">
     <a class="brand" href={rooted(brand.homeHref, root)}>
-      <strong>{brand.name}</strong>
+      <strong>{brand.name.slice(0, stop)}<span class="brand__grain">.</span>{brand.name.slice(stop + 1)}</strong>
       <span set:html={brand.tagline} />
       <span class="visually-hidden">, home</span>
     </a>
@@ -51,7 +57,8 @@ const navLinks = navItems.map((item, index) => ({ ...item, groupStart: index > 0
         </span>
       </a>
       <button class="theme-toggle" type="button" aria-label="Switch to Light Mode">Light Mode</button>
-      {/* Phones only: the 56 px bar hides the brand's tagline, so the sheet carries it as text (never both at once). */}
+      {/* Phones only (owner, 2026-12-02): the bar shows the name and Menu, and the sheet carries the tagline at its foot
+          (never both at once); wider windows keep it under the name. */}
       <p class="header-actions__tagline" set:html={brand.tagline} />
     </div>
   </div>

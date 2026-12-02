@@ -1,0 +1,113 @@
+/* @owner WP3 · @budget 3KB · @important 0 · Method illustrations in the Analytical Pathway (MethodFigure.astro): the Kikuchi pattern and the reciprocal lattice */
+/* Beside the EBSD and single-grain XRD steps on Research (2026-12-02): the drawing, 120 px in a wide step and down to
+   88 px in a narrow one (every hairline stays 1 px), with its museum caption beside it, or under it where even the
+   smaller drawing leaves no room (the flex wrap needs no breakpoint). No frame: the corner brackets in the drawing are the
+   mark of an illustrative model. Space: a phosphor screen, bright reflections with a halo. Light: brass hairlines on the
+   paper, strong reflections as fine rings. The colours are the --obs-illus-* tokens and the accent. */
+.method-figure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin: 18px 0 0;
+}
+
+.method-figure__art {
+  flex: none;
+  width: clamp(5.5rem, 36%, 7.5rem);
+  height: auto;
+  aspect-ratio: 1;
+  overflow: visible;
+  color: var(--obs-accent);
+}
+
+.method-figure__art * {
+  vector-effect: non-scaling-stroke;
+}
+
+/* What turns or scales (the reveal, the scan front, the tilt, the grain's rotation) does so about the centre. */
+.method-figure__turn {
+  transform-origin: 60px 60px;
+}
+
+.method-figure__screen {
+  fill: var(--obs-illus-screen);
+}
+
+.method-figure__band {
+  fill: var(--obs-illus-band);
+}
+
+.method-figure__point {
+  fill: var(--obs-illus-point);
+}
+
+.method-figure__spot {
+  fill: var(--obs-illus-spot);
+}
+
+.method-figure__faint {
+  fill: var(--obs-illus-faint);
+}
+
+.method-figure__halo {
+  stop-color: var(--obs-illus-halo);
+}
+
+.method-figure__caption {
+  display: flex;
+  flex: 1 1 8.75rem;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--obs-muted);
+  font-size: var(--ed-caption);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+/* The museum label: the model's brackets on its first line, then the words in the one label style, in brass; a narrow
+   step breaks it after the point. */
+.method-figure__tag {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: var(--obs-accent);
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  line-height: 1.6;
+  letter-spacing: var(--label-track);
+  text-transform: uppercase;
+}
+
+.method-figure__tag > .marker {
+  margin-top: calc(.8em - 4px);
+}
+
+/* While the script waits for the drawing to come into view, its pattern rests unseen and the brackets hold its place;
+   it never applies in print. */
+@media screen {
+  .method-figure[data-illus-state="armed"] .method-figure__live {
+    opacity: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .method-figure__art {
+    color: CanvasText;
+  }
+
+  .method-figure__band,
+  .method-figure__screen {
+    fill: none;
+  }
+
+  .method-figure__point,
+  .method-figure__spot,
+  .method-figure__faint {
+    fill: CanvasText;
+  }
+
+  .method-figure__halo {
+    stop-color: transparent;
+  }
+}

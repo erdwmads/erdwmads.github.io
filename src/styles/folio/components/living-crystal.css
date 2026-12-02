@@ -1,0 +1,75 @@
+/* @owner WP3 · @budget 2.5KB · @important 0 · The living crystal beside Current Focus on Home (LivingCrystal.astro) */
+/* An illustration with a museum caption beside it (2026-12-02): the drawing (a cleavage rhomb of dolomite in fine gold
+   edges, src/scripts/living-crystal/crystal.js) at the foot of Current Focus's text column, its name in the gold label
+   capitals and "Illustration · not a measurement" under it. No frame: the drawing stands on the sheet. */
+.living-crystal {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  align-items: end;
+  gap: var(--ed-space-4);
+  margin: 0;
+}
+
+.current-focus-section > .living-crystal {
+  align-self: end;
+  margin-block-start: var(--ed-space-4);
+}
+
+.living-crystal__art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.living-crystal__edge,
+.living-crystal__hidden {
+  stroke: var(--obs-accent);
+  stroke-width: 1.05;
+}
+
+.living-crystal__hidden {
+  stroke-width: .7;
+  stroke-dasharray: 1.4 1.8;
+  opacity: .45;
+}
+
+.living-crystal__caption {
+  display: grid;
+  gap: var(--ed-space-1);
+  padding-block-end: var(--ed-space-3);
+  font-size: var(--ed-label);
+  line-height: 1.5;
+}
+
+.living-crystal__name {
+  color: var(--obs-accent);
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-track);
+  text-transform: uppercase;
+}
+
+.living-crystal__note {
+  color: var(--obs-muted);
+}
+
+/* With a script and motion the resting drawing waits unseen until crystal.js takes it over and assembles it as it is
+   reached, so it is never seen whole first; should the script never run, it shows by itself at 8 s. */
+@keyframes living-crystal-let-go {
+  to {
+    opacity: 1;
+  }
+}
+
+@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  :where(html:not(.ambient-fx-disabled)) .living-crystal__still {
+    opacity: 0;
+    animation: living-crystal-let-go 1ms 8s both;
+  }
+}
+
+@media (max-width: 760px) {
+  .living-crystal {
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+  }
+}

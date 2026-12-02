@@ -2,7 +2,7 @@
 // Research; measured once it has loaded and faded in) and the header's solar-system band are images, which the
 // contrast guard cannot compose from colours, so this
 // guard measures pixels. On every page, width and theme, at the top and again 1,400 px down (when the page is that long), it records the visible text in the
-// header, main and footer, paints all text, borders and markers transparent, hides the moving FX layers (they are not
+// header, main and footer, paints all text, borders and markers transparent (the brand's grain, the mark that stands for the name's full stop, with them), hides the moving FX layers (they are not
 // ground), takes a screenshot and reads the luminance under each text box: the 90th percentile for light text, the
 // 10th for dark text. Text under 4.5:1 (3:1 for 24 px, or 18.66 px bold) against that ground is a finding for WP2,
 // whose backdrop it rests on. Text on faces measured elsewhere (buttons and the theme toggle: contrast.browser), on
@@ -91,7 +91,7 @@ async function measure({ png, texts }) {
 // the moving FX layers are hidden; what stays is the ground the text rests on. The header's orbit trace (its ::after, a
 // light running along its foot every 12 s) is one of those layers: text just under the header, such as Home's second
 // caption 1,400 px down, read 8.8 or 7.8 by where the light happened to be (2026-11-29).
-const hideText = '*, *::before, *::after { color: transparent !important; text-shadow: none !important; caret-color: transparent !important; text-decoration-color: transparent !important; -webkit-text-stroke: 0 !important; border-color: transparent !important; outline-color: transparent !important } *::marker { color: transparent !important } .marker, .chip::before, .pathway-chip::before, .evidence-status__tag::before, .ambient-space-layer, .ui2046-layer, .site-header::after { visibility: hidden !important }';
+const hideText = '*, *::before, *::after { color: transparent !important; text-shadow: none !important; caret-color: transparent !important; text-decoration-color: transparent !important; -webkit-text-stroke: 0 !important; border-color: transparent !important; outline-color: transparent !important } *::marker { color: transparent !important } .marker, .chip::before, .pathway-chip::before, .evidence-status__tag::before, .brand__grain::before, .brand__grain::after, .brand__comet, .ambient-space-layer, .ui2046-layer, .site-header::after { visibility: hidden !important }';
 
 await runGuard('backdrop-contrast', async (page, { entry, base }) => {
   await gotoGuardPage(page, base, entry, { settle: 600 });
