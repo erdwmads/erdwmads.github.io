@@ -471,7 +471,7 @@ html.cosmic-arrival-active .ui-page-home .home-opening__sky::before {
     z-index: calc(var(--z-content) + 1);
   }
 
-  html:not(.mobile-nav-open) .ui-page-home .site-header {
+  html:not(.mobile-nav-open, .mobile-nav-closing) .ui-page-home .site-header {
     border-bottom-color: transparent;
     background: none;
     box-shadow: none;
@@ -587,7 +587,7 @@ html.cosmic-arrival-active .ui-page-home .home-opening__sky::before {
     inset: 0 0 auto;
   }
 
-  :where(html.mobile-nav-open) .ui-page-home .site-header {
+  :where(html.mobile-nav-open, html.mobile-nav-closing) .ui-page-home .site-header {
     max-height: 100dvh;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -609,20 +609,20 @@ html.cosmic-arrival-active .ui-page-home .home-opening__sky::before {
 
   html[data-home-opening="out"] .ui-page-home .brand,
   html[data-home-opening="out"] .ui-page-home .site-header::before,
-  html.mobile-nav-open .ui-page-home .brand,
-  html.mobile-nav-open .ui-page-home .site-header::before,
+  html:is(.mobile-nav-open, .mobile-nav-closing) .ui-page-home .brand,
+  html:is(.mobile-nav-open, .mobile-nav-closing) .ui-page-home .site-header::before,
   .ui-page-home .brand:focus-visible {
     opacity: 1;
     animation: none;
   }
 
-  /* Open over the page, the sheet lies on the solid sheet: the header's own ground, which stays put while the sheet
+  /* Open over the page (and while it closes), the sheet lies on the solid sheet: the header's own ground, which stays put while the sheet
      scrolls inside it, so no word of the page shows through at any height; the ground's feather adds no overflow. */
-  html.mobile-nav-open .ui-page-home .site-header {
+  html:is(.mobile-nav-open, .mobile-nav-closing) .ui-page-home .site-header {
     background: var(--obs-sheet-solid);
   }
 
-  html.mobile-nav-open .ui-page-home .site-header::before {
+  html:is(.mobile-nav-open, .mobile-nav-closing) .ui-page-home .site-header::before {
     inset: 0;
     background: var(--obs-sheet-solid);
   }

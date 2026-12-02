@@ -73,7 +73,10 @@ try {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `overflow at ${width}`);
     if (width <= 760) {
       await page.locator('[data-nav-toggle]').click();
-      assert.ok(await page.evaluate(() => document.querySelector('.site-header').getBoundingClientRect().bottom <= document.querySelector('main').getBoundingClientRect().top + 1));
+      // Phone Home (R1, 2026-12-02): the header floats over the poster, so the open menu lies over the page on the
+      // solid sheet, inside the window, rather than pushing the page down.
+      const sheet = await page.evaluate(() => { const header = document.querySelector('.site-header'); return { position: getComputedStyle(header).position, bottom: header.getBoundingClientRect().bottom, height: innerHeight, ground: getComputedStyle(header).backgroundColor }; });
+      assert.ok(sheet.position === 'fixed' && sheet.bottom <= sheet.height + 1 && !['rgba(0, 0, 0, 0)', 'transparent'].includes(sheet.ground), `phone Home ${width}: the open menu floats on its ground inside the window (${JSON.stringify(sheet)})`);
     }
     await page.locator('.theme-toggle').click();
     if (width <= 760) await page.locator('[data-nav-toggle]').click();

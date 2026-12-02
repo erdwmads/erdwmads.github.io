@@ -510,6 +510,22 @@ export const contract = [
     }
   },
   {
+    name: "the phone menu's items come and leave in turn (2026-12-02): the sheet stays shown while html.mobile-nav-closing is set, its items run nav-sheet-in and nav-sheet-out with motion allowed only, and site-header.js waits for nav-sheet-out",
+    has: [
+      rule(/mobile-nav-closing\b.*\.header-actions$/, "display: block", { media: phoneMedia }),
+      rule(/mobile-nav-closing\b.*\.header-inner$/, "flex-wrap: wrap", { media: phoneMedia }),
+      rule(/mobile-nav-open\b.*header-actions__tagline/, "animation: nav-sheet-in 300ms var(--ed-ease-out) calc(var(--sheet-step, 0) * 30ms) backwards", { media: "(prefers-reduced-motion: no-preference)" }),
+      rule(/mobile-nav-closing\b.*header-actions__tagline/, "animation: nav-sheet-out 180ms var(--ed-ease-in) calc(var(--sheet-step, 0) * 15ms) both", { media: "(prefers-reduced-motion: no-preference)" })
+    ],
+    lacks: [rule(/mobile-nav-(open|closing)\b.*header-actions__tagline/, "animation: nav-sheet-in 300ms var(--ed-ease-out) calc(var(--sheet-step, 0) * 30ms) backwards", { media: null })],
+    check(source, { read }) {
+      assert.match(source, /@keyframes nav-sheet-out \{\s*from \{\s*opacity: var\(--sheet-from, 1\);/, "an item still coming in leaves from where it is");
+      const controller = read("public/assets/js/site-header.js");
+      assert.match(controller, /animationName === "nav-sheet-out"/, "site-header.js waits for the stylesheet's nav-sheet-out");
+      assert.match(controller, /animationName === "nav-sheet-in"/, "site-header.js holds the items still coming in");
+    }
+  },
+  {
     name: "the phone menu icon turns into a cross in 180 ms (E008)",
     has: [rule(".nav-toggle__icon::after", "transition: transform 180ms ease, opacity 180ms ease", { media: phoneMedia })]
   },

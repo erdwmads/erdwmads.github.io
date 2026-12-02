@@ -199,7 +199,7 @@ export const scripts = {
       ".mobile-nav-open", "[data-mobile-nav]", "[data-nav-toggle]"
     ],
     created: [
-      ".brand-landing", ".mobile-nav-open", "[data-nav-ready]"
+      ".brand-landing", ".mobile-nav-closing", ".mobile-nav-open", "[data-nav-ready]"
     ]
   },
   "public/assets/js/theme.js": {

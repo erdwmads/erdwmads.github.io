@@ -28,7 +28,8 @@ test("navigation has no Home entry and groups research pages before personal pag
 test("the phone menu button shows the word Menu and names its action (R5)", () => {
   assert.match(shell, /<button\s+class="nav-toggle"[^>]*aria-label="Open menu"[^>]*>\s*<span class="nav-toggle__icon" aria-hidden="true"><\/span>\s*<span class="nav-toggle__label">Menu<\/span>/);
   const controller = read("../public/assets/js/site-header.js");
-  assert.match(controller, /open \? "Close menu" : "Open menu"/);
+  assert.match(controller, /setAttribute\("aria-label", "Close menu"\)/);
+  assert.match(controller, /setAttribute\("aria-label", "Open menu"\)/);
   assert.doesNotMatch(controller, /(Open|Close) navigation/);
 });
 

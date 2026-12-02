@@ -149,7 +149,7 @@ export const pinnedHeaders = {
   "components/disclosure.css": ["WP1", 2, 0],
   "components/form.css": ["WP1", 3, 0],
   "components/frames.css": ["WP1", 8.5, 0],
-  "components/header.css": ["WP2", 19, 0],
+  "components/header.css": ["WP2", 21, 0],
   "components/brand-mark.css": ["WP2", 5, 0],
   "components/footer.css": ["WP2", 6, 0],
   "components/continue-reading.css": ["WP2", 3, 0],

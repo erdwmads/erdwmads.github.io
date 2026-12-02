@@ -123,6 +123,7 @@ try {
           main: document.querySelectorAll('main').length,
           heading: document.querySelectorAll('main h1').length,
           header: document.querySelector('.site-header').getBoundingClientRect().bottom,
+          floating: getComputedStyle(document.querySelector('.site-header')).position === 'fixed',
           content: document.querySelector('main').getBoundingClientRect().top,
           dialogs: document.querySelectorAll('.obs-presentation').length
         }));
@@ -131,7 +132,9 @@ try {
         assert.equal(state.main, 1);
         assert.equal(state.heading, 1);
         assert.equal(state.dialogs, 1);
-        assert.ok(state.header <= state.content + 1, `${route}: header overlaps main`);
+        // Phone Home (R1, 2026-12-02): the header floats, fixed and transparent, over the opening's poster.
+        if (route === 'index' && width <= 760) assert.ok(state.floating, 'index: on phones the header floats over the poster');
+        else assert.ok(state.header <= state.content + 1, `${route}: header overlaps main`);
         if (width <= 760) await page.locator('[data-nav-toggle]').click();
         await page.locator('.theme-toggle').click();
         assert.equal(await page.locator('html').getAttribute('data-theme'), theme === 'space' ? 'light' : 'space');

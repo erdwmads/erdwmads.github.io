@@ -9,12 +9,23 @@ Until 2026-11-30 the agents kept this record in a local handoff note outside the
 ## Now
 
 - Updated: 2026-12-02 by Claude Code.
-- Active editor: Claude Code, publishing the brand mark, the phone Home poster and four drawn illustrations on the owner's "上線" (entry below). Reserved afterwards: `src/data/photography.ts` and the photography images (the photo wall, once the owner sends photographs; no captions).
+- Active editor: Claude Code, publishing the phone menu's items in turn on the owner's "上線" (entry below). Claude Code keeps `src/data/photography.ts` and the photography images in mind for the photo wall, once the owner sends photographs (no captions); nothing is reserved until then.
 - Codex: Home comet tablet fix deployed at `9054a8f` (run 46417035063); three-mission player and header gold trace at `d64f462` (run 46366115344); release batch at 7c31c92 (run 46355733224).
-- Live site: `10b4a12` (run 46725368880), on top of `d9deb6e`.
+- Live site: `16881e8` (run 46798633920), on top of `10b4a12`.
 - Stardust phase 1 (built by Codex) was published at the owner's request so that it can be reviewed on the live site.
 - Waiting for the owner:
   - Deferred ideas, not started: Talks & Posters, a Japanese edition.
+
+## 2026-12-02 — Claude Code — Phone menu items in turn
+
+- Did: the owner asked that the phone menu's items come in one after another from the top and leave the same way, like the lab site's menu. Opening, each item fades in and settles 6 px, 30 ms after the one before in reading order, with a short pause at the divider, the tagline last (about 0.6 s). Closing from Menu, Escape or a link, they leave in the same order two times faster while `html.mobile-nav-closing` keeps the sheet shown, inert and, on phone Home, on its solid ground; the sheet folds once the last has gone (a second at most), also after a link's soft navigation has shown the next page. An item still coming in leaves from where it is. Reduced motion, a wider window, a page shown again and reopening fold or open at once. Files: `components/header.css`, `pages/home-opening.css`, `site-header.js`, the unit, browser and style-contract tests, R5 in `docs/ui-invariants.md`, the READMEs.
+- Review: three reviewers, each finding checked by a verifier, confirmed four: a link's soft navigation folded the sheet before its lower items had left; closing while the items were still coming in flashed the unseen ones whole (the first fix read them after the open class had gone, which cancels their animations; the new browser case caught it); the stale-close guard and the CSS side of the script's link were untested. All fixed. Four findings were refuted.
+- Tests brought up to date: `observatory.browser` and `site-audit.browser` still expected the header in the flow on phone Home, which floats over the poster since `16881e8` (R1); `home-shell` pinned the old wording of the menu's labels.
+- Budgets: header.css 21,250 B, its budget raised from 19 to 21 KB; CSS bundle 277,226 B of the 272 KB cap (278,528 B).
+- Checks (local): 791 unit tests, build, PPT export, site check, CSS lint, git diff --check; browser: phone-menu, site-header, header-float, observatory, site-audit, home-poster, style-snapshot and the 20 other menu-related tests pass; interaction-stability failed twice on Origins in long, loaded runs and passes on its own (10/10).
+- Commit: this commit; its SHA and the deploy run follow in the next update.
+- Status: published on the owner's "上線" (2026-12-02).
+- Next: the owner tries it on the live site.
 
 ## 2026-12-02 — Claude Code — Brand mark, phone Home poster and four drawn illustrations
 
@@ -27,8 +38,8 @@ Until 2026-11-30 the agents kept this record in a local handoff note outside the
 - Review: four independent reviewers and a verifier each (merge, browser scripts, CSS and themes, science and privacy) confirmed 16 findings, all fixed: the accretion could stay empty when scrolled away during its first seconds; the open phone menu on Home let the page show through and scrolled the bar 30 px; in forced colours the phone credit covered the question; the phone Home stop showed during the brand's fade-in and then hopped; a quiet tap left the crystal's tone on; the opening's edge rule ignored a rotation across 760 px; and docs and comments (the grain is a rhomb at dolomite's cleavage angle, not a cleavage face; the cap history; the tablet placement; the site map; the hooks table). Two findings were refuted.
 - Budgets: CSS bundle 275,900 B, so the cap goes from 260 to 272 KB (278,528 B). The owner left the figure to Claude Code ("你决定"): 272 KB holds the bundle with 2.6 KB to spare and cuts no effect; tokens 34 KB, header 19 KB, Home opening 26 KB, Origins page 3 KB; new brand-mark, method-figure, living-crystal and accretion stylesheets.
 - Checks (local): 783 unit tests, build, PPT export, site check, CSS lint, image audit, favicon check, git diff --check; the related browser tests and all six style snapshot areas (shell, research and features re-recorded for the intended changes).
-- Commit: this commit; its SHA and the deploy run follow in the next update.
-- Status: published on the owner's "上線" (2026-12-02).
+- Commit: `16881e8` Add the rhomb-grain brand mark, the phone Home poster and four drawn illustrations.
+- Status: deployed (run 46798633920) on the owner's "上線" (2026-12-02); checked on the live site: the grain in the header, the phone Home poster, both Research illustrations with their captions, the crystal on Home, the accretion on Origins, the new favicon, no page errors.
 - Next: the owner reviews it on the live site; the photo wall when the photographs come.
 
 ## 2026-12-02 — Claude Code — Mission Log 022–024 and the lab link on Contact

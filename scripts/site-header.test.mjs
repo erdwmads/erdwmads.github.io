@@ -6,7 +6,7 @@ import { readShell } from './lib/site-paths.mjs';
 
 const source = fs.readFileSync(new URL('../public/assets/js/site-header.js', import.meta.url), 'utf8');
 const read = (path) => fs.readFileSync(new URL(path, import.meta.url), 'utf8');
-function setup({ missingToggle = false, failInitialization = false } = {}) {
+function setup({ missingToggle = false, failInitialization = false, reduced = false, animations = null } = {}) {
   const listeners = new Map();
   const rootAttributes = new Map();
   const classes = new Set();
@@ -16,6 +16,7 @@ function setup({ missingToggle = false, failInitialization = false } = {}) {
       setAttribute: (key, value) => rootAttributes.set(key, value),
       removeAttribute: (key) => rootAttributes.delete(key),
       classList: {
+        add: (name) => classes.add(name),
         contains: (name) => classes.has(name),
         remove: (name) => classes.delete(name),
         toggle: (name, on) => on ? classes.add(name) : classes.delete(name),
@@ -34,16 +35,20 @@ function setup({ missingToggle = false, failInitialization = false } = {}) {
   const navigation = {
     addEventListener: (name, callback) => listeners.set(`navigation:${name}`, callback),
     contains: (element) => element === link,
+    inert: false,
+    ...(animations ? { getAnimations: () => typeof animations === 'function' ? animations() : animations } : {}),
   };
   const media = { matches: true, addEventListener() { if (failInitialization) throw new Error('initialization interrupted'); } };
   document.querySelector = (selector) => selector === '[data-nav-toggle]' ? (missingToggle ? null : toggle) : navigation;
-  const window = { matchMedia: () => media, addEventListener: (name, callback) => listeners.set(`window:${name}`, callback) };
-  const context = vm.createContext({ document, window, AbortController });
+  const motion = { matches: reduced, addEventListener() {} };
+  const window = { matchMedia: (query) => /reduce/.test(query) ? motion : media, addEventListener: (name, callback) => listeners.set(`window:${name}`, callback) };
+  const timers = [];
+  const context = vm.createContext({ document, window, AbortController, Promise, setTimeout: (callback) => timers.push(callback), getComputedStyle: (element) => ({ opacity: element.opacity }) });
   const run = () => vm.runInContext(source, context);
   let error;
   try { run(); } catch (caught) { error = caught; }
   const clickLink = (options = {}) => listeners.get('navigation:click')({ target: { closest: () => link }, button: 0, ...options });
-  return { document, window, toggle, link, rootAttributes, error, run, clickLink, listeners, open: () => listeners.get('toggle:click')(), isOpen: () => classes.has('mobile-nav-open') };
+  return { document, window, toggle, link, navigation, rootAttributes, error, run, clickLink, listeners, timers, open: () => listeners.get('toggle:click')(), isOpen: () => classes.has('mobile-nav-open'), isClosing: () => classes.has('mobile-nav-closing') };
 }
 
 test('navigation becomes collapsible only after successful initialization', () => {
@@ -92,6 +97,104 @@ test('a second run replaces the first controller and leaves the navigation ready
   assert.equal(header.window.__madsSiteHeaderAbort.signal.aborted, false);
   assert.equal(header.rootAttributes.has('data-nav-ready'), true);
   assert.equal(header.isOpen(), false);
+});
+
+// Closing (2026-12-02, the phone menu's items leave in turn, components/header.css): from the Menu button, Escape or a
+// link, html.mobile-nav-closing keeps the sheet shown and inert until every nav-sheet-out animation has finished (or a
+// second at most); reopening, any other close, reduced motion or a sheet without those animations folds it at once.
+function leaving() {
+  let finish;
+  const finished = new Promise((resolve) => { finish = resolve; });
+  return { animations: [{ animationName: 'nav-sheet-in', finished: new Promise(() => {}) }, { animationName: 'nav-sheet-out', finished }], finish: () => { finish(); return finished.then(() => new Promise((resolve) => setImmediate(resolve))); } };
+}
+
+test('the Menu button closes the sheet in turn: shown and inert until its items have left', async () => {
+  const out = leaving();
+  const header = setup({ animations: out.animations });
+  header.open();
+  assert.equal(header.isOpen(), true);
+  header.open();
+  assert.deepEqual([header.isOpen(), header.isClosing(), header.navigation.inert, header.toggle.getAttribute('aria-expanded')], [false, true, true, 'false']);
+  await out.finish();
+  assert.deepEqual([header.isClosing(), header.navigation.inert], [false, false]);
+});
+
+test('Escape and a link close in turn too; the fallback timer folds the sheet if the animations never finish', () => {
+  for (const close of [(header) => header.listeners.get('document:keydown')({ key: 'Escape' }), (header) => header.clickLink()]) {
+    const header = setup({ animations: [{ animationName: 'nav-sheet-out', finished: new Promise(() => {}) }] });
+    header.open();
+    close(header);
+    assert.deepEqual([header.isOpen(), header.isClosing()], [false, true]);
+    header.timers.forEach((timer) => timer());
+    assert.deepEqual([header.isClosing(), header.navigation.inert], [false, false]);
+  }
+});
+
+test('reopening while the items leave shows the sheet again, and the old close never folds it', async () => {
+  const out = leaving();
+  const header = setup({ animations: out.animations });
+  header.open();
+  header.open();
+  header.open();
+  assert.deepEqual([header.isOpen(), header.isClosing(), header.navigation.inert], [true, false, false]);
+  await out.finish();
+  header.timers.forEach((timer) => timer());
+  assert.deepEqual([header.isOpen(), header.isClosing()], [true, false]);
+});
+
+test('a close, a reopen and a second close: the first close never folds the second', async () => {
+  const first = leaving(), second = leaving(), queue = [first.animations, second.animations];
+  const header = setup({ animations: () => queue[0] });
+  header.open();
+  header.open();
+  const firstTimer = header.timers.length - 1;
+  queue.shift();
+  header.open();
+  header.open();
+  await first.finish();
+  header.timers[firstTimer]();
+  assert.deepEqual([header.isClosing(), header.navigation.inert], [true, true], 'the second close still runs');
+  await second.finish();
+  assert.deepEqual([header.isClosing(), header.navigation.inert], [false, false]);
+});
+
+test('a soft navigation from a sheet link lets the leave finish', async () => {
+  const out = leaving();
+  const header = setup({ animations: out.animations });
+  header.open();
+  header.clickLink();
+  header.listeners.get('window:mads:soft-nav-ready')(new Event('mads:soft-nav-ready'));
+  assert.equal(header.isClosing(), true);
+  await out.finish();
+  assert.equal(header.isClosing(), false);
+});
+
+test('an item still coming in leaves from where it is, and the next fold forgets it', async () => {
+  const style = new Map(), item = { opacity: '0.4', style: { setProperty: (key, value) => style.set(key, value), removeProperty: (key) => style.delete(key) } };
+  const out = leaving(), arriving = { animationName: 'nav-sheet-in', effect: { target: item }, finished: new Promise(() => {}) };
+  // As in a browser, the entrance runs only while the open class is set: removing it cancels the animation.
+  let header = null;
+  header = setup({ animations: () => header?.isOpen() ? [arriving] : out.animations });
+  header.open();
+  header.open();
+  assert.equal(style.get('--sheet-from'), '0.4');
+  await out.finish();
+  assert.equal(style.has('--sheet-from'), false);
+});
+
+test('reduced motion, a wider window, pageshow, a soft navigation and a sheet without the animations fold at once', () => {
+  const cases = [
+    [{ reduced: true, animations: leaving().animations }, (header) => header.open()],
+    [{ animations: leaving().animations }, (header) => header.listeners.get('window:pageshow')({ persisted: true })],
+    [{ animations: leaving().animations }, (header) => header.listeners.get('window:mads:soft-nav-ready')(new Event('mads:soft-nav-ready'))],
+    [{}, (header) => header.open()],
+  ];
+  for (const [options, close] of cases) {
+    const header = setup(options);
+    header.open();
+    close(header);
+    assert.deepEqual([header.isOpen(), header.isClosing(), header.navigation.inert], [false, false, false], JSON.stringify(options));
+  }
 });
 
 // The brand's entrance (brand-mark.js, 2026-12-02) is decided here, before the first paint: html.brand-landing only

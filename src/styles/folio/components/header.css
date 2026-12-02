@@ -1,4 +1,4 @@
-/* @owner WP2 · @budget 19KB · @important 0 · Site header: brand, navigation words, Research Log gate and theme as text controls, their pools on the band, menu button, phone sheet, data-nav-ready fallback */
+/* @owner WP2 · @budget 21KB · @important 0 · Site header: brand, navigation words, Research Log gate and theme as text controls, their pools on the band, menu button, phone sheet and its items in turn, data-nav-ready fallback */
 /* Version 1's header layout (owner, 2026-11-25), in the lab site's language (2026-11-26: no pill group, card or boxed
    buttons): the Georgia name over its tagline, the links as words on the band, the Research Log gate and the theme
    button as text controls over their beam, each text cluster on a soft pool so the band's planets never sit behind
@@ -551,8 +551,9 @@ html[data-home-opening="in"] .ui-page-home .site-header::after {
     transform: translateY(-5px) rotate(90deg);
   }
 
-  /* The sheet wraps below the bar. */
-  :where(html.mobile-nav-open, html:not([data-nav-ready])) .header-inner {
+  /* The sheet wraps below the bar; while it closes (html.mobile-nav-closing, site-header.js) it stays until its items
+     have left. */
+  :where(html.mobile-nav-open, html.mobile-nav-closing, html:not([data-nav-ready])) .header-inner {
     flex-wrap: wrap;
   }
 
@@ -564,7 +565,7 @@ html[data-home-opening="in"] .ui-page-home .site-header::after {
     margin-block-start: var(--ed-space-4);
   }
 
-  :where(html.mobile-nav-open, html:not([data-nav-ready])) .header-actions {
+  :where(html.mobile-nav-open, html.mobile-nav-closing, html:not([data-nav-ready])) .header-actions {
     display: block;
   }
 
@@ -637,6 +638,51 @@ html[data-home-opening="in"] .ui-page-home .site-header::after {
 
   :where(html:not([data-nav-ready])) .nav__links a {
     min-height: 44px;
+  }
+}
+
+/* The sheet's items in turn, as on the lab site's menu (owner, 2026-12-02): opening, each fades in from the top and
+   settles 6 px, one step (30 ms) after the one before, in reading order, with a pause at the divider; closing, they
+   leave in the same order, two times faster, and the sheet folds once the last has gone (site-header.js waits for
+   nav-sheet-out); an item still coming in leaves from where it is (--sheet-from). Opening holds only the first frame,
+   so hover and focus keep their own motion afterwards. Reduced motion: neither (site-header.js closes at once). */
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .nav__links > :nth-child(2) { --sheet-step: 1; }
+  .nav__links > :nth-child(3) { --sheet-step: 2; }
+  .nav__links > :nth-child(4) { --sheet-step: 3; }
+  .nav__links > :nth-child(5) { --sheet-step: 4; }
+  .nav__links > :nth-child(6) { --sheet-step: 4.5; }
+  .nav__links > :nth-child(7) { --sheet-step: 5.5; }
+  .nav__links > :nth-child(8) { --sheet-step: 6.5; }
+  .nav-log-gate { --sheet-step: 7.5; }
+  .theme-toggle { --sheet-step: 8.5; }
+  .header-actions > .obs-fx-panel { --sheet-step: 9.5; }
+  .header-actions__tagline { --sheet-step: 10.5; }
+
+  :where(html.mobile-nav-open) :is(.nav__links > *, .nav-log-gate, .theme-toggle, .header-actions > .obs-fx-panel, .header-actions__tagline) {
+    animation: nav-sheet-in 300ms var(--ed-ease-out) calc(var(--sheet-step, 0) * 30ms) backwards;
+  }
+
+  :where(html.mobile-nav-closing) :is(.nav__links > *, .nav-log-gate, .theme-toggle, .header-actions > .obs-fx-panel, .header-actions__tagline) {
+    animation: nav-sheet-out 180ms var(--ed-ease-in) calc(var(--sheet-step, 0) * 15ms) both;
+  }
+}
+
+@keyframes nav-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes nav-sheet-out {
+  from {
+    opacity: var(--sheet-from, 1);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
   }
 }
 
