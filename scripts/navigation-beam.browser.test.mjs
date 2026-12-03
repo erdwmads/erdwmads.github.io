@@ -118,6 +118,14 @@ try {
     await page.locator('main').focus();
     await page.waitForTimeout(400);
     assert.equal(await page.evaluate(() => Number(getComputedStyle(document.querySelector('.nav a[aria-current="page"]'), '::before').opacity)), 1, `${theme}: the resting rule returns once focus leaves the header`);
+    // At rest the beam lies on the resting rule, so the current link shows one brass line, not two (owner's recording,
+    // 2026-12-02: 3 px apart they read as a doubled underline). The rule's 2 px border sits `bottom` above the link's foot.
+    const resting = await page.evaluate(() => {
+      const current = document.querySelector('.nav a[aria-current="page"]'), rule = getComputedStyle(current, '::before');
+      const link = current.getBoundingClientRect(), beam = document.querySelector('.obs-nav-beam').getBoundingClientRect();
+      return { beamY: beam.y, ruleY: link.bottom - parseFloat(rule.bottom) - parseFloat(rule.borderTopWidth), beamX: beam.x, ruleX: link.left + parseFloat(rule.left), beamW: beam.width, ruleW: link.width - parseFloat(rule.left) - parseFloat(rule.right) };
+    });
+    assert.ok(Math.abs(resting.beamY - resting.ruleY) < 1 && Math.abs(resting.beamX - resting.ruleX) < 1 && Math.abs(resting.beamW - resting.ruleW) < 1, `${theme}: the beam and the resting rule lie on one line (${JSON.stringify(resting)})`);
     for (const width of [1100, 760, 390, 1440]) {
       await page.setViewportSize({ width, height: 1000 });
       await page.waitForTimeout(300);

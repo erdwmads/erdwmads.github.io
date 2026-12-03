@@ -25,10 +25,10 @@ async function clearTargets(locator) {
 }
 
 // Runs in the page: the header's bands and what each one shows. seen() is the text a sighted reader sees (no
-// visually hidden or display:none parts).
+// visually hidden or display:none parts); the drawn name (an image, 2026-12-03) reads as what it draws, its label.
 function readBands() {
   const shown = element => Boolean(element && element.getClientRects().length && getComputedStyle(element).visibility !== 'hidden');
-  const seen = node => [...node.childNodes].map(child => child.nodeType === 3 ? child.textContent : child.nodeType === 1 && child.getClientRects().length && child.getBoundingClientRect().width > 1 ? seen(child) : '').join(' ');
+  const seen = node => [...node.childNodes].map(child => child.nodeType === 3 ? child.textContent : child.nodeType === 1 && child.getClientRects().length && child.getBoundingClientRect().width > 1 ? (child.getAttribute('role') === 'img' ? child.getAttribute('aria-label') : seen(child)) : '').join(' ');
   return {
     header: document.querySelector('.site-header').getBoundingClientRect().height,
     bar: document.querySelector('.header-inner').getBoundingClientRect().height,
@@ -51,7 +51,7 @@ try {
       await page.evaluate(() => document.fonts.ready);
       const bands = await page.evaluate(readBands);
       if (phone) assert(bands.bar <= 104, `${where}: phone bar ${bands.bar}px tall`);
-      else if (width < 1200) assert(bands.header <= 121, `${where}: two-row header ${bands.header}px tall`);
+      else if (width < 1200) assert(bands.header <= 138, `${where}: two-row header ${bands.header}px tall`);
       else assert(bands.header <= 110, `${where}: header row ${bands.header}px tall`);
       assert.equal(bands.tagline, !phone, `${where}: the brand tagline shows under the name above 760 px, and phones keep the bar to the name`);
       if (!phone) assert.equal(bands.subLabel, width >= 1360, `${where}: "Active Archive" shows exactly from 1360 px`);

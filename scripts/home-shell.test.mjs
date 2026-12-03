@@ -19,10 +19,10 @@ test("navigation has no Home entry and groups research pages before personal pag
   const groups = [...navBlock.matchAll(/group: "(research|personal)"/g)].map((match) => match[1]);
   assert.deepEqual(groups, ["research", "research", "research", "research", "personal", "personal", "personal"]);
   assert.match(shell, /<span class="nav__divider" aria-hidden="true"><\/span>/);
-  // The brand is the way home; its accessible name is all of its visible text plus ", home" (no aria-label). The name's
-  // full stop stays in the text, in the grain's span (2026-12-02, components/brand-mark.css), with nothing between.
-  assert.match(shell, /<a class="brand" href=\{rooted\(brand\.homeHref, root\)\}>\s*<strong>\{brand\.name\.slice\(0, stop\)\}<span class="brand__grain">\.<\/span>\{brand\.name\.slice\(stop \+ 1\)\}<\/strong>\s*<span set:html=\{brand\.tagline\} \/>\s*<span class="visually-hidden">, home<\/span>\s*<\/a>/);
-  assert.match(read("../src/components/SiteHeader.astro"), /const stop = brand\.name\.indexOf\("\."\);/);
+  // The brand is the way home; its accessible name is the drawn name's, "I. Mads Lieu" (an image, 2026-12-03), then the
+  // tagline and ", home". The full stop is the grain's span between the two drawings (components/brand-mark.css).
+  assert.match(shell, /<a class="brand" href=\{rooted\(brand\.homeHref, root\)\}>\s*<strong role="img" aria-label=\{brand\.name\}><svg \{\.\.\.ink\} \{\.\.\.box\(sign\.initial\)\}>[^\n]*?<\/svg><span class="brand__grain">\.<\/span><svg \{\.\.\.ink\} \{\.\.\.box\(sign\.name\)\}>[^\n]*?<\/svg><\/strong>\s*<span set:html=\{brand\.tagline\} \/>\s*<span class="visually-hidden">, home<\/span>\s*<\/a>/);
+  assert.match(read("../src/components/SiteHeader.astro"), /import \{ brandSignature as sign \} from "\.\.\/data\/brand-signature";/);
 });
 
 test("the phone menu button shows the word Menu and names its action (R5)", () => {

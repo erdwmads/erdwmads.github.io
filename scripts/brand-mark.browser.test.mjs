@@ -1,13 +1,15 @@
-// The brand's mark (owner, 2026-12-02; "Brand Mark And Favicon" in docs/ui-invariants.md, public/assets/js/brand-mark.js,
-// src/styles/folio/components/brand-mark.css):
-// - at rest, in both themes and all three header layouts, the name reads and is named "I. Mads Lieu" and its full stop
-//   is a gold rhombic grain (4 : 3, a light upper facet over a darker lower one in the accent's hue) between the I and
-//   the M; no cross, no comet, no mask and no running animation; phones show no tagline in the bar;
-// - the entrance plays once a session on the first page: the grain waits off its place from the first frame, flies in
-//   on an arc over the name from beyond its end with a tail of a few striae and two specks, lands on its place, and the
-//   name stays fully readable; a soft navigation and a reload of the session never replay it;
+// The brand's mark (owner, 2026-12-02 and 2026-12-03; "Brand Mark And Favicon" in docs/ui-invariants.md,
+// public/assets/js/brand-mark.js, src/styles/folio/components/brand-mark.css, src/data/brand-signature.ts):
+// - at rest, in both themes and all three header layouts, the name is drawn (two SVGs in the name's colour, the I and
+//   "Mads Lieu", on the text's baseline) and named "I. Mads Lieu", and its full stop is a gold rhombic grain (4 : 3, a
+//   light upper facet over a darker lower one in the accent's hue) between the I's foot and the M; no cross, no comet,
+//   no mask and no running animation; phones show no tagline in the bar;
+// - the entrance plays once a session on the first page: from the first frame the name is unwritten and the grain
+//   waits off its place; the strokes are written one after another in the drawing's order, then the grain flies in on
+//   an arc over the name from beyond its end with a tail of a few striae and two specks and lands on its place, the
+//   name whole and unmasked throughout the flight; a soft navigation and a reload of the session never replay it;
 // - on Home it waits until the entrance dialog has closed;
-// - reduced motion and FX off: no flight and no sweep, the grain rests from the first frame;
+// - reduced motion and FX off: no write-on, no flight and no sweep, the name and the grain rest from the first frame;
 // - hover and keyboard focus sweep a band of at least 40 % brightness across the name once, left to right, with the
 //   cross turning; a touch tap only navigates;
 // - forced colours show the plain period; the SVG, 32 px PNG and touch icons are linked and well formed.
@@ -26,10 +28,24 @@ function recordFirstFrame() {
     const grain = document.querySelector('.brand__grain');
     if (!grain) return;
     observer.disconnect();
-    requestAnimationFrame(() => { window.__firstFrame = { classes: document.documentElement.className, opacity: getComputedStyle(grain, '::before').opacity }; });
+    requestAnimationFrame(() => { window.__firstFrame = { classes: document.documentElement.className, opacity: getComputedStyle(grain, '::before').opacity, ink: [...document.querySelectorAll('.brand__ink')].map((svg) => getComputedStyle(svg).opacity).join() }; });
   }).observe(document, { childList: true, subtree: true });
   window.__comets = 0;
   window.__sweeps = 0;
+  // The write-on, frame by frame from the first frame with the strokes: each stroke's drawn share (0 hidden, 1 whole).
+  window.__writing = [];
+  const drawn = (path) => {
+    const style = getComputedStyle(path), svg = getComputedStyle(path.ownerSVGElement);
+    if (style.opacity === '0' || svg.opacity === '0') return 0;
+    const offset = parseFloat(style.strokeDashoffset) || 0;
+    return style.strokeDasharray === 'none' ? 1 : Math.max(0, Math.min(1, 1 - offset));
+  };
+  const watchWriting = () => {
+    const paths = [...document.querySelectorAll('.brand__ink path')];
+    if (paths.length) window.__writing.push({ t: performance.now(), shares: paths.map(drawn) });
+    if (window.__writing.length < 600 && !(window.__writing.length > 2 && window.__writing.at(-1).shares.every((share) => share === 1) && !/brand-(landing|unwritten)/.test(document.documentElement.className))) requestAnimationFrame(watchWriting);
+  };
+  requestAnimationFrame(watchWriting);
   new MutationObserver(() => {
     const comet = document.querySelector('.brand__comet');
     if (comet && !window.__flight) sampleFlight();
@@ -46,7 +62,7 @@ function recordFirstFrame() {
       tail: { strokes: svg.querySelectorAll('path[stroke-width]').length, specks: svg.querySelectorAll('circle').length } };
     const tick = () => {
       const comet = document.querySelector('.brand__comet'), head = comet?.querySelector('.brand__comet-head'), style = getComputedStyle(strong);
-      if (head) { const box = head.getBoundingClientRect(); flight.samples.push({ x: box.x + box.width / 2, y: box.y + box.height / 2, opacity: style.opacity, mask: style.maskImage, text: strong.textContent }); }
+      if (head) { const box = head.getBoundingClientRect(), paths = [...strong.querySelectorAll('.brand__ink path')]; flight.samples.push({ x: box.x + box.width / 2, y: box.y + box.height / 2, head: Number(getComputedStyle(head).opacity), opacity: style.opacity, mask: style.maskImage, whole: paths.every((path) => getComputedStyle(path).opacity === '1' && !(parseFloat(getComputedStyle(path).strokeDashoffset) > .001)) }); }
       else if (comet && !flight.rest) { const box = comet.getBoundingClientRect(); flight.rest = { x: box.x + box.width / 2, y: box.y + box.height / 2, waiting: document.documentElement.classList.contains('brand-waiting'), grain: getComputedStyle(document.querySelector('.brand__grain'), '::before').opacity }; }
       if (!comet) { flight.done = true; return; }
       requestAnimationFrame(tick);
@@ -71,19 +87,27 @@ function readRest() {
   const brand = document.querySelector('.brand'), strong = brand.querySelector('strong'), grain = brand.querySelector('.brand__grain');
   const before = getComputedStyle(grain, '::before'), after = getComputedStyle(grain, '::after');
   const token = (name) => { const probe = document.createElement('i'); probe.style.color = `var(${name})`; document.body.append(probe); const value = getComputedStyle(probe).color; probe.remove(); return value; };
-  const text = strong.firstChild, range = document.createRange();
-  range.setStart(text, 0); range.setEnd(text, 1);
-  const initial = range.getBoundingClientRect();
-  const tail = grain.nextSibling;
-  range.setStart(tail, 1); range.setEnd(tail, 2);
-  const m = range.getBoundingClientRect(), dot = grain.getBoundingClientRect();
+  // The grain's rhomb (::before: .24 em wide from 50% - .1 em) between the I's foot stroke and the start of "Mads", whose
+  // strokes are drawn 1.5 px wide (half a pen either side of their geometry).
+  const inks = [...strong.querySelectorAll('.brand__ink')], [initialInk, nameInk] = inks;
+  const f = parseFloat(getComputedStyle(strong).fontSize), half = 1.5 / 23 * f / 2;
+  const foot = initialInk.querySelectorAll('path')[1].getBoundingClientRect(), m = nameInk.querySelector('path').getBoundingClientRect();
+  const dot = grain.getBoundingClientRect(), centre = dot.left + dot.width / 2 + .02 * f;
+  const baseline = inks.map((svg) => svg.getBoundingClientRect().bottom);
+  const probe = document.createElement('span');
+  probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+  strong.append(probe);
+  const textBaseline = probe.getBoundingClientRect().bottom;
+  probe.remove();
   const inBrand = document.getAnimations().filter((animation) => { const target = animation.effect?.target; return target && brand.contains(target); });
   return {
-    name: strong.textContent, stop: grain.textContent, colour: getComputedStyle(grain).color, nameColour: getComputedStyle(strong).color, fill: getComputedStyle(grain).webkitTextFillColor,
+    label: strong.getAttribute('aria-label'), role: strong.getAttribute('role'), stop: grain.textContent, inks: inks.length,
+    strokes: inks.map((svg) => svg.querySelectorAll('path').length), inkColour: inks.map((svg) => getComputedStyle(svg).stroke),
+    baselines: baseline.map((value) => Math.abs(value - textBaseline)), colour: getComputedStyle(grain).color, nameColour: getComputedStyle(strong).color, fill: getComputedStyle(grain).webkitTextFillColor,
     before: { content: before.content, opacity: before.opacity, clip: before.clipPath, image: before.backgroundImage, width: parseFloat(before.width), height: parseFloat(before.height), transform: before.transform, display: before.display },
     cross: after.opacity, mask: getComputedStyle(strong).maskImage, comets: document.querySelectorAll('.brand__comet').length, animations: inBrand.length,
     tokens: { hi: token('--obs-grain-hi'), lo: token('--obs-grain-lo'), accent: token('--obs-accent') },
-    between: dot.left >= initial.right - 1 && dot.right <= m.left + 1, tagline: Boolean(brand.querySelector('strong + span').getClientRects().length),
+    between: centre - .142 * f > foot.right + half - .5 && centre + .142 * f < m.left + half + 1, tagline: Boolean(brand.querySelector('strong + span').getClientRects().length),
     classes: document.documentElement.className
   };
 }
@@ -101,7 +125,11 @@ try {
       const page = await ctx.newPage();
       await page.goto(`${base}/research.html`, { waitUntil: 'networkidle' });
       const rest = await page.evaluate(readRest);
-      assert.equal(rest.name, 'I. Mads Lieu', `${where}: the name keeps its full stop in the text`);
+      assert.equal(rest.role, 'img', `${where}: the drawn name is an image`);
+      assert.equal(rest.label, 'I. Mads Lieu', `${where}: named "I. Mads Lieu", full stop included`);
+      assert.deepEqual([rest.inks, rest.strokes], [2, [2, 3]], `${where}: the I (its stroke and foot) and "Mads Lieu" (Mads, Lieu, the i's dot) are drawn`);
+      assert.ok(rest.inkColour.every((colour) => colour === rest.nameColour), `${where}: drawn in the name's colour: ${rest.inkColour}`);
+      assert.ok(rest.baselines.every((gap) => gap < 1), `${where}: both drawings stand on the text's baseline (${rest.baselines})`);
       assert.equal(rest.stop, '.', `${where}: the grain's span holds the period`);
       assert.equal(rest.fill, 'rgba(0, 0, 0, 0)', `${where}: the period's glyph is not painted under the grain`);
       assert.equal(rest.colour, rest.nameColour, `${where}: the period keeps the name's colour (contrast, selection, forced colours)`);
@@ -111,7 +139,7 @@ try {
       const cdp = await ctx.newCDPSession(page);
       const { nodes } = await cdp.send('Accessibility.getFullAXTree');
       const names = nodes.filter((node) => node.role?.value === 'link' && /Mads/.test(node.name?.value || '')).map((node) => node.name.value.replace(/\s+/g, ' ').trim());
-      assert.deepEqual(names, [width > 760 ? 'I. Mads Lieu Astromineralogy · Planetology · Meteoritics , home' : 'I. Mads Lieu , home'], `${where}: the brand is named by its visible text, full stop included`);
+      assert.deepEqual(names.map((name) => name.replace(' , home', ', home')), [width > 760 ? 'I. Mads Lieu Astromineralogy · Planetology · Meteoritics, home' : 'I. Mads Lieu, home'], `${where}: the brand is named by the drawn name, full stop included, and the visible tagline: ${names}`);
       assert.equal(rest.before.opacity, '1', `${where}: the grain rests on its place`);
       assert.match(rest.before.clip, /polygon\(50% 0(px|%)?, 100% 50%, 50% 100%, 0(px|%)? 50%\)/, `${where}: the grain is a rhomb`);
       assert.ok(Math.abs(rest.before.width / rest.before.height - 4 / 3) < .06, `${where}: 4 : 3 across its diagonals, a rhomb rather than a dash (${rest.before.width} x ${rest.before.height})`);
@@ -119,7 +147,7 @@ try {
       for (const facet of ['hi', 'lo']) assert.ok(Math.abs(hue(rgb(rest.tokens[facet])) - hue(rgb(rest.tokens.accent))) < 6, `${where}: the ${facet} facet keeps the accent's hue`);
       assert.ok(luminance(rgb(rest.tokens.hi)) > luminance(rgb(rest.tokens.lo)) + 40, `${where}: a light upper facet over a darker lower one`);
       assert.notEqual(rest.before.transform, 'none', `${where}: the grain is turned as a crystal`);
-      assert.ok(rest.between, `${where}: the grain sits between the I and the M`);
+      assert.ok(rest.between, `${where}: the grain sits between the I's foot and the M, touching neither`);
       assert.equal(rest.cross, '0', `${where}: no cross at rest`);
       assert.equal(rest.mask, 'none', `${where}: no mask at rest`);
       assert.equal(rest.comets, 0, `${where}: no comet at rest`);
@@ -134,7 +162,7 @@ try {
       await ctx.close();
     }
   }
-  console.log('PASS rest: the grain as the full stop at three layouts in both themes, nothing animating');
+  console.log('PASS rest: the drawn name on the baseline and the grain as its full stop at three layouts in both themes, nothing animating');
 
   // The entrance: once, on the first page, from the first frame to the landing.
   {
@@ -147,8 +175,16 @@ try {
     const first = await page.evaluate(() => window.__firstFrame);
     assert.match(first.classes, /\bbrand-(landing|waiting)\b/, 'the grain waits from the first frame');
     assert.equal(first.opacity, '0', 'the grain is not on its place before it lands');
+    assert.equal(first.ink, '0,0', 'the name is unwritten in the first frame');
     await page.waitForFunction(() => window.__flight?.done, null, { timeout: 8000 });
     const flight = await page.evaluate(() => window.__flight);
+    const writing = await page.evaluate(() => window.__writing);
+    const begun = writing[0].shares.map((_, i) => writing.findIndex((frame) => frame.shares[i] > 0));
+    const whole = writing[0].shares.map((_, i) => writing.findIndex((frame) => frame.shares[i] === 1));
+    assert.ok(begun.every((frame) => frame > 0) && whole.every((frame) => frame > 0), `every stroke is written during the entrance (${begun} / ${whole})`);
+    assert.ok(begun.every((frame, i) => i === 0 || frame >= whole[i - 1]), `the strokes are written one after another in the drawing's order (${begun} / ${whole})`);
+    assert.ok(writing.some((frame) => frame.shares.some((share) => share > .1 && share < .9)), 'a stroke is seen part-written, from its start');
+    assert.ok(writing.at(-1).t - writing[0].t > 900, 'the writing takes its time (about a second and a half)');
     assert.ok(flight.samples.length >= 10, `the flight is drawn over many frames (${flight.samples.length})`);
     const [start, end] = [flight.samples[0], flight.samples.at(-1)];
     assert.ok(start.x > flight.text.right - flight.text.height * .3, `it comes from beyond the end of the name (${start.x} vs ${flight.text.right})`);
@@ -156,7 +192,8 @@ try {
     assert.ok(flight.rest && Math.hypot(end.x - flight.rest.x, end.y - flight.rest.y) < 1.5, `it lands on the full stop's place (${JSON.stringify([end, flight.rest])})`);
     assert.equal(flight.rest.waiting, false, 'the grain is back on its place when the comet lands');
     assert.equal(flight.rest.grain, '1', 'the resting grain shows from the landing');
-    assert.ok(flight.samples.every((sample) => sample.opacity === '1' && sample.mask === 'none' && sample.text === 'I. Mads Lieu'), 'the name stays whole and fully readable throughout');
+    assert.ok(flight.samples.every((sample) => sample.opacity === '1' && sample.mask === 'none'), 'the name is never faded or masked during the flight');
+    assert.ok(flight.samples.filter((sample) => sample.head > .02).every((sample) => sample.whole), 'the grain shows only once the name is written whole');
     assert.deepEqual(flight.tail, { strokes: 4, specks: 2 }, 'a bright trail, three striae and two specks');
     assert.equal(await page.evaluate((key) => sessionStorage.getItem(key), LANDED), 'done');
     const after = await page.evaluate(readRest);
@@ -177,7 +214,7 @@ try {
     assert.deepEqual(errors, []);
     await ctx.close();
   }
-  console.log('PASS entrance: waits from the first frame, arcs over the readable name with its tail, lands, never replays');
+  console.log('PASS entrance: unwritten and waiting from the first frame, the strokes written in order, then the grain arcs over the name with its tail and lands; never replays');
 
   // Home: the flight waits for the entrance dialog to close.
   {
@@ -188,10 +225,11 @@ try {
     await page.waitForTimeout(900);
     assert.equal(await page.evaluate(() => window.__comets), 0, 'no flight while the entrance dialog is open');
     assert.match(await page.evaluate(() => document.documentElement.className), /\bbrand-(landing|waiting)\b/, 'the grain waits under the dialog');
+    assert.equal(await page.locator('.brand__ink').first().evaluate((svg) => getComputedStyle(svg).opacity), '0', 'the name waits unwritten under the dialog');
     await page.locator('#arrival-skip').click();
     await page.waitForFunction(() => !document.documentElement.classList.contains('cosmic-arrival-active'));
     await page.waitForSelector('.brand__comet', { state: 'attached', timeout: 4000 });
-    await page.waitForFunction(() => !document.querySelector('.brand__comet') && !/brand-(landing|waiting)/.test(document.documentElement.className), null, { timeout: 5000 });
+    await page.waitForFunction(() => !document.querySelector('.brand__comet') && !/brand-(landing|waiting|unwritten)/.test(document.documentElement.className), null, { timeout: 7000 });
     await ctx.close();
   }
   console.log('PASS Home: the flight starts once the entrance dialog has closed');
@@ -204,8 +242,9 @@ try {
     await page.goto(`${base}/research.html`);
     await page.waitForFunction(() => window.__firstFrame);
     const first = await page.evaluate(() => window.__firstFrame);
-    assert.doesNotMatch(first.classes, /brand-(landing|waiting)/, `${label}: no waiting state`);
+    assert.doesNotMatch(first.classes, /brand-(landing|waiting|unwritten)/, `${label}: no waiting state`);
     assert.equal(first.opacity, '1', `${label}: the grain rests from the first frame`);
+    assert.equal(first.ink, '1,1', `${label}: the name is drawn from the first frame`);
     await page.waitForTimeout(1500);
     await page.hover('.brand > strong');
     await page.waitForTimeout(300);

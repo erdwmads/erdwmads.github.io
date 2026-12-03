@@ -4,10 +4,13 @@
 // theme.js (scripts/lib/js-hooks.mjs). Styles: src/styles/folio/components/header.css.
 // Three bands: one 72 px row at 1200 px and wider; brand, gate and theme above the links at 761-1199 px; a 56 px bar
 // with the Menu button at 760 px and below, where the actions open as a sheet in the page flow.
-// The brand's mark (owner, 2026-12-02): the full stop of the name is a gold rhombic grain. The period stays in the text,
-// in .brand__grain, so the name reads and is named "I. Mads Lieu"; components/brand-mark.css draws the grain over it
-// and public/assets/js/brand-mark.js flies it in once a session and sweeps the name on hover. .brand, .brand > strong
-// and .brand__grain are stable hooks (scripts/lib/js-hooks.mjs).
+// The brand's mark (owner, 2026-12-02 and 2026-12-03): the name is drawn, a signature-style logotype in two SVGs
+// (src/data/brand-signature.ts: the I, then the rest of the name), and its full stop between them is the gold rhombic grain. The
+// name is an image named "I. Mads Lieu" (role img); the period stays in .brand__grain as the grain's place and in forced
+// colours; components/brand-mark.css draws the grain over it and public/assets/js/brand-mark.js writes the name and flies
+// the grain in once a session and sweeps the name on hover. .brand, .brand > strong, .brand__ink and .brand__grain are
+// stable hooks (scripts/lib/js-hooks.mjs).
+import { brandSignature as sign } from "../data/brand-signature";
 import { brand, navItems, researchLogGate } from "../data/site";
 import { rooted } from "../lib/rooted";
 
@@ -21,13 +24,17 @@ interface Props {
 const { current, root = "" } = Astro.props;
 // A quiet divider separates the research pages from the personal ones (navItems order).
 const navLinks = navItems.map((item, index) => ({ ...item, groupStart: index > 0 && navItems[index - 1].group !== item.group }));
-// The name split at its full stop, which becomes the grain.
-const stop = brand.name.indexOf(".");
+// Each drawing's box runs from its left to its right edge and from the ink's top to the baseline, in em of the name.
+const box = (part: { left: number; right: number }) => {
+  const width = Math.round((part.right - part.left) * 1000) / 1000;
+  return { viewBox: `${part.left} ${-sign.top} ${width} ${sign.top}`, width: `${Math.round(width * sign.em * 1e4) / 1e4}em`, height: `${Math.round(sign.top * sign.em * 1e4) / 1e4}em` };
+};
+const ink = { class: "brand__ink", overflow: "visible", fill: "none", stroke: "currentColor", "stroke-width": sign.pen, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", focusable: "false" };
 ---
 <header class="site-header">
   <div class="header-inner page page--wide">
     <a class="brand" href={rooted(brand.homeHref, root)}>
-      <strong>{brand.name.slice(0, stop)}<span class="brand__grain">.</span>{brand.name.slice(stop + 1)}</strong>
+      <strong role="img" aria-label={brand.name}><svg {...ink} {...box(sign.initial)}>{sign.initial.strokes.map((d) => <path pathLength="1" d={d} />)}</svg><span class="brand__grain">.</span><svg {...ink} {...box(sign.name)}>{sign.name.strokes.map((d) => <path pathLength="1" d={d} />)}</svg></strong>
       <span set:html={brand.tagline} />
       <span class="visually-hidden">, home</span>
     </a>

@@ -8,13 +8,33 @@ Until 2026-11-30 the agents kept this record in a local handoff note outside the
 
 ## Now
 
-- Updated: 2026-12-02 by Claude Code.
-- Active editor: Claude Code, publishing the phone menu's items in turn on the owner's "上線" (entry below). Claude Code keeps `src/data/photography.ts` and the photography images in mind for the photo wall, once the owner sends photographs (no captions); nothing is reserved until then.
+- Updated: 2026-12-03 by Claude Code.
+- Active editor: none. Uncommitted after the push: this file (the SHA and run of the drawn name). Claude Code keeps `src/data/photography.ts` and the photography images in mind for the photo wall, once the owner sends photographs (no captions); nothing is reserved until then.
 - Codex: Home comet tablet fix deployed at `9054a8f` (run 46417035063); three-mission player and header gold trace at `d64f462` (run 46366115344); release batch at 7c31c92 (run 46355733224).
-- Live site: `16881e8` (run 46798633920), on top of `10b4a12`.
+- Live site: the drawn name and the single header underline (2026-12-03, entry below), on top of `399027e` (run 46814324350).
 - Stardust phase 1 (built by Codex) was published at the owner's request so that it can be reviewed on the live site.
 - Waiting for the owner:
   - Deferred ideas, not started: Talks & Posters, a Japanese edition.
+
+## 2026-12-03 — Claude Code — The drawn name in the header
+
+- Did: the owner asked for an original signature-style name, compared 38 drafts and then three variants of one ("疾筆尖峰", tightened, with three ways of drawing the I), and chose B: "B 不错……做进网站然后上线". The header's "I. Mads Lieu" is now drawn in one fast hand slanted 25° (the I's cap turning down at a sharp peak like the M's, a foot tick, "Mads" and "Lieu" each in one stroke, a long L looping below the line, a tick for the i's dot), and the gold rhombic grain stays its full stop between the I and the M. A mark designed for the site, not the owner's handwriting. Two inline SVGs in the name's colour on the text's baseline (`src/data/brand-signature.ts`, `SiteHeader.astro`), the heading glow as a filter (`--obs-heading-ink`), named "I. Mads Lieu" as an image. The once-a-session entrance now writes the name stroke by stroke (about 1.5 s), then the grain flies in over it and lands as the stop; the arc is lifted over the taller name. Quiet modes, soft navigation and phone Home's poster show it at once (phone Home without the write-on). The tablet header's first row grew from 47 to 66 px for the name's 39 px (header 137 px, `--header-clearance` with it). Docs: Brand Mark and R1 in `docs/ui-invariants.md`, the READMEs.
+- Budgets: brand-mark.css 6 KB (was 5); CSS bundle 277,618 B of 278,528.
+- Tests brought up to date: `home-shell` (the markup), `js-hooks` (`.brand__ink`, `html.brand-unwritten`), `header-float`, `site-control-clearance` and `style-contract` (the 137 px tablet header; the brand's seen text reads the drawn name by its label), `check-site` (comment).
+- Checks (local): 791 unit tests, build, PPT export, site check, CSS lint, git diff --check; browser: brand-mark (rewritten for the drawn name and the write-on), style-snapshot (shell re-recorded for the intended sizes; the other five areas unchanged), site-header, header-float, header-transition, home-poster, phone-menu, typography, late-light, backdrop-contrast, reading-ui, site-control-clearance, forced-colors, navigation-beam, first-paint, arrival-handover, mission-final, navigation-state, observatory, site-audit, page-alignment.
+- Also published: the single header underline (entry below).
+- Commit: see the dated line added after the push.
+- Status: published on the owner's "做进网站然后上线" (2026-12-03).
+- Next: the owner reviews it on the live site; its size can grow if the owner wants more presence.
+
+## 2026-12-02 — Claude Code — One underline under the current header link
+
+- Did: the owner's screen recording (Origins, then the header's Paper Shelf, zoomed in on the links) showed two brass lines under the current link. The resting rule (`.nav__links a::before`) had been lifted to 6 px above the link's foot on 2026-11-29 while the beam that `observatory-interactions.js` lays on the current link rests 5 px up with its 2 px border, so at rest they lay 3 px apart. The rule is back at 3 px, on the beam, as before that change; `navigation-beam.browser` now checks that beam and rule lie on one line. The other movements in the recording are the designed effects (the orbit trace along the header's foot, a meteor, the gold trace of a header navigation).
+- Checks (local): 791 unit tests, build, PPT export, site check, CSS lint, git diff --check; browser: navigation-beam, style-snapshot, forced-colors, reading-ui, header-transition, site-header.
+- Commit: uncommitted.
+- Status: uncommitted, waiting for the owner.
+- Next: "上線".
+- 2026-12-03: published together with the drawn name (entry above), on the owner's "上线".
 
 ## 2026-12-02 — Claude Code — Phone menu items in turn
 
@@ -23,9 +43,9 @@ Until 2026-11-30 the agents kept this record in a local handoff note outside the
 - Tests brought up to date: `observatory.browser` and `site-audit.browser` still expected the header in the flow on phone Home, which floats over the poster since `16881e8` (R1); `home-shell` pinned the old wording of the menu's labels.
 - Budgets: header.css 21,250 B, its budget raised from 19 to 21 KB; CSS bundle 277,226 B of the 272 KB cap (278,528 B).
 - Checks (local): 791 unit tests, build, PPT export, site check, CSS lint, git diff --check; browser: phone-menu, site-header, header-float, observatory, site-audit, home-poster, style-snapshot and the 20 other menu-related tests pass; interaction-stability failed twice on Origins in long, loaded runs and passes on its own (10/10).
-- Commit: this commit; its SHA and the deploy run follow in the next update.
-- Status: published on the owner's "上線" (2026-12-02).
-- Next: the owner tries it on the live site.
+- Commit: `399027e` Let the phone menu's items come and leave in turn.
+- Status: deployed (run 46814324350) on the owner's "上線" (2026-12-02); checked on the live site at 390 px: the items come and leave in turn on Home and Research, Escape leaves the focus on Menu, reduced motion opens and folds at once, no page errors.
+- Next: the owner tries it on a phone.
 
 ## 2026-12-02 — Claude Code — Brand mark, phone Home poster and four drawn illustrations
 

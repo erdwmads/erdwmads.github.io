@@ -12,8 +12,8 @@ export default async function checkCore({ root, distDir, publicDir, assetsDir, p
   const expectedFullName = "Ioong Mads Lieu";
   // Retired spellings of the owner's name in any case, joined by spaces, underscores, hyphens, entities or markup:
   // LIU Yong / Lieu Yong forms, Mads Yong Lieu, and "Mads Lieu" without "I." or "Ioong" before it (so Y. Mads Lieu too),
-  // plus Chinese-character forms (built from code points so this file never carries them). The header writes the "I."
-  // with its full stop in the grain's span (I<span class="brand__grain">.</span>, the brand's mark, 2026-12-02).
+  // plus Chinese-character forms (built from code points so this file never carries them). The header's drawn name is
+  // named "I. Mads Lieu" by its aria-label (2026-12-03); until then it wrote I<span class="brand__grain">.</span> Mads Lieu.
   const nameGap = "(?:[\\s_-]|&nbsp;|&#160;|<[^>]+>)";
   const staleNamePattern = new RegExp(
     [

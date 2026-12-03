@@ -1,15 +1,17 @@
-// The brand's mark (owner, 2026-12-02): the full stop of "I. Mads Lieu" is a small gold rhombic grain, a rhomb at
-// dolomite's cleavage angle (src/components/SiteHeader.astro, src/styles/folio/components/brand-mark.css). A shell script: it runs
-// once per document and keeps running across soft navigation, which never replays the entrance.
+// The brand's mark (owner, 2026-12-02 and 2026-12-03): "I. Mads Lieu" is drawn, a signature-style logotype, and its full
+// stop is a small gold rhombic grain, a rhomb at dolomite's cleavage angle (src/components/SiteHeader.astro,
+// src/data/brand-signature.ts, src/styles/folio/components/brand-mark.css). A shell script: it runs once per document
+// and keeps running across soft navigation, which never replays the entrance.
 // 1. Entrance, once a browser session on the first page shown: site-header.js, inline before the first paint, sets
-//    html.brand-landing when it has not played, FX is on and motion is allowed, so the grain waits off its place (a
-//    CSS fallback brings it back after 8 s if this script never runs). This script takes over (html.brand-waiting),
-//    waits until the entrance dialog has closed (html.cosmic-arrival-active) and the page is shown, then flies the
-//    grain in on a short arc over the name with a fine fading dust tail of a few striae; it lands as the full stop
-//    with a soft glint. The name stays fully readable. Reduced motion, low power, FX off, a brand that is hidden or out
-//    of view, or a soft navigation first leave the grain at rest; on phone Home, whose poster hides the brand, the
-//    flight waits until the brand has come back. Three small elements animated by WAAPI, removed on
-//    landing: nothing animates at rest.
+//    html.brand-landing when it has not played, FX is on and motion is allowed, so the name is unwritten and the grain
+//    waits off its place (a CSS fallback shows both after 8 s if this script never runs). This script takes over
+//    (html.brand-unwritten, html.brand-waiting), waits until the entrance dialog has closed (html.cosmic-arrival-active)
+//    and the page is shown, then writes the name stroke by stroke in its drawing's order at an even pen speed, and as
+//    the last stroke ends flies the grain in on a short arc over the name with a fine fading dust tail of a few striae;
+//    it lands as the full stop with a soft glint. Reduced motion, low power, FX off, a brand that is hidden or out of
+//    view, or a soft navigation first show the name and the grain at rest; on phone Home, whose poster hides the brand,
+//    the name is shown as it comes back and the flight waits until the brand is fully back. The strokes and three small
+//    elements are animated by WAAPI and released or removed as they finish: nothing animates at rest.
 // 2. Hover and keyboard focus: extinction under crossed polars. A dark band sweeps across the name once, left to
 //    right (.brand.is-sweeping, a mask in brand-mark.css), luminance only and never below 40 % of the name's
 //    brightness, while a hairline cross turns once over the grain. A touch tap navigates as before; reduced motion,
@@ -19,7 +21,8 @@
   const brand = document.querySelector(".site-header .brand");
   const grain = brand && brand.querySelector(".brand__grain");
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const rest = () => root.classList.remove("brand-landing", "brand-waiting");
+  const rest = () => root.classList.remove("brand-landing", "brand-waiting", "brand-unwritten");
+  const written = () => root.classList.remove("brand-unwritten");
   if (!grain) { rest(); return; }
   const fxStoredOff = () => { try { return localStorage.getItem("madsAmbientFxEnabled") === "0"; } catch { return false; } };
   const quiet = () => reduce.matches || fxStoredOff() || root.classList.contains("ambient-fx-disabled") || root.classList.contains("mads-power-low");
@@ -38,11 +41,18 @@
   // 1. The entrance.
   if (!root.classList.contains("brand-landing")) return;
   try { sessionStorage.setItem("mads-brand-landed-v1", "done"); } catch {}
-  root.classList.add("brand-waiting");
+  root.classList.add("brand-waiting", "brand-unwritten");
   root.classList.remove("brand-landing");
 
-  let started = false, comet = null;
-  const cancel = () => { started = true; comet?.getAnimations({ subtree: true }).forEach((animation) => animation.cancel()); comet?.remove(); comet = null; rest(); };
+  let started = false, comet = null, pens = [];
+  const cancel = () => {
+    started = true;
+    pens.forEach((animation) => animation.cancel());
+    comet?.getAnimations({ subtree: true }).forEach((animation) => animation.cancel());
+    comet?.remove();
+    comet = null;
+    rest();
+  };
   window.addEventListener("mads:soft-nav-start", () => { if (!started) cancel(); }, { once: true });
   window.addEventListener("mads:fx-state", (event) => { if (event.detail?.enabled === false && root.classList.contains("brand-waiting")) cancel(); });
 
@@ -84,7 +94,7 @@
       if (done || Number(getComputedStyle(brand).opacity) < .98 || !shown()) return;
       if (quiet() || root.classList.contains("mobile-nav-open")) { settle(); return; }
       stop();
-      try { fly(); } catch { cancel(); }
+      try { fly(false); } catch { cancel(); }
     }
     function look() { if (!frame && !done) frame = requestAnimationFrame(check); }
     addEventListener("scroll", look, { passive: true });
@@ -100,8 +110,8 @@
     if (document.hidden) { document.addEventListener("visibilitychange", start, { once: true }); return; }
     started = true;
     if (quiet()) { rest(); return; }
-    if (!shown()) { if (poster()) later(); else rest(); return; }
-    try { fly(); } catch { cancel(); }
+    if (!shown()) { if (poster()) { written(); later(); } else rest(); return; }
+    try { fly(true); } catch { cancel(); }
   };
   const soon = (delay) => window.setTimeout(() => window.requestAnimationFrame(start), delay);
   if (root.classList.contains("cosmic-arrival-active")) {
@@ -118,17 +128,44 @@
     soon(420);
   }
 
-  function fly() {
+  function fly(write) {
+    // The write-on: each stroke of the drawn name (the I, its foot, "Mads", "Lieu", the i's dot) is drawn from its start
+    // to its end, the pen's speed even across the name, with a short lift between strokes; the grain sets off as the
+    // last stroke ends. Each stroke's animation lets go as it finishes, at the drawn state.
+    let delay = 0;
+    if (write) {
+      const WRITE = 1150, LIFT = 80;
+      const strokes = [...brand.querySelectorAll(".brand__ink path")];
+      const lengths = strokes.map((path) => path.getTotalLength());
+      const total = lengths.reduce((sum, length) => sum + length, 0) || 1;
+      pens = strokes.map((path, i) => {
+        const duration = Math.max(90, WRITE * lengths[i] / total);
+        const pen = path.animate([
+          { strokeDasharray: "1 2", strokeDashoffset: 1, opacity: 0 },
+          { strokeDasharray: "1 2", strokeDashoffset: .99, opacity: 1, offset: .01 },
+          { strokeDasharray: "1 2", strokeDashoffset: 0, opacity: 1 }
+        ], { duration, delay, fill: "both", easing: "cubic-bezier(.3, 0, .6, 1)" });
+        pen.finished.then(() => pen.cancel(), () => {});
+        delay += duration + LIFT;
+        return pen;
+      });
+      written();
+      delay -= LIFT;
+    }
     const strong = grain.parentElement;
     const f = parseFloat(getComputedStyle(strong).fontSize) || 23;
     const box = grain.getBoundingClientRect();
     // The name's own extent (the strong stretches to the tagline's width in the brand's column).
     const text = document.createRange();
     text.selectNodeContents(strong);
-    const reach = text.getBoundingClientRect().right - (box.left + box.width / 2);
-    // From beyond the end of the name, a little above its capitals, over the name and down onto the stop; px from the
-    // grain's resting centre, in em of the name so every header layout gets the same figure.
-    const P = [[reach + .45 * f, -.7 * f], [.55 * reach, -1.38 * f], [.6 * f, -1.15 * f], [0, 0]];
+    const name = text.getBoundingClientRect();
+    const reach = name.right - (box.left + box.width / 2);
+    // From beyond the end of the name, a little above its tallest strokes, over the name and down onto the stop; px
+    // from the grain's resting centre (.32 em above the foot of its span, brand-mark.css), in em of the name so every
+    // header layout gets the same figure. The figures were set for type, which rose about 0.8 em over the grain; the
+    // drawn name rises about 1.6 em, so the whole arc is lifted by what it rises over 0.7 em, clear of its tall strokes.
+    const over = Math.max(0, box.bottom - .32 * f - name.top - .7 * f);
+    const P = [[reach + .45 * f, -.7 * f - over], [.55 * reach, -1.38 * f - over], [.6 * f, -1.15 * f - over * .6], [0, 0]];
     const at = (t) => { const u = 1 - t; return [0, 1].map((k) => u * u * u * P[0][k] + 3 * u * u * t * P[1][k] + 3 * u * t * t * P[2][k] + t * t * t * P[3][k]); };
     const table = [[0, ...at(0)]];
     for (let i = 1; i <= 160; i++) {
@@ -176,7 +213,7 @@
       `<i class="brand__comet-head"></i><i class="brand__glint"></i>`;
     grain.append(comet);
     const [svg, head, glint] = [comet.querySelector("svg"), comet.querySelector(".brand__comet-head"), comet.querySelector(".brand__glint")];
-    const timing = { duration: DURATION, fill: "both" };
+    const timing = { duration: DURATION, delay: Math.max(0, delay), fill: "both" };
     const flight = comet.animate(moves, timing);
     head.animate(turns, timing);
     svg.animate(tails, timing);

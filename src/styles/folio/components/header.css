@@ -1,9 +1,9 @@
 /* @owner WP2 · @budget 21KB · @important 0 · Site header: brand, navigation words, Research Log gate and theme as text controls, their pools on the band, menu button, phone sheet and its items in turn, data-nav-ready fallback */
 /* Version 1's header layout (owner, 2026-11-25), in the lab site's language (2026-11-26: no pill group, card or boxed
-   buttons): the Georgia name over its tagline, the links as words on the band, the Research Log gate and the theme
+   buttons): the drawn name over its tagline, the links as words on the band, the Research Log gate and the theme
    button as text controls over their beam, each text cluster on a soft pool so the band's planets never sit behind
    the words (the band keeps its strength in the gaps). Bands: one 108 px row from 1200 px, two rows (brand, gate and
-   button over the links, 119 px) from 761 px, both plus the hairline as --header-clearance; on phones the name beside
+   button over the links, 136 px) from 761 px, both plus the hairline as --header-clearance; on phones the name beside
    the Menu control, the actions (the tagline at their foot) opening as a sheet in the page flow. From 761 x 600 px
    the header floats (owner, 2026-11-18): sticky, on the band of components/backdrop.css. Phones, short windows and
    forced colours keep it in the flow on a translucent surface, with the old site's glow below it and its steel line
@@ -109,7 +109,7 @@ html[data-home-opening="in"] .ui-page-home .site-header::after {
   min-height: 56px;
 }
 
-/* The brand: version 1's Georgia name, set lighter (23 px at 400), over the 11 px tagline. */
+/* The brand: the drawn name (brand-mark.css) in em of 23 px, over the 11 px tagline. */
 .brand {
   display: flex;
   flex-direction: column;
@@ -180,7 +180,9 @@ html[data-home-opening="in"] .ui-page-home .site-header::after {
 }
 
 /* The current page's brass rule rests under its link, script or not, and fades on a page change (100 ms with reduced
-   motion). Borders survive forced colours. */
+   motion). Borders survive forced colours. It lies exactly where the beam rests (5 px above the link's foot, as
+   observatory-interactions.js places it), so at rest the two read as one line, never two (owner's recording,
+   2026-12-02: 3 px apart they showed a doubled underline). */
 .nav__links a::before,
 .obs-nav-beam {
   position: absolute;
@@ -191,7 +193,7 @@ html[data-home-opening="in"] .ui-page-home .site-header::after {
 .nav__links a::before {
   --motion-fade: .1s;
   content: "";
-  inset: auto 10px 6px;
+  inset: auto 10px 3px;
   opacity: 0;
   transition: opacity var(--hl-out);
 }
@@ -426,9 +428,9 @@ html[data-home-opening="in"] .ui-page-home .site-header::after {
   .header-inner {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto auto;
-    grid-template-rows: 47px 44px;
+    grid-template-rows: 66px 44px;
     gap: 6px var(--ed-space-3);
-    padding-block: 12px 10px;
+    padding-block: 10px;
   }
 
   .header-actions {

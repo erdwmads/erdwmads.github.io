@@ -1,4 +1,12 @@
-/* @owner WP2 · @budget 5KB · @important 0 · The brand's mark: the gold rhombic grain as the name's full stop, its entrance flight and dust tail, the extinction sweep and its hairline cross */
+/* @owner WP2 · @budget 6KB · @important 0 · The brand's mark: the drawn name and its write-on, the gold rhombic grain as its full stop, the grain's entrance flight and dust tail, the extinction sweep and its hairline cross */
+/* The name is drawn (owner, 2026-12-03): two SVGs in the name's colour either side of the grain (SiteHeader.astro,
+   src/data/brand-signature.ts), each box ending on the baseline, with the heading glow as a filter, since text-shadow
+   does not reach SVG. */
+.brand__ink {
+  vertical-align: baseline;
+  filter: var(--obs-heading-ink);
+}
+
 /* The full stop of "I. Mads Lieu" is a small gold grain, a rhomb at dolomite's cleavage angle (owner, 2026-12-02; Brand
    Mark in docs/ui-invariants.md). The period stays in the text in the name's colour, so the name reads, selects and is
    named as before, but its glyph is not painted (a transparent fill) and the grain lies over it: a flat rhombic slice
@@ -33,8 +41,9 @@
   transform: rotate(-18deg);
 }
 
-/* Before the entrance (brand-mark.js) the grain waits off its place: html.brand-landing from before the first paint,
-   with an 8 s fallback should the script never run, then html.brand-waiting until it lands. */
+/* Before the entrance (brand-mark.js) the grain waits off its place and the name is unwritten: html.brand-landing from
+   before the first paint, with an 8 s fallback should the script never run, then html.brand-waiting until the grain
+   lands and html.brand-unwritten until the script's write-on holds the strokes. */
 @keyframes brand-wait {
   from {
     opacity: 0;
@@ -45,7 +54,12 @@
   animation: brand-wait 8s step-end;
 }
 
-:where(html.brand-waiting) .brand__grain::before {
+:where(html.brand-landing) .brand__ink {
+  animation: brand-wait 8s step-end;
+}
+
+:where(html.brand-waiting) .brand__grain::before,
+:where(html.brand-unwritten) .brand__ink {
   opacity: 0;
 }
 
@@ -143,5 +157,9 @@
   .brand__grain::after,
   .brand__comet {
     display: none;
+  }
+
+  .brand__ink {
+    filter: none;
   }
 }

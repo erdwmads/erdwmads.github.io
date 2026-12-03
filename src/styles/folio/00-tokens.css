@@ -79,6 +79,7 @@
   --obs-text-halo: none;
   /* Headings and the site name (E116): the old Space glow, at the glow token of the current intensity. */
   --obs-heading-glow: 0 0 2px rgba(255, 255, 255, .35), 0 0 18px var(--obs-glow), 0 0 42px rgba(216, 208, 193, .066);
+  --obs-heading-ink: drop-shadow(0 0 2px rgba(255, 255, 255, .35)) drop-shadow(0 0 18px var(--obs-glow));
   --obs-subheading-glow: 0 0 12px rgba(221, 214, 198, .176);
   /* The old liquid-glass highlight (E097) as a look-alike: a band fading from the top edge; the pills' top glint. */
   --obs-glass-band: linear-gradient(rgba(255, 255, 255, .12), rgba(255, 255, 255, .04) 18%, rgba(255, 255, 255, .015) 42%, rgba(255, 255, 255, 0) 70%);
@@ -244,6 +245,7 @@
   --obs-glass-edge: rgba(148, 139, 126, .4);
   --obs-text-halo: 0 1px 0 rgba(255, 255, 255, .35), 0 0 12px rgba(255, 255, 255, .42);
   --obs-heading-glow: 0 1px 0 #fff, 0 0 18px rgba(255, 255, 255, .7);
+  --obs-heading-ink: drop-shadow(0 1px 0 #fff) drop-shadow(0 0 18px rgba(255, 255, 255, .7));
   --obs-subheading-glow: var(--obs-heading-glow);
   --obs-glass-band: linear-gradient(rgba(255, 255, 255, .16), rgba(255, 255, 255, .06) 16%, rgba(255, 255, 255, .02) 42%, rgba(255, 255, 255, 0) 70%);
   --obs-glass-rise: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, .16) 56px, rgba(255, 255, 255, .06) 110px, rgba(255, 255, 255, .02) 180px, rgba(255, 255, 255, 0) 280px);
@@ -546,7 +548,7 @@
 
 @media (min-width: 761px) and (min-height: 600px) and (forced-colors: none) {
   :root {
-    --header-clearance: 120px;
+    --header-clearance: 137px;
   }
 }
 

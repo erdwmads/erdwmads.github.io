@@ -22,11 +22,11 @@ export const scripts = {
   },
   "public/assets/js/brand-mark.js": {
     queried: [
-      ".ambient-fx-disabled", ".brand-landing", ".brand-waiting", ".brand__comet-head", ".brand__glint", ".brand__grain",
-      ".cosmic-arrival-active", ".is-sweeping", ".mads-power-low", ".mobile-nav-open", ".site-header .brand", ".ui-page-home"
+      ".ambient-fx-disabled", ".brand-landing", ".brand-unwritten", ".brand-waiting", ".brand__comet-head", ".brand__glint",
+      ".brand__grain", ".brand__ink", ".cosmic-arrival-active", ".is-sweeping", ".mads-power-low", ".mobile-nav-open", ".site-header .brand", ".ui-page-home"
     ],
     created: [
-      ".brand-waiting", ".brand__comet", ".brand__comet-head", ".brand__glint", ".is-sweeping"
+      ".brand-unwritten", ".brand-waiting", ".brand__comet", ".brand__comet-head", ".brand__glint", ".is-sweeping"
     ]
   },
   "public/assets/js/contact.js": {

@@ -54,7 +54,7 @@ export const contract = [
     has: [rule(/\.theme-toggle$/, "min-width: 6.75rem", "justify-content: center", { media: null })]
   },
   {
-    name: "the header floats only in the float media, at the height --header-clearance names (R1, owner 2026-11-18; version 1's 120 and 109 px bands, owner 2026-11-25)",
+    name: "the header floats only in the float media, at the height --header-clearance names (R1, owner 2026-11-18; version 1's two- and one-row bands, owner 2026-11-25, the two rows 137 px since the drawn name, 2026-12-03)",
     has: [
       rule(".site-header", "position: relative", "background: var(--obs-header-surface)", { media: null }),
       rule(".site-header", "position: sticky", "top: 0", "z-index: var(--z-header)", { media: floatMedia })
@@ -65,7 +65,7 @@ export const contract = [
         assert.ok(read(`src/styles/folio/${file}`).includes(at), `${file} must write the float media exactly as ${at}`);
       }
       const tokens = read("src/styles/folio/00-tokens.css");
-      assert.match(tokens, new RegExp(`${escapeRegExp(at)}\\s*:root\\s*\\{\\s*--header-clearance:\\s*120px;`), "the tokens set --header-clearance: 120px in the float media (version 1's two rows)");
+      assert.match(tokens, new RegExp(`${escapeRegExp(at)}\\s*:root\\s*\\{\\s*--header-clearance:\\s*137px;`), "the tokens set --header-clearance: 137px in the float media (version 1's two rows)");
       assert.match(tokens, new RegExp(`${escapeRegExp(at.replace("761px", "1200px"))}\\s*:root\\s*\\{\\s*--header-clearance:\\s*109px;`), "the tokens set --header-clearance: 109px from 1200 px in the float media (version 1's one row)");
     }
   },
