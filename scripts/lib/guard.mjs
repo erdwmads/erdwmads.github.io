@@ -5,7 +5,7 @@
 //
 // Filters (arguments when a guard runs on its own, environment variables through run-browser-tests.mjs):
 //   --pages index,cv      GUARD_PAGES    only these pages (keys as in guardPages)
-//   --area research       GUARD_AREA     the pages of these areas (research, features, collections, archive);
+//   --area research       GUARD_AREA     the pages of these areas (research, features, collections);
 //                                        core and shell keep every page. An area also makes its owner strict.
 //   --widths 1440,390     GUARD_WIDTHS   --themes light   GUARD_THEMES
 //   --owner WP3           FOLIO_OWNER    owners whose findings fail the run now (besides WP1 and the areas' owners)
@@ -25,17 +25,16 @@ import { serveDist } from "./static-server.mjs";
 export const guardPages = [
   { page: "index", owner: "WP3", area: "research" },
   { page: "research", owner: "WP3", area: "research" },
-  { page: "research-log", owner: "WP3", area: "research" },
   { page: "ryugu-bennu", owner: "WP4", area: "features" },
   { page: "origins-study", owner: "WP4", area: "features" },
   { page: "paper-shelf", owner: "WP5", area: "collections" },
   { page: "photography", owner: "WP5", area: "collections" },
   { page: "cv", owner: "WP5", area: "collections" },
   { page: "contact", owner: "WP5", area: "collections" },
-  { page: "404", owner: "WP5", area: "collections" },
-  { page: "research-graduation", owner: "WP6", area: "archive" }
+  { page: "404", owner: "WP5", area: "collections" }
 ];
-export const areaOwners = { core: "WP1", shell: "WP2", research: "WP3", features: "WP4", collections: "WP5", archive: "WP6" };
+// The archive area (WP6's protected Research Log) left with that page on 2026-12-04; WP6 still owns the atlas.
+export const areaOwners = { core: "WP1", shell: "WP2", research: "WP3", features: "WP4", collections: "WP5" };
 
 const args = process.argv.slice(2);
 const option = (name) => { const index = args.indexOf(`--${name}`); return index >= 0 ? args[index + 1] : undefined; };
@@ -65,7 +64,7 @@ export function guardOptions({ widths = [1440, 390], themes = ["space", "light"]
 // Runs in the page (installed by newGuardContext): window.__guardOwner(element) names the package that owns the
 // element. The nearest match wins, walking up from the element: the skip link is WP1's shell markup; WP1's primitives
 // and stand-in fixtures; components with an owner other than their page's (the contents bar and pathway are WP3's
-// wherever they appear, the scenes WP4's, the shelf and photographs WP5's, the archive WP6's); the shell (header,
+// wherever they appear, the scenes WP4's, the shelf and photographs WP5's, the atlas WP6's); the shell (header,
 // footer, entrance, FX layers, dock, spine and the onward links) is WP2's. Anything else belongs to the page's owner.
 export function ownerScript() {
   const rules = [
@@ -74,7 +73,7 @@ export function ownerScript() {
     [".research-guide, [data-research-guide], .analytical-pathway, [data-analytical-pathway], .pathway-item, .comparison-table", "WP3"],
     ["[data-planetary-explorer], .sample-missions, .origins-study, .image-inspector, [data-image-inspector], .research-scale", "WP4"],
     [".paper-shelf, [data-paper-shelf], .paper-card, .paper-filter, .photo-wall, .obs-presentation", "WP5"],
-    [".mission-lightbox, .evidence-atlas, [data-research-lock-gate], .research-notes-section, .mission-index-section, .archive-edition", "WP6"],
+    [".evidence-atlas", "WP6"],
     [".site-header, .site-footer, #cosmic-arrival, #arrival-replay, .obs-fx-dock, .obs-fx-panel, .ui2046-layer, .ui2046-rail, .ui2046-progress, .ambient-space-layer, .continue-reading, .research-coordinates", "WP2"]
   ];
   window.__guardOwner = (element) => {

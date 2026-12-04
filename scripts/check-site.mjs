@@ -27,4 +27,4 @@ if (failures.length) {
 }
 if (pendingFails) process.exit(1);
 
-console.log(`Site check passed: ${pages.length} public pages, protected Mission Log, local assets, SEO metadata, and Paper Shelf.`);
+console.log(`Site check passed: ${pages.length} public pages, the retired Research Log addresses, local assets, SEO metadata, and Paper Shelf.`);

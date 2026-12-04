@@ -114,8 +114,6 @@ test("pages read the project facts instead of carrying copies", () => {
   }
   const consumers = {
     "src/pages/research.astro": ["AnalyticalPathway", "question"],
-    "src/pages/research-log.astro": ["AnalyticalPathway", "question", "formalTitle", "displayTitle"],
-    "src/pages/research-graduation.astro": ["AnalyticalPathway", "formalTitle", "projectContext"],
     "src/components/CurrentFocus.astro": ["question", "formalTitle", "methodsSummary"],
     "src/components/EvidenceAtlasData.astro": ["atlasProjectData"],
     "scripts/export-ppt-data.mjs": ["formalTitle"]

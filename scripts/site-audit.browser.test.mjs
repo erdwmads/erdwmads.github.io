@@ -110,7 +110,7 @@ try {
     assert.deepEqual(await shown(), want, `${width}px: spine from 901 px, reading beam from 761 px`);
   }
   // Sample Cabinet is explicitly retired and hidden by the existing site policy. Ryugu & Bennu holds material split from Research.
-  const routes = ['index', 'research', 'ryugu-bennu', 'paper-shelf', 'cv', 'photography', 'contact', 'research-log', 'research-graduation'];
+  const routes = ['index', 'research', 'ryugu-bennu', 'paper-shelf', 'cv', 'photography', 'contact'];
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
     for (const theme of ['space', 'light']) {
@@ -139,10 +139,9 @@ try {
         await page.locator('.theme-toggle').click();
         assert.equal(await page.locator('html').getAttribute('data-theme'), theme === 'space' ? 'light' : 'space');
         await page.locator('.theme-toggle').click();
-        if (route === 'research-graduation') assert.equal(await page.locator('.mission-photo-grid img').count(), 0, 'locked images leaked');
       }
     }
   }
   assert.deepEqual(errors, []);
-  console.log('Site audit: fullscreen state/error handling, Contact consistency and nine active pages in both themes on desktop/mobile passed.');
+  console.log('Site audit: fullscreen state/error handling, Contact consistency and seven active pages in both themes on desktop/mobile passed.');
 } finally { await browser.close(); }

@@ -9,7 +9,7 @@ try {
   // Reproduce the wide touch/WebView reported by the desktop browser.
   const page=await browser.newPage({viewport:{width:1280,height:900},hasTouch:true});
   const errors=[];page.on('pageerror',error=>errors.push(error.message));
-  await page.goto(base+'/research-graduation.html#archive-access');
+  await page.goto(base+'/research.html');
   await page.waitForFunction(()=>document.body.dataset.interface2046==='ready');
   assert.equal(await page.evaluate(()=>matchMedia('(pointer: coarse)').matches),true);
   assert.equal(await page.locator('.ambient-pebble').count(),20,'A wide touch viewport must retain the asteroid background effects');

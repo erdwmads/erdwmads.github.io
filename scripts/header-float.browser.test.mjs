@@ -1,7 +1,7 @@
 // The floating header (R1, owner 2026-11-18; effects spec §5, §10.3): from 761 x 600 px the header sticks to the top
 // of the window on the solar-system band (body::after), at exactly --header-clearance (109 px from 1200 px, 137 px
 // below); phones, short windows, forced colours and print keep it in the flow with no band. Nothing it floats over is
-// hidden: the contents bar sticks flush under it, anchor targets land below it, the lightbox-style overlays (atlas,
+// hidden: the contents bar sticks flush under it, anchor targets land below it, the full-window overlays (atlas,
 // presentation) and the Interface 2046 spine stay clear of it, and neither backdrop becomes the LCP element. Both
 // themes; a theme switch changes none of the geometry.
 import assert from 'node:assert/strict';

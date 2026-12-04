@@ -2,7 +2,7 @@
 // owner: "the bubbly AI feel is too strong") every button and icon button, plain or secondary, is a text control: no
 // box (a transparent edge, square corners), its boundary a 1 px beam in the control-border token along its foot (3:1,
 // contrast.browser), no resting shadow; under a hovering pointer the beam lights (the border slot turns to the lit
-// gradient) with the soft gold glow below it (--obs-beam-glow, the old hover glow, E062), the same for the gate and the
+// gradient) with the soft gold glow below it (--obs-beam-glow, the old hover glow, E062), the same for the header's
 // theme toggle; a current, chosen or pressed control (the chosen sample mission included) keeps its 2 px brass beam (an
 // inner line over its brass border) and its own state under the pointer, and since 2026-11-28 a pressed or chosen
 // toggle still answers the pointer: its brass beam takes the soft gold glow below it and its pool deepens, so state and
@@ -40,7 +40,7 @@ function readControls(index) {
     probe.remove();
     const touched = el.matches('.scene-explore') && matchMedia('(max-width: 760px), (hover: none) and (pointer: coarse)').matches;
     const chosen = el.matches('[aria-pressed="true"], [aria-current]:not([aria-current="false"]), [aria-selected="true"], [aria-expanded="true"].nav-toggle');
-    const beamed = el.matches('.button, .icon-button, .nav-log-gate, .theme-toggle, .paper-filter, .photo-layout-switch button');
+    const beamed = el.matches('.button, .icon-button, .theme-toggle, .paper-filter, .photo-layout-switch button');
     const restShadow = touched ? touchShadow : chosen && (beamed || el.matches('.nav-toggle, .mission-selector button')) ? stateShadow : 'none';
     const toggled = el.matches('[aria-pressed="true"], [aria-selected="true"]') && (beamed || el.matches('.mission-selector button'));
     return { restShadow, glowShadow, touched, chosen, toggled, beamed, hoverable: matchMedia('(hover: hover)').matches };
@@ -67,7 +67,7 @@ await runGuard('controls', async (page, { entry, base }) => {
     const visible = el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden' && el.getBoundingClientRect().width > 0;
     const fixture = [...document.querySelectorAll('[data-guard-fixture] :is(.button, .icon-button, .quiet-link)')];
     const pageItems = [...document.querySelectorAll('main :is(.button, .icon-button, button, [role="button"], input[type="search"], input[type="text"], input[type="password"], select)')].filter(el => !el.closest('[data-guard-fixture]') && visible(el)).slice(0, limit);
-    const shell = [...document.querySelectorAll('.theme-toggle, .nav-toggle, .nav-log-gate, .obs-fx-settings')].filter(visible);
+    const shell = [...document.querySelectorAll('.theme-toggle, .nav-toggle, .obs-fx-settings')].filter(visible);
     [...fixture, ...pageItems, ...shell].forEach((el, index) => el.setAttribute('data-guard-control', index));
   }, pageControls);
   const findings = [];

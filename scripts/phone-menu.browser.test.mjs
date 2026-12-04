@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const base = process.env.SITE_TEST_URL || 'http://127.0.0.1:4322';
-const pages = ['index.html', 'research.html', 'ryugu-bennu.html', 'origins-study.html', 'research-log.html', 'research-graduation.html', 'paper-shelf.html', 'photography.html', 'cv.html', 'contact.html'];
+const pages = ['index.html', 'research.html', 'ryugu-bennu.html', 'origins-study.html', 'paper-shelf.html', 'photography.html', 'cv.html', 'contact.html'];
 const browser = await chromium.launch({ headless: true, ignoreDefaultArgs: ['--hide-scrollbars'], ...(process.env.EDGE_EXECUTABLE ? { executablePath: process.env.EDGE_EXECUTABLE } : {}) });
 
 try {
@@ -48,7 +48,7 @@ try {
       await context.close();
     }
   }
-  const items = '.nav__links > a, .nav-log-gate, .theme-toggle, .header-actions > .obs-fx-panel, .header-actions__tagline';
+  const items = '.nav__links > a, .theme-toggle, .header-actions > .obs-fx-panel, .header-actions__tagline';
   const state = page => page.evaluate(selector => {
     const sheet = document.querySelector('[data-mobile-nav]'), root = document.documentElement, list = [...document.querySelectorAll(selector)];
     return { open: root.classList.contains('mobile-nav-open'), closing: root.classList.contains('mobile-nav-closing'), shown: getComputedStyle(sheet).display !== 'none', inert: sheet.inert,

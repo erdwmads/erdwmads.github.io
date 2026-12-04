@@ -10,14 +10,11 @@
 // --strict lists candidates for review instead: prefix and suffix tokens shorter than
 // --min-affix characters (default 12) no longer protect class families, so a stray "is-",
 // "-card" or "planetary-" cannot keep a whole retired family alive. It cannot be combined
-// with --write; check each candidate (git log -S, template-built names, the private Mission Log
-// JSON) and delete by hand. Known false candidates: .is-major/.is-minor (`is-${o.labelMode}`
+// with --write; check each candidate (git log -S, template-built names) and delete by hand. Known false candidates: .is-major/.is-minor (`is-${o.labelMode}`
 // in interface-2046.js).
-// The encrypted Mission Log entries use classes that no other file mentions (.mission-data-table,
-// .mission-entry-kicker, .log-tags and more), so without --extra those rules only "have no reference
-// outside the encrypted Mission Log". --write therefore needs the unlocked entries through --extra
-// (an owner-provided or synthetic file), or --no-private-content to accept removing such rules.
-// Usage: node scripts/prune-dead-css.mjs [--css public/assets/css/style.css] [--extra file,...] [--report out.json] [--write (needs --extra or --no-private-content) | --strict [--min-affix 12]]
+// (Until 2026-12-04 the encrypted Mission Log's entries used classes no other file mentioned, so --write needed them
+// through --extra; the Mission Log has left the site, and --extra now only adds content files.)
+// Usage: node scripts/prune-dead-css.mjs [--css public/assets/css/style.css] [--extra file,...] [--report out.json] [--write | --strict [--min-affix 12]]
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -36,13 +33,8 @@ const reportPath = option("report");
 const write = args.includes("--write");
 const strict = args.includes("--strict");
 const minAffix = strict ? Number(option("min-affix") || 12) : 0;
-const noPrivateContent = args.includes("--no-private-content");
 if (strict && write) {
   console.error("--strict only lists candidates for review; it cannot be combined with --write.");
-  process.exit(1);
-}
-if (write && !extra.length && !noPrivateContent) {
-  console.error("--write needs the unlocked Mission Log content: pass it with --extra (an owner-provided or synthetic file), or pass --no-private-content to accept removing rules that only encrypted entries use.");
   process.exit(1);
 }
 
@@ -119,7 +111,7 @@ ast.walkRules((rule) => {
 const removedBytes = dead.reduce((sum, entry) => sum + entry.rule.toString().length, 0);
 const verdict = strict
   ? `are removal candidates with prefix/suffix tokens under ${minAffix} characters ignored`
-  : extra.length ? "can never match" : "have no reference outside the encrypted Mission Log";
+  : "can never match";
 console.log(`${path.relative(root, cssPath)}: ${dead.length} of ${totalRules} rules ${verdict} (${Math.round(removedBytes / 1024)} KB); scanned ${contentFiles.length} content files, ${tokens.size} tokens.`);
 if (strict) {
   // Group candidates by the class or id names nobody mentions, largest family first.

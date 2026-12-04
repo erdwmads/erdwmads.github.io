@@ -2,7 +2,7 @@
 // browser's accessibility tree (Playwright getByRole): the skip link and main landmark; the main navigation; the theme
 // toggle names its action ("Switch to Light Mode" in Space) beside its visible state, without aria-pressed; the brand
 // link is its visible text plus ", home"; the phone Menu button shows "Menu" and is named "Open menu" (spec R5); the
-// Research Log gate, current on its pages; the "Visual effects" settings and the "FX On"/"FX Off" toggle on desktop;
+// "Visual effects" settings and the "FX On"/"FX Off" toggle on desktop;
 // the footer ORCID link; the Home polarisation emblem; one "Copy reference: …" button per paper. Then two rules for
 // every visible control on the page: it has a name, and a name set with aria-label contains every word of the
 // visible text (WCAG 2.5.3). Filters and the per-page report: scripts/lib/guard.mjs.
@@ -16,7 +16,6 @@ const table = [
   { owner: 'WP1', label: 'main landmark', scope: 'main', role: 'main' },
   { owner: 'WP2', label: 'main navigation', scope: 'nav.nav', role: 'navigation', name: 'Main navigation', exact: true },
   { owner: 'WP2', label: 'theme toggle', scope: '.theme-toggle', role: 'button', name: ({ theme }) => `Switch to ${theme === 'light' ? 'Space' : 'Light'} Mode`, exact: true },
-  { owner: 'WP2', label: 'Research Log gate', scope: '.nav-log-gate', role: 'link', name: /^Research Log\b/ },
   { owner: 'WP2', label: 'Menu button', scope: '.nav-toggle', role: 'button', name: 'Open menu', exact: true, when: ({ width }) => width <= 760 },
   { owner: 'WP2', label: 'visual effects settings', scope: '.obs-fx-settings', role: 'button', name: 'Visual effects', exact: true, when: ({ width }) => width > 760 },
   { owner: 'WP2', label: 'FX toggle', scope: '.ambient-fx-toggle', role: 'button', name: /^FX (On|Off)$/, when: ({ width }) => width > 760 },
@@ -25,10 +24,12 @@ const table = [
   { owner: 'WP5', label: 'Copy reference buttons', scope: '[data-paper-copy]', role: 'button', name: /^Copy reference: \S/, pages: ['paper-shelf'], count: page => page.locator('[data-paper-copy]').count() }
 ];
 
-// Runs in the page: the text a sighted reader sees, without visually hidden spans or aria-hidden decoration.
+// Runs in the page: the text a sighted reader sees, without visually hidden spans or aria-hidden decoration. A drawn
+// word (role="img" with a label, as the header's drawn name since 2026-12-03) reads as its label.
 function installSeen() {
   window.__guardSeen = el => [...el.childNodes].map(node => (node.nodeType === 3 ? node.textContent
-    : node.nodeType === 1 && node.getClientRects().length && node.getBoundingClientRect().width > 1 ? window.__guardSeen(node) : '')).join(' ');
+    : node.nodeType === 1 && node.getClientRects().length && node.getBoundingClientRect().width > 1
+      ? (node.getAttribute('role') === 'img' && node.hasAttribute('aria-label') ? node.getAttribute('aria-label') : window.__guardSeen(node)) : '')).join(' ');
 }
 
 await runGuard('accessible-names', async (page, { entry, width, theme, base }) => {
@@ -44,8 +45,8 @@ await runGuard('accessible-names', async (page, { entry, width, theme, base }) =
     const expected = row.count ? await row.count(page) : 1;
     if (found !== expected) findings.push({ owner: row.owner, message: `${row.label}: ${found} ${row.scope} named ${name ?? '(any)'} as ${row.role}, expected ${expected}` });
   }
-  // The theme toggle shows its state and has no pressed state; the Menu button shows its word; the gate is the
-  // current page on the Research Log pages; the brand's name is its visible text plus ", home".
+  // The theme toggle shows its state and has no pressed state; the Menu button shows its word; the brand's name is
+  // its visible text plus ", home".
   const shell = await page.evaluate(({ theme, width }) => {
     const out = [];
     const toggle = document.querySelector('.theme-toggle');
@@ -53,14 +54,13 @@ await runGuard('accessible-names', async (page, { entry, width, theme, base }) =
     const menu = document.querySelector('.nav-toggle');
     if (width <= 760 && menu && !/\bMenu\b/.test(window.__guardSeen(menu))) out.push(`Menu button shows "${window.__guardSeen(menu).trim()}", not the word Menu`);
     const brand = document.querySelector('.brand');
-    return { out, brandText: brand ? window.__guardSeen(brand) : '', gate: document.querySelector('.nav-log-gate')?.getAttribute('aria-current') };
+    return { out, brandText: brand ? window.__guardSeen(brand) : '' };
   }, { theme, width });
   findings.push(...shell.out.map(message => ({ owner: 'WP2', message })));
   // The source's whitespace before the hidden ", home" may reach the name; it changes nothing a reader hears. No
   // includeHidden: with it, the tagline that is display:none below 1360 px would count towards the name.
   const brandText = normalise(shell.brandText);
   if (await page.locator('.brand').and(page.getByRole('link', { name: new RegExp(`^${escape(brandText)}\\s*, home$`) })).count() !== 1) findings.push({ owner: 'WP2', message: `brand link is not named "${brandText}, home" (its visible text plus ", home")` });
-  if (['research-log', 'research-graduation'].includes(entry.page) && shell.gate !== 'page') findings.push({ owner: 'WP2', message: 'Research Log gate is not aria-current="page" on its own page' });
   // Every visible control has a name, and an aria-label contains every word of the visible text.
   findings.push(...await page.evaluate(() => {
     const out = [];

@@ -1,7 +1,8 @@
 // Computed-style snapshot: a whole-site safety net for CSS work. It records about 24 layout, typography, colour,
 // border and shadow properties for shell and component selectors, in both themes at 1440, 900 and 390 px, and
 // compares them with one baseline per area in docs/style-snapshot/<area>.json. The areas follow the Folio 2046 work
-// packages (spec §6.6): core (WP1), shell (WP2), research (WP3), features (WP4), collections (WP5), archive (WP6).
+// packages (spec §6.6): core (WP1), shell (WP2), research (WP3), features (WP4), collections (WP5); the archive area
+// (WP6) left with the protected Research Log on 2026-12-04.
 // A CSS change that should not change what readers see must pass unchanged; a deliberate visual change is reviewed
 // in the printed diff and then recorded by the area's owner with
 //   node scripts/style-snapshot.browser.test.mjs --area <area> --write      (or STYLE_SNAPSHOT_AREA / _WRITE=1)
@@ -30,7 +31,7 @@ const fixturePage = 'primitives';
 // other area lives in its owner's module, scripts/style-snapshot/<area>.mjs, exporting owner, pages and selectors
 // (a frozen interface, like the check-site and style-contract modules), so each package rewrites its own selector
 // list for the new primitives (spec §6.3) without editing this file.
-const areaModules = ['shell', 'research', 'features', 'collections', 'archive'];
+const areaModules = ['shell', 'research', 'features', 'collections'];
 const areas = {
   // WP1's primitives alone: the guard fixture (scripts/lib/guard.mjs) rendered as the only content of a page with the
   // bundle and no page class, so no other package's styles reach it and later packages never change this baseline.

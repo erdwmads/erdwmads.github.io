@@ -1,6 +1,6 @@
 // The old site's instrument light, restored (second effects pass, owner 2026-11-18: "all of my previous effects"):
 // the FX field's glowing dust, gold specks, shaded pebbles and haloed meteors; the orrery's planet, Sun, Kuiper-belt
-// and label glows at the Immersive .9 from 901 px; the steel route light and the Research Log ring; the reading beam
+// and label glows at the Immersive .9 from 901 px; the steel route light; the reading beam
 // across the top of the window from 761 px; the cleavage and polarisation glow; the atlas surface; the entrance's
 // legibility shadows. Each is checked where it runs and where it must not: FX off, reduced motion, forced colours and
 // phones (the lite field only, E103). Both themes.
@@ -114,17 +114,10 @@ try {
     const scale = Number(mid.transform.match(/matrix\(([\d.]+)/)[1]);
     assert.ok(Math.abs(scale - mid.progress) < .01 && scale > .4 && scale < .6, `${theme}: halfway down the beam is half full: ${JSON.stringify(mid)}`);
 
-    // The Research Log ring (E028).
-    await page.goto(`${base}/research-log.html`, { waitUntil: 'load' });
-    await page.waitForTimeout(700);
-    const ring = await style(page, '.ui2046-solar-system', ['content', 'border-top-style', 'border-top-color', 'box-shadow'], '::after');
-    assert.equal(ring.content, '""', `${theme}: Research Log routes draw the ring`);
-    assert.equal(ring['border-top-style'], 'dashed');
-    assert.equal(ring['border-top-color'], await resolve(page, '--obs-accent'), `${theme}: the ring is brass`);
-    assert.match(ring['box-shadow'], /14px/, `${theme}: the ring glows`);
+    // The Research Log ring (E028) left with the Research Log (2026-12-04): no route draws it.
     await page.goto(`${base}/research.html`, { waitUntil: 'load' });
     await page.waitForTimeout(700);
-    assert.equal((await style(page, '.ui2046-solar-system', ['content'], '::after')).content, 'none', `${theme}: other routes have no ring`);
+    assert.equal((await style(page, '.ui2046-solar-system', ['content'], '::after')).content, 'none', `${theme}: no route draws the ring`);
 
     // Polarisation (E030; no outlines since 2026-11-26): a line under the navigation takes the interference colour with
     // the old 18 px glow, and the page's buttons take it on their beams over a pool of it.
@@ -227,7 +220,7 @@ try {
     await entrance.context.close();
   }
   assert.deepEqual(errors, []);
-  console.log('Instrument light passed: field glows, orrery glows at .9 from 901 px, route light, Research Log ring, reading beam, polarisation and cleavage glow, atlas surface, entrance shadows; FX off, reduced motion, forced colours and phones; both themes.');
+  console.log('Instrument light passed: field glows, orrery glows at .9 from 901 px, route light, reading beam, polarisation and cleavage glow, atlas surface, entrance shadows; FX off, reduced motion, forced colours and phones; both themes.');
 } finally {
   await browser.close();
 }

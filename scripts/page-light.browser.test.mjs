@@ -1,47 +1,29 @@
-// The old site's light on the pages and records, restored (second effects pass, owner 2026-11-18: "all of my previous
-// effects"): the Mission Log photographs' shadow, Open chip, scan line and 2 px rise; the viewer's veil, glass buttons
-// and decoding dim; the Mission Index's glowing current record and brass scrollbar; the photo wall's steel outline and
-// glow; the layout switch's brass bar; the presentation's full-screen label; the CV portrait shadow and frosted dates;
-// the Home control's arrow (a steel glyph since 2026-11-26) and the keywords (small words); the 404 card; the Paper Shelf
-// filters, lit by the edge light elsewhere (edge-light.browser), and the brass search ring. Since 2026-11-26 (the lab
-// site's language) these carry the light on their new forms: the layout switch and the filters are text controls whose
-// chosen state is a 2 px brass beam on a warm pool, the photographs and the CV portrait mounted prints, the frosted dates
-// a frosted pool, the 404 card a light pool under a glint hairline that deepens under the pointer. Each is checked
-// where it runs and where it must not: reduced motion, forced colours, print and phones. Both themes. The Mission Log
-// uses a synthetic encrypted archive only.
+// The old site's light on the pages, restored (second effects pass, owner 2026-11-18: "all of my previous effects"):
+// the photo wall's steel outline and glow; the layout switch's brass bar; the presentation's full-screen label; the CV
+// portrait shadow and frosted dates; the Home control's arrow (a steel glyph since 2026-11-26) and the keywords (small
+// words); the 404 card; the Paper Shelf filters, lit by the edge light elsewhere (edge-light.browser), and the brass
+// search ring. Since 2026-11-26 (the lab site's language) these carry the light on their new forms: the layout switch
+// and the filters are text controls whose chosen state is a 2 px brass beam on a warm pool, the photographs and the CV
+// portrait mounted prints, the frosted dates a frosted pool, the 404 card a light pool under a glint hairline that
+// deepens under the pointer. Each is checked where it runs and where it must not: forced colours, print and phones.
+// Both themes. (The Mission Log's photographs, viewer and index left the site with it on 2026-12-04.)
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { createCipheriv, pbkdf2Sync, randomBytes } from 'node:crypto';
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const browser = await chromium.launch({ headless: true, ...(process.env.EDGE_EXECUTABLE ? { executablePath: process.env.EDGE_EXECUTABLE } : {}) });
 const base = process.env.SITE_TEST_URL || process.env.TEST_BASE_URL || 'http://127.0.0.1:52523';
 const errors = [];
 
-const password = 'synthetic page-light fixture';
-const figure = (n, file) => `<figure><img src="assets/img/research-scale/${file}" data-full-src="assets/img/research-scale/${file}" alt="Synthetic figure ${n}"><figcaption><strong>Fig. ${n}</strong> Synthetic caption ${n}.</figcaption></figure>`;
-const entries = [1, 2].map(n => ({ id: `log-00${n}`, number: n, label: `LOG 00${n}`, date: `2026/09/0${n}`,
-  bodyHtml: `<h3>Synthetic record ${n}</h3><div class="mission-photo-grid">${figure(1, 'bennu-microstructure.jpg')}${figure(2, 'orgueil-smithsonian.jpg')}</div>` }));
-const salt = randomBytes(16), iv = randomBytes(12), cipher = createCipheriv('aes-256-gcm', pbkdf2Sync(password, salt, 600000, 32, 'sha256'), iv);
-const payload = { version: 1, kdf: 'PBKDF2-SHA-256', iterations: 600000, cipher: 'AES-256-GCM', salt: salt.toString('base64'), iv: iv.toString('base64'),
-  ciphertext: Buffer.concat([cipher.update(JSON.stringify(entries)), cipher.final(), cipher.getAuthTag()]).toString('base64') };
-
 async function open(theme, path, { width = 1440, height = 900, fx = '1', ...options } = {}) {
   const phone = width < 761;
   const context = await browser.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, ...options });
   await context.addInitScript(([t, f]) => { try { sessionStorage.setItem('mads-cosmic-arrival-v1', 'done'); localStorage.setItem('mads-theme', t); localStorage.setItem('madsAmbientFxEnabled', f); } catch {} }, [theme, fx]);
-  await context.route('**/assets/data/mission-log.enc.json', route => route.fulfill({ json: payload }));
   const page = await context.newPage();
   page.setDefaultTimeout(20000);
   page.on('pageerror', error => errors.push(`${theme} ${width} ${path}: ${error.message}`));
   await page.goto(`${base}/${path}`, { waitUntil: 'load' });
   await page.waitForTimeout(600);
-  if (path === 'research-graduation.html') {
-    await page.locator('[data-research-lock-input]').fill(password);
-    await page.locator('[data-research-lock-form] button[type="submit"]').click();
-    await page.locator('.mission-photo-grid figure').first().waitFor();
-    await page.waitForTimeout(400);
-  }
   return { context, page };
 }
 // A custom property resolved through a property, on a probe in body (the page's theme).
@@ -73,113 +55,6 @@ async function hover(page, selector) {
 try {
   for (const theme of ['space', 'light']) {
     const t = (message) => `${theme}: ${message}`;
-
-    // E044 / E045 / E046: the protected Mission Log, desktop.
-    {
-      const { context, page } = await open(theme, 'research-graduation.html');
-      const fig = '.mission-photo-grid figure';
-      assert.equal(await page.locator(fig).first().getAttribute('role'), 'button', t('the figure is a viewer button'));
-      const rest = await style(page, fig, ['box-shadow', 'transform']);
-      assert.deepEqual(rest, { 'box-shadow': 'none', transform: 'none' }, t('a resting photograph casts no shadow and does not rise'));
-      assert.equal((await style(page, fig, ['opacity'], '::before')).opacity, '0', t('the Open chip waits unseen'));
-      const before = await rect(page, fig);
-      const box = await hover(page, fig);
-      const lit = await style(page, fig, ['box-shadow', 'transform']);
-      // Since 2026-11-28 the old shadow joins the print's own shadow on the photograph, never on the figure (no card
-      // around the photograph and its caption).
-      assert.equal(lit['box-shadow'], 'none', t('the hovered figure itself casts no box shadow'));
-      assert.equal((await style(page, `${fig} img`, ['box-shadow']))['box-shadow'], await resolve(page, 'var(--obs-print-shadow), var(--obs-photo-hover-shadow)', 'box-shadow'), t('a hovered photograph casts the old shadow under its print shadow'));
-      assert.equal(lit.transform, 'matrix(1, 0, 0, 1, 0, -2)', t('a hovered photograph rises 2 px'));
-      const chip = await style(page, fig, ['content', 'opacity', 'transform'], '::before');
-      assert.equal(chip.content, '"Open" / ""', t('the chip says Open and stays out of the accessible name'));
-      assert.equal(chip.opacity, '1', t('the chip shows under the pointer'));
-      const scan = await style(page, fig, ['opacity', 'animation-name', 'animation-duration', 'mix-blend-mode'], '::after');
-      assert.deepEqual(scan, { opacity: '0.72', 'animation-name': 'mission-scanline', 'animation-duration': '1.8s', 'mix-blend-mode': 'screen' }, t('the scan line sweeps the hovered photograph'));
-      const cover = await page.locator(fig).first().evaluate((el) => ({ layer: parseFloat(getComputedStyle(el, '::after').height), image: el.querySelector('img').getBoundingClientRect().height }));
-      assert.ok(Math.abs(cover.layer - cover.image) <= 1, t(`the scan line covers the image, not the caption: ${JSON.stringify(cover)}`));
-      assert.equal(await rect(page, fig), before, t('the rise is a transform, the box stays put'));
-      assert.equal(await page.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest('.mission-photo-grid figure')), [box.x + box.width / 2, box.y + 3]), true, t('the pointer stays on the photograph it lifted'));
-      await page.mouse.move(2, 2);
-
-      // The Mission Index: the current record (its old brass edge and glow, 2026-11-26) reads in brass beside a 2 px brass
-      // rule on a warm pool, with a bead; from 1200 px a thin brass scrollbar.
-      const current = '.mission-jump-card[aria-current="true"]';
-      const record = await style(page, current, ['border-left-color', 'border-left-width', 'color', 'background-image', 'border-top-width']);
-      const brass = await resolve(page, 'var(--obs-accent)', 'color');
-      assert.deepEqual([record['border-left-color'], record['border-left-width'], record.color, record['border-top-width']], [brass, '2px', brass, '0px'], t(`the current record reads in brass beside its brass rule, no box (${JSON.stringify(record)})`));
-      assert.match(record['background-image'], /radial-gradient/, t('on a warm pool'));
-      const bead = await style(page, current, ['width', 'height', 'background-color', 'box-shadow'], '::before');
-      assert.deepEqual([bead.width, bead.height, bead['background-color']], ['8px', '8px', await resolve(page, 'var(--obs-accent)', 'color')], t('the current record carries a brass bead'));
-      assert.equal((await style(page, '.mission-jump-grid', ['scrollbar-color']))['scrollbar-color'], `${await resolve(page, 'var(--obs-accent)', 'color')} ${await resolve(page, 'var(--obs-paper)', 'color')}`, t('the index scrolls on a brass bar'));
-      assert.equal((await style(page, '.mission-jump-card:not([aria-current="true"])', ['box-shadow']))['box-shadow'], 'none', t('other records stay quiet'));
-
-      // The viewer: the theme's veil, glass buttons that glow without lifting, the dimmed decoding image.
-      await page.locator(fig).first().click();
-      await page.locator('.mission-lightbox__img.is-ready').waitFor();
-      await page.waitForTimeout(450);
-      const veil = (await style(page, '.mission-lightbox', ['background-color']))['background-color'];
-      assert.equal(veil, await resolve(page, 'var(--obs-lightbox-veil)', 'background-color'), t('the viewer lies on its veil'));
-      const channels = veil.match(/[\d.]+/g).map(Number);
-      assert.ok(channels[3] >= .95 && (channels[0] > 128) === (theme === 'light'), t(`the veil is nearly opaque and follows the theme (${veil})`));
-      const button = '.mission-lightbox__next';
-      const face = await style(page, button, ['background-color', 'background-image', 'box-shadow', 'transform']);
-      const token = await resolve(page, 'var(--obs-lightbox-button)', 'background');
-      assert.ok(token.includes(face['background-image'] === 'none' ? face['background-color'] : face['background-image']), t(`the buttons wear the old glass face (${face['background-image']} ${face['background-color']})`));
-      assert.equal(face['box-shadow'], await resolve(page, 'var(--obs-touch-shadow)', 'box-shadow'), t('the buttons rest on the old soft shadow'));
-      await hover(page, button);
-      const glow = await style(page, button, ['box-shadow', 'transform']);
-      assert.equal(glow['box-shadow'], await resolve(page, 'var(--obs-lightbox-button-glow)', 'box-shadow'), t('a hovered button glows'));
-      assert.equal(glow.transform, 'none', t('a hovered button does not lift (Edge rendered none at 2f20d7e)'));
-      assert.equal((await style(page, button, ['transition-duration']))['transition-duration'], '0.24s', t('the button glow eases in over 240 ms (the light\'s fade since 2026-11-29)'));
-      const dim = await page.evaluate(async () => {
-        const img = document.querySelector('.mission-lightbox__img');
-        img.classList.replace('is-ready', 'is-decoding');
-        await new Promise(resolve => setTimeout(resolve, 400));
-        const s = getComputedStyle(img);
-        const out = [s.opacity, s.filter];
-        img.classList.replace('is-decoding', 'is-ready');
-        return out;
-      });
-      assert.deepEqual(dim, ['0.72', 'saturate(0.9) contrast(0.94)'], t('a decoding image is dimmed'));
-      await context.close();
-    }
-    // Reduced motion: the light stays, nothing rises. Forced colours: none of it.
-    {
-      const { context, page } = await open(theme, 'research-graduation.html', { reducedMotion: 'reduce' });
-      await hover(page, '.mission-photo-grid figure');
-      const still = await style(page, '.mission-photo-grid figure', ['box-shadow', 'transform']);
-      assert.equal((await style(page, '.mission-photo-grid figure img', ['box-shadow']))['box-shadow'], await resolve(page, 'var(--obs-print-shadow), var(--obs-photo-hover-shadow)', 'box-shadow'), t('reduced motion keeps the shadow (on the print)'));
-      assert.equal(still.transform, 'none', t('reduced motion: the photograph does not rise'));
-      assert.equal((await style(page, '.mission-photo-grid figure', ['transform'], '::before')).transform, 'none', t('reduced motion: the chip does not slide'));
-      assert.equal((await style(page, '.mission-photo-grid figure', ['animation-name'], '::after'))['animation-name'], 'none', t('reduced motion: the scan line does not run'));
-      await context.close();
-    }
-    // FX off: the light stays, the scan line does not run.
-    {
-      const { context, page } = await open(theme, 'research-graduation.html', { fx: '0' });
-      await hover(page, '.mission-photo-grid figure');
-      assert.equal((await style(page, '.mission-photo-grid figure', ['animation-name'], '::after'))['animation-name'], 'none', t('FX off: no scan line runs'));
-      assert.equal((await style(page, '.mission-photo-grid figure img', ['box-shadow']))['box-shadow'], await resolve(page, 'var(--obs-print-shadow), var(--obs-photo-hover-shadow)', 'box-shadow'), t('FX off keeps the shadow (on the print)'));
-      await context.close();
-    }
-    {
-      const { context, page } = await open(theme, 'research-graduation.html', { forcedColors: 'active' });
-      await hover(page, '.mission-photo-grid figure');
-      const plain = await style(page, '.mission-photo-grid figure', ['box-shadow', 'transform']);
-      assert.deepEqual(plain, { 'box-shadow': 'none', transform: 'none' }, t('forced colours: no shadow, no rise'));
-      assert.equal((await style(page, '.mission-photo-grid figure img', ['box-shadow']))['box-shadow'], 'none', t('forced colours: no shadow on the print'));
-      assert.equal((await style(page, '.mission-photo-grid figure', ['content'], '::before')).content, 'none', t('forced colours: no chip'));
-      assert.equal((await style(page, '.mission-photo-grid figure', ['content'], '::after')).content, 'none', t('forced colours: no scan line'));
-      assert.equal((await style(page, '.mission-jump-card[aria-current="true"]', ['box-shadow']))['box-shadow'], 'none', t('forced colours: no glow on the index'));
-      await context.close();
-    }
-    // Phones: inline captioned figures, no chip and no viewer.
-    {
-      const { context, page } = await open(theme, 'research-graduation.html', { width: 390, height: 844 });
-      assert.equal(await page.locator('.mission-photo-grid figure').first().getAttribute('role'), null, t('390: figures are not buttons'));
-      assert.equal((await style(page, '.mission-photo-grid figure', ['content'], '::before')).content, 'none', t('390: no chip'));
-      await context.close();
-    }
 
     // E047 / E048 / E049: Photography.
     {
@@ -310,7 +185,7 @@ try {
       assert.equal((await style(page, '.archive-index', ['content'], '::before')).content, 'none', t('forced colours: no 404 card'));
       await context.close();
     }
-    console.log(`PASS ${theme}: Mission Log photographs, viewer and index; photo wall prints, layout switch beam and full-screen label; CV print and frosted pool; Home glyph; 404 pool and glint; Paper Shelf filter beams and search foot; reduced motion, forced colours, print and phones`);
+    console.log(`PASS ${theme}: photo wall prints, layout switch beam and full-screen label; CV print and frosted pool; Home glyph; 404 pool and glint; Paper Shelf filter beams and search foot; forced colours, print and phones`);
   }
   assert.deepEqual(errors, []);
 } finally {

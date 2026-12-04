@@ -67,7 +67,6 @@
   const shortRouteMap = {
     'index': 'Home',
     'research': 'Research',
-    'research-log': 'Research Log',
     'paper-shelf': 'Paper Shelf',
     'cv': 'CV',
     'photography': 'Photography',

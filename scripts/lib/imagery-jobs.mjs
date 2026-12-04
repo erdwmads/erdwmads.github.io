@@ -15,12 +15,10 @@ export const originals = {
   A05: { file: "A05-orgueil-mnhn.jpg", sha256: "3bb760612e257b37e09b479312a74942cc6769ff1fa74e127f43a682de17f1d7" },
   C02: { file: "C02-hale-bopp-slawik.jpg", sha256: "28424a5f46a732271a38602ac2087bf16dd995ed6d3ca207948d3196c34aef50" },
   C03: { file: "C03-mc_naught34.jpg", sha256: "c0bae23ce371c72910fa86ffd8961f952d6fcc9d93aee0becf7f788cd4175687" },
-  C04: { file: "C04-neowise-2020-07-14.jpg", sha256: "2f926e4b18dcad01025148a68ef5a23a8d5ede4919f62087773c1c5250ebd64f" },
   C08: { file: "C08-12p-pons-brooks.jpg", sha256: "fccb74b2c6d8fe7b5aba74e94b8b8f092e36fcf332062485ee9c8b6ee1c52600" },
   H01: { file: "H01-trouvelot-great-comet-1881.jpg", sha256: "644b90e746d7d1f58cbdabcd9ba746d156fc1b0947c7978da39eda07b22a1b82" },
   H02: { file: "H02-trouvelot-milky-way.jpg", sha256: "efd34d29ad3d82adb0a14f1d3bf7a7e97ae54f04bd12e32914b21ff1b00ebe11" },
   H03: { file: "H03-trouvelot-orion.jpg", sha256: "b5d4ae9b76603a2d8812d49ffb1bfee702eb799075deac37435ca8d7bd712901" },
-  H04: { file: "H04-trouvelot-november-meteors.jpg", sha256: "19211c32d5fcd76e056530c3a2f4d49476b6a80f39cb7e6d399fef2b9e00db6f" },
   N03: { file: "N03-milky-way-panorama.jpg", sha256: "60400c92c54b7c1bd12299c69e83b16e5b6256e7dabacc478c021758ecd28179" },
   N06: { file: "N06-b68.jpg", sha256: "9e42bd172653723fad3fde8d32a58f2c4e37f4beeeb03034cbcdf98ba95a3f73" },
   N07: { file: "N07-eso1436a.jpg", sha256: "e6e6b4c6eaa787b296d6f0256af7b75e3a9a348174a869fffb871a13d5069696" },
@@ -58,11 +56,6 @@ export const backdrops = {
       tone: { black: 0.45, white: 0.997, gamma: 1.5, stars: 0.3 },
       wide: { w: 1700, from: [0.5, 0.42], to: [800, 520], crop: [0, 0.03, 1, 1], feather: 120 },
       phone: { w: 1500, from: [0.62, 0.42], to: [400, 420], crop: [0, 0.03, 1, 1], feather: 100 } },
-    { id: "C04", page: "research-log", name: "comet-neowise", credit: "SimgDe (simg.de), via Wikimedia Commons", licence: "CC BY-SA 4.0", licenceUrl: BYSA, sa: true,
-      changes: "toned to a greyscale light mask, star trails dimmed against the tails; this version CC BY-SA 4.0",
-      tone: { black: 0.55, white: 0.99, gamma: 0.95, stars: 0.2 },
-      wide: { w: 1900, from: [0.035, 0.97], to: [56, 667], crop: [0, 0, 1, 1], feather: 60 },
-      phone: { w: 1300, from: [0.035, 0.97], to: [40, 860], crop: [0, 0, 1, 1], feather: 50 } },
     { id: "H03", page: "paper-shelf", name: "trouvelot-orion-nebula", credit: "E. L. Trouvelot; from The New York Public Library, via Wikimedia Commons", licence: "public domain", licenceUrl: "",
       changes: "cropped inside the printed margin, toned to a greyscale light mask",
       tone: { black: 0.55, white: 0.998, gamma: 1.2 },
@@ -87,12 +80,7 @@ export const backdrops = {
       changes: "cropped, toned to a greyscale light mask (the fainter stars removed)",
       tone: { black: 0.93, white: 0.999, gamma: 1.4 },
       wide: { w: 2100, from: [0.45, 0.43], to: [520, 340], crop: [0, 0, 1, 1], feather: 80 },
-      phone: { w: 1500, from: [0.45, 0.43], to: [400, 420], crop: [0, 0, 1, 1], feather: 60 } },
-    { id: "H04", page: "research-graduation", name: "trouvelot-november-meteors", credit: "E. L. Trouvelot; from The New York Public Library, via Wikimedia Commons", licence: "public domain", licenceUrl: "",
-      changes: "cropped inside the printed margin and above the landscape, toned to a greyscale light mask",
-      tone: { black: 0.55, white: 0.998, gamma: 1.3 },
-      wide: { w: 1700, from: [0.8, 0.1], to: [1450, 60], crop: [0.065, 0.065, 0.925, 0.72], feather: 120 },
-      phone: { w: 1300, from: [0.8, 0.1], to: [700, 40], crop: [0.065, 0.065, 0.925, 0.72], feather: 90 } }
+      phone: { w: 1500, from: [0.45, 0.43], to: [400, 420], crop: [0, 0, 1, 1], feather: 60 } }
   ],
   // PROVENANCE.md: the subject, where it is used, the source page and download for each original.
   sources: {
@@ -100,7 +88,6 @@ export const backdrops = {
     A04: { subject: "Asteroid 162173 Ryugu, Hayabusa2 ONC-T, 11 September 2018, processed from DARTS calibrated data (candidate A04).", used: "Ryugu & Bennu (ryugu-bennu.html): the page backdrop, the asteroid at the right edge of the window behind the two plates.", page: "https://commons.wikimedia.org/wiki/File:162173_Ryugu.png", dl: "https://upload.wikimedia.org/wikipedia/commons/5/5b/162173_Ryugu.png",
       notes: ["The ISAS data policy (https://darts.isas.jaxa.jp/doi/hyb2/hyb2-00200.html) lets these data be copied and modified; it asks for the credit ISAS/JAXA and a description of any modification, given here and in the footer. The JAXA site policy for press images does not apply to this file.", "Ryugu is a comparison body for the site’s Orgueil work, not its sample and not Orgueil’s parent body."] },
     N09: { subject: "NIRCam image of the “Cosmic Cliffs” in the Carina Nebula (candidate N09).", used: "Origins (origins-study.html): the page backdrop, the ridge of the cliffs across the foot of the sheet’s rise.", page: "https://esawebb.org/images/weic2205a/", dl: "https://cdn.esawebb.org/archives/images/large/weic2205a.jpg" },
-    C04: { subject: "Comet NEOWISE on 14 July 2020 (aligned to comet) (candidate C04).", used: "Research Log (research-log.html): the page backdrop, the head at the left edge of the window and the tails rising behind the opening.", page: "https://commons.wikimedia.org/wiki/File:Comet_2020_F3_(NEOWISE)_on_Jul_14_2020_aligned_to_comet.jpg", dl: "https://upload.wikimedia.org/wikipedia/commons/9/92/Comet_2020_F3_%28NEOWISE%29_on_Jul_14_2020_aligned_to_comet.jpg" },
     H03: { subject: "E. L. Trouvelot, The Great Nebula in Orion (Plate XV, published 1881–82) (candidate H03).", used: "Paper Shelf (paper-shelf.html): the page backdrop, the nebula in the upper right of the window beside the frontispiece plate.", page: "https://commons.wikimedia.org/wiki/File:Trouvelot-_The_great_nebula_in_Orion_-_1875.jpg", dl: "https://upload.wikimedia.org/wikipedia/commons/1/1c/Trouvelot-_The_great_nebula_in_Orion_-_1875.jpg",
       notes: ["A drawing, not data. Public domain (PD-Art, PD-old-100); the credit is a courtesy."] },
     H02: { subject: "E. L. Trouvelot, Part of the Milky Way (Plate XIII, published 1881–82) (candidate H02).", used: "CV (cv.html): the page backdrop, the band of the Milky Way down the right edge of the window.", page: "https://commons.wikimedia.org/wiki/File:Trouvelot_-_Part_of_the_Milky_Way.jpg", dl: "https://upload.wikimedia.org/wikipedia/commons/d/d0/Trouvelot_-_Part_of_the_Milky_Way.jpg",
@@ -108,9 +95,7 @@ export const backdrops = {
     N03: { subject: "The Milky Way panorama (candidate N03).", used: "Photography (photography.html): the page backdrop, the band of the Milky Way across the upper right of the window.", page: "https://www.eso.org/public/images/eso0932a/", dl: "https://cdn.eso.org/images/large/eso0932a.jpg",
       notes: ["ESO withholds only the 800-megapixel original; this 6000 × 3000 version is CC BY 4.0."] },
     C08: { subject: "Comet 12P/Pons-Brooks, 6 April 2024 (candidate C08).", used: "Contact (contact.html): the page backdrop, the head in the upper right of the window and the tail rising past the orrery.", page: "https://commons.wikimedia.org/wiki/File:12P_Pons-Brooks_(53635474808).jpg", dl: "https://upload.wikimedia.org/wikipedia/commons/1/1d/12P_Pons-Brooks_%2853635474808%29.jpg" },
-    N06: { subject: "Barnard 68, the dark cloud (candidate N06).", used: "404 (404.html): the page backdrop, the starless cloud behind the opening words and the stars around it.", page: "https://www.eso.org/public/images/eso9924a/", dl: "https://cdn.eso.org/images/large/eso9924a.jpg" },
-    H04: { subject: "E. L. Trouvelot, The November Meteors (Plate XII, published 1881–82) (candidate H04).", used: "The protected Research Log (research-graduation.html), while it is locked: the page backdrop, the radiant at the top right of the window.", page: "https://commons.wikimedia.org/wiki/File:Trouvelot-_The_November_meteors._-_1868.jpg", dl: "https://upload.wikimedia.org/wikipedia/commons/b/bf/Trouvelot-_The_November_meteors._-_1868.jpg",
-      notes: ["A drawing, not data. Public domain (PD-Art, PD-old-100); the credit is a courtesy."] }
+    N06: { subject: "Barnard 68, the dark cloud (candidate N06).", used: "404 (404.html): the page backdrop, the starless cloud behind the opening words and the stars around it.", page: "https://www.eso.org/public/images/eso9924a/", dl: "https://cdn.eso.org/images/large/eso9924a.jpg" }
   }
 };
 

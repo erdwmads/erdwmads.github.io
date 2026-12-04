@@ -11,14 +11,13 @@ const destinations={
   'paper-shelf':{href:'paper-shelf.html',label:'Paper Shelf',detail:'Read the sources behind the questions'},
   photography:{href:'photography.html',label:'Photography',detail:'Observations beyond the laboratory'},
   cv:{href:'cv.html',label:'CV',detail:'Academic background and experience'},
-  contact:{href:'contact.html',label:'Contact',detail:'Continue the conversation'},
-  'research-log':{href:'research-log.html',label:'Research Log',detail:'Follow the work as it develops'}
+  contact:{href:'contact.html',label:'Contact',detail:'Continue the conversation'}
 };
 // No Home entry: Home's own Explore list already routes onward, so the block would repeat it there.
 const routes:Record<string,(keyof typeof destinations)[]>={
   research:['ryugu-bennu','paper-shelf'],'ryugu-bennu':['origins','research'],origins:['research','paper-shelf'],
-  'paper-shelf':['research','research-log'],photography:['research','contact'],cv:['research','contact'],
-  contact:['cv','photography'],'research-log':['research','paper-shelf']
+  'paper-shelf':['research','ryugu-bennu'],photography:['research','contact'],cv:['research','contact'],
+  contact:['cv','photography']
 };
 const links=(routes[current]||[]).map(key=>destinations[key]);
 ---

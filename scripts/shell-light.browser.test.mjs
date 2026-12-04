@@ -1,7 +1,7 @@
 // The old site's shell light, restored (second effects pass, owner 2026-11-18: "all of my previous effects"). Each
 // moving or answering effect is checked where it runs and where it must not: the header's orbit trace (fine pointer,
 // FX on, motion allowed; paused with a hidden page; off with FX off, reduced motion, phones and forced colours), the
-// navigation's lit pool and 1 px lift (box unchanged), the gate's light sweep across its words, the pressed beam and
+// navigation's lit pool and 1 px lift (box unchanged), the pressed beam and
 // pool (the old inner shadow, on the text controls of 2026-11-26), the Onward arrow nudge, the FX switch's gold dot
 // and the panel glow, and the backdrops: the page's picture (Bennu on Research) loads after the page and fades in, the
 // graticule lies over it, and forced colours show neither; without JavaScript every page draws its own picture at once
@@ -14,7 +14,7 @@ const browser = await chromium.launch({ headless: true, executablePath: process.
 const base = process.env.SITE_TEST_URL || process.env.TEST_BASE_URL || 'http://127.0.0.1:52523';
 const errors = [];
 // Each page's own picture (components/backdrop.css, one per page since 2026-11-28): the file stem by page.
-const pictures = { 'index': 'comet-west', 'research': 'asteroid-bennu', 'ryugu-bennu': 'asteroid-ryugu', 'origins-study': 'cosmic-cliffs', 'research-log': 'comet-neowise', 'paper-shelf': 'trouvelot-orion-nebula', 'cv': 'trouvelot-milky-way', 'photography': 'milky-way-panorama', 'contact': 'comet-pons-brooks', '404': 'dark-cloud-b68', 'research-graduation': 'trouvelot-november-meteors' };
+const pictures = { 'index': 'comet-west', 'research': 'asteroid-bennu', 'ryugu-bennu': 'asteroid-ryugu', 'origins-study': 'cosmic-cliffs', 'paper-shelf': 'trouvelot-orion-nebula', 'cv': 'trouvelot-milky-way', 'photography': 'milky-way-panorama', 'contact': 'comet-pons-brooks', '404': 'dark-cloud-b68' };
 const pictureFile = (path, tier) => pictures[path] === 'asteroid-bennu' ? `asteroid-bennu-${tier === 1600 ? 1280 : 800}.webp` : `${pictures[path]}-mask-${tier}.webp`;
 
 async function open(theme, { width = 1440, height = 900, fx = true, path = 'research.html', ...options } = {}) {
@@ -80,16 +80,6 @@ try {
       assert.equal((await style(page, link, '', 'transform')).transform, 'matrix(1, 0, 0, 1, 0, -1)', `${label}: a hovered link rises 1 px`);
       assert.equal(await box(page, link), before, `${label}: the lift changes the link's box`);
 
-      // The gate sweeps once on hover across its words (a layer clipped to the letters); its ::before stays free for the
-      // edge ring.
-      await page.hover('.nav-log-gate');
-      const words = '.nav-log-gate__copy > strong';
-      const sweep = await page.evaluate(words => document.getAnimations().filter(a => a.animationName && a.effect?.target?.matches?.(words) && !a.effect.pseudoElement).map(a => a.animationName), words);
-      assert.deepEqual(sweep, ['gate-sweep'], `${label}: hovering the gate sends its light sweep across its words`);
-      const clipped = await style(page, words, '', 'background-image', 'background-clip');
-      assert.match(clipped['background-image'], /linear-gradient\(100deg/, `${label}: the sweep is a background layer`);
-      assert.equal(clipped['background-clip'], 'text', `${label}: clipped to the letters`);
-
       // Pressing a button holds its 2 px brass beam over the press pool without moving it.
       const button = 'main .button';
       if (await page.locator(button).count()) {
@@ -105,6 +95,9 @@ try {
         assert.equal(pressed['border-bottom-color'], accent, `${label}: over its brass border`);
         assert.match(pressed['background-image'], /^radial-gradient/, `${label}: on the press pool`);
         assert.equal(await box(page, button), rest, `${label}: pressing moves the button`);
+        // Release without acting: on Research the first button now opens the research atlas (the Research Log link
+        // that came first left on 2026-12-04), and an open dialog would cover the steps below.
+        await page.evaluate(() => addEventListener('click', event => { event.preventDefault(); event.stopImmediatePropagation(); }, { capture: true, once: true }));
         await page.mouse.up();
       }
 
@@ -151,21 +144,17 @@ try {
         const link = '.nav__links a:not([aria-current]):nth-child(2)';
         await page.hover(link);
         assert.equal((await style(page, link, '', 'transform')).transform, 'none', `${label}: a hovered link moves`);
-        await page.hover('.nav-log-gate');
-        const sweep = await page.evaluate(() => document.getAnimations().filter(a => a.animationName && a.effect?.target?.matches?.('.nav-log-gate__copy > strong')).map(a => a.effect.getComputedTiming().duration));
-        assert.ok(sweep.every(duration => duration === 0), `${label}: the gate sweep takes time (${sweep})`);
       }
       await context.close();
     }
 
-    // 3. Forced colours: no trace, no face, no sweep, no bead, no backdrop.
+    // 3. Forced colours: no trace, no pool, no bead, no backdrop.
     {
       const label = `${theme} forced colours`;
       const { context, page } = await open(theme, { forcedColors: 'active', reducedMotion: 'no-preference' });
       assert.deepEqual(await trace(page), [], `${label}: the orbit trace runs`);
-      await page.hover('.nav-log-gate');
-      assert.equal((await style(page, '.nav-log-gate', '', 'background-image'))['background-image'], 'none', `${label}: the gate draws a pool`);
-      assert.equal((await style(page, '.nav-log-gate__copy > strong', '', 'background-image'))['background-image'], 'none', `${label}: the gate draws a sweep`);
+      await page.hover('.theme-toggle');
+      assert.equal((await style(page, '.theme-toggle', '', 'background-image'))['background-image'], 'none', `${label}: the theme toggle draws a pool`);
       assert.equal((await style(page, '.kicker', '::before', 'display')).display, 'none', `${label}: the bead shows`);
       assert.equal((await style(page, 'html', '::after', 'display')).display, 'none', `${label}: the graticule shows`);
       await context.close();
@@ -186,7 +175,7 @@ try {
     await context.close();
   }
   assert.deepEqual(errors, []);
-  console.log('Shell light: orbit trace, lit navigation pool and lift, gate sweep across its words, pressed beam and pool, Onward nudge, FX switch glow, backdrops and graticule, with FX off, reduced motion, phones, forced colours and no-JS (every page with its own picture) passed.');
+  console.log('Shell light: orbit trace, lit navigation pool and lift, pressed beam and pool, Onward nudge, FX switch glow, backdrops and graticule, with FX off, reduced motion, phones, forced colours and no-JS (every page with its own picture) passed.');
 } finally {
   await browser.close();
 }

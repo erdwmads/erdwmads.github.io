@@ -1,12 +1,11 @@
-// Research hub: the project facts from src/data/project.mjs on Research, Research Log and the graduation page.
+// Research hub: the project facts from src/data/project.mjs on Research.
 // Covers the Analytical Pathway (status chips as text, keyboard disclosure, version 1's columns as exhibits whose
 // marker shapes repeat the status), the sub-questions, the key to the marks (a caption set apart from the steps), the comparison
 // table (version 1's two framed columns on desktop with the row heads read but taking no width, labelled stacked cells
 // on phones, and the same table model at every width, so every cell keeps its own material's column header), the
-// question labels on tablets, the kickers at the column's edge, the Research Log dashboard with its strip of steps and
-// the trimmed archive hero. The layout pins follow the fusion of version 1's layouts with version 3 (2026-11-25) and,
-// since 2026-11-26, the lab site's language: the steps keep version 1's columns and geometry but no frame, gutter
-// ground or face.
+// question labels on tablets and the kickers at the column's edge. The layout pins follow the fusion of version 1's
+// layouts with version 3 (2026-11-25) and, since 2026-11-26, the lab site's language: the steps keep version 1's
+// columns and geometry but no frame, gutter ground or face.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import * as project from '../src/data/project.mjs';
@@ -31,11 +30,6 @@ const cards = locator => locator.evaluate(list => [...list.children].map(item =>
     chipBox: chipStyle.borderTopStyle !== 'none' || chipStyle.backgroundColor !== 'rgba(0, 0, 0, 0)', round: mark.borderTopLeftRadius === '50%', shape };
 }));
 const gridOf = locator => locator.evaluate(list => ({ gap: getComputedStyle(list).columnGap, ground: getComputedStyle(list).backgroundColor, columns: getComputedStyle(list).gridTemplateColumns.split(' ').length, width: Math.round(list.getBoundingClientRect().width) }));
-// The compact strip (Research Log): rows of steps, each with its number and chip above its title.
-const cardRows = locator => locator.evaluate(list => [...list.children].map(item => {
-  const [number, title, chip] = [item.querySelector('.research-step-number'), item.querySelector('h3'), item.querySelector('.pathway-chip')].map(el => el.getBoundingClientRect());
-  return { top: Math.round(item.getBoundingClientRect().top), titleBelow: title.top >= Math.max(number.bottom, chip.bottom) - 1 };
-}));
 
 try {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });
@@ -99,53 +93,6 @@ try {
   assert.equal(await page.locator('a[href="ryugu-bennu.html"]').count() > 0, true);
   console.log('PASS Research: canonical question, sub-questions, seven status chips, keyboard disclosure, exhibits with status marker shapes, key, two-column comparison table');
 
-  await page.goto(`${base}/research-log.html`, { waitUntil: 'networkidle' });
-  assert.equal(await page.locator('h1').innerText(), project.displayTitle);
-  const facts = await page.locator('.log-facts').innerText();
-  for (const text of [project.question, project.targetPhase, 'Taiga Okumura', 'Takashi Mikouchi']) assert.ok(facts.includes(text), text);
-  // The methods fact sets one status per line, in the words of methodsSummary.
-  assert.equal((await page.locator('.log-facts .log-facts__line').allInnerTexts()).slice(0, 3).join(' · '), project.methodsSummary);
-  // The status line is the project's ("Ongoing"), not a pathway status: no marker, so In progress keeps one colour.
-  assert.equal(await page.locator('.log-record .masthead__meta .marker').count(), 0, 'the project status line carries no status marker');
-  assert.equal(await page.locator('.log-facts dd').nth(2).textContent(), project.methodsSummary, 'the methods read as one run of text without layout');
-  const compact = page.locator('[data-analytical-pathway="compact"]');
-  assert.deepEqual(await chipText(compact.locator('.pathway-chip')), statuses);
-  assert.equal(await compact.locator('details, .pathway-purpose').count(), 0, 'compact pathway shows titles and chips only');
-  assert.equal(await page.locator('main a[href="research-graduation.html"]', { hasText: 'Open protected archive' }).count(), 2);
-  const archive = await page.locator('.research-log-archive').textContent();
-  for (const term of ['Mission Log', 'Mission Index', 'SOL', 'Figures']) assert.ok(archive.includes(term), term);
-  assert.doesNotMatch(await page.locator('main').innerText(), /\bSOL\s*\d|Mission Log \d{2,}|\b20\d\d[-/]\d\d[-/]\d\d\b|\bLOG\s*\d{3}\b/, 'no archive metadata on the public page');
-  // Version 1's strip of steps: seven a row from 1200 px, four from 761 px; in each step the title stands under its
-  // number and chip.
-  for (const [width, height, perRow] of [[1440, 1000, 7], [1024, 900, 4], [820, 1000, 4]]) {
-    await page.setViewportSize({ width, height });
-    const rows = await cardRows(compact);
-    assert.ok(rows.slice(0, perRow).every(row => row.top === rows[0].top) && (rows.length <= perRow || rows[perRow].top > rows[0].top) && rows.every(row => row.titleBelow), `compact pathway at ${width}: ${perRow} steps a row, titles under number and chip (${JSON.stringify(rows)})`);
-  }
-  // Phones, as version 1: one row per step, the number on the narrow hang, the title keeping its box and the chip at the
-  // right on the title's line.
-  for (const width of [390, 320]) {
-    await page.setViewportSize({ width, height: 900 });
-    const rows = await compact.evaluate(list => [...list.children].map(item => {
-      const title = item.querySelector('h3');
-      const box = title.getBoundingClientRect(), chip = item.querySelector('.pathway-chip').getBoundingClientRect();
-      return { hang: box.left - list.getBoundingClientRect().left, fits: title.scrollWidth <= title.clientWidth + 1 && box.right <= list.getBoundingClientRect().right + 1, chipRight: chip.left >= box.right - 1 && chip.top < box.bottom && chip.bottom > box.top };
-    }));
-    assert.ok(rows.every(row => row.hang <= 56 && row.fits && row.chipRight), `compact pathway at ${width}: titles on the narrow hang, inside their box, chips at the right (${JSON.stringify(rows)})`);
-  }
-  console.log('PASS Research Log: display title, accession facts, unmarked project status, compact pathway as a strip of steps, archive description without metadata, two archive links');
-
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto(`${base}/research-graduation.html`, { waitUntil: 'networkidle' });
-  const hero = page.locator('main > :is(section, header, div)').first();
-  assert.equal(await hero.locator('.pills, .pill').count(), 0, 'archive hero no longer repeats the pills');
-  assert.equal(await hero.locator('a[href="research-log.html"]').count(), 1);
-  assert.equal(await hero.locator(':is(p.lead, .masthead__lead)').count(), 1);
-  assert.equal(await page.locator('[data-research-lock-content] [data-analytical-pathway="compact"] .pathway-chip').count(), 7);
-  assert.ok((await page.locator('[data-research-lock-content] .research-formal-title').textContent()).includes(project.formalTitle));
-  assert.equal(await page.locator('[data-research-lock-content]').getAttribute('hidden'), '', 'project context stays inside the locked content');
-  console.log('PASS graduation page: trimmed hero, project context and compact pathway from project.mjs inside the locked content');
-
   for (const theme of ['space', 'light']) {
     for (const width of [390, 820, 1024, 1440]) {
       const mobile = width <= 390;
@@ -153,13 +100,13 @@ try {
       await narrow.addInitScript(t => { sessionStorage.setItem('mads-cosmic-arrival-v1', 'done'); localStorage.setItem('mads-theme', t); }, theme);
       const view = await narrow.newPage();
       view.on('pageerror', error => errors.push(error.message));
-      for (const file of ['research.html', 'research-log.html', 'research-graduation.html']) {
+      for (const file of ['research.html']) {
         await view.goto(`${base}/${file}`, { waitUntil: 'networkidle' });
         await view.evaluate(() => document.querySelectorAll('.pathway-detail').forEach(details => { details.open = true; }));
         const issues = await view.evaluate(() => {
           const found = [];
           if (document.documentElement.scrollWidth > innerWidth + 1) found.push('page scrolls sideways');
-          for (const el of document.querySelectorAll('.analytical-pathway, .analytical-pathway li, .comparison-table, .research-subquestions, .log-facts, .log-parts')) {
+          for (const el of document.querySelectorAll('.analytical-pathway, .analytical-pathway li, .comparison-table, .research-subquestions')) {
             if (el.scrollWidth > el.clientWidth + 1) found.push(`${el.className || el.tagName}: overflow`);
           }
           for (const chip of document.querySelectorAll('.pathway-chip')) {
@@ -177,7 +124,6 @@ try {
           return found;
         });
         assert.deepEqual(issues, [], `${theme} ${width} ${file}`);
-        if (file !== 'research.html') continue;
         // The table model is the same at every width: the empty corner cell stays (hidden with display: none it would
         // shift the column headers one column left), so each cell keeps its own material's header.
         assert.match(await view.locator('table.comparison-table').ariaSnapshot(), /- row "[^"\n]*":\n\s*- cell\n\s*- columnheader "Research material[^\n]*\n\s*- columnheader "Comparison materials/, `${theme} ${width}: the comparison header row keeps its corner cell before the two material headers`);

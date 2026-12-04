@@ -50,7 +50,7 @@ await runGuard('typography', async (page, { entry, base }) => {
     const aside = document.createElement('style');
     aside.textContent = '[data-guard-measure~="before"]::before, [data-guard-measure~="after"]::after { display: none !important; }';
     document.head.append(aside);
-    for (const el of document.querySelectorAll('.button, .nav a, .theme-toggle, .nav-log-gate, main button, .chip, .pathway-chip')) {
+    for (const el of document.querySelectorAll('.button, .nav a, .theme-toggle, main button, .chip, .pathway-chip')) {
       if (!visible(el) || !(el.getBoundingClientRect().width > 0)) continue;
       const layers = ['before', 'after'].filter(part => getComputedStyle(el, `::${part}`).position === 'absolute');
       if (layers.length) el.setAttribute('data-guard-measure', layers.join(' '));

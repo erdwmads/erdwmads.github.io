@@ -3,7 +3,7 @@
 // ::before draws the old 1 px ring, masked since 2026-11-26 to the line just above the control's beam (a text control
 // has no box to ring), which takes no input and moves no box. The handler reads the control's box once, on
 // entry, and writes the angle at most once per frame. It stays off with FX off, reduced motion, phones, coarse
-// pointers, disabled controls and while the atlas (like the lightbox, entrance and presentation) is open, and it is
+// pointers, disabled controls and while the atlas (like the entrance and presentation) is open, and it is
 // cleared by scrolling, by the pointer leaving the window and by a soft navigation. Both themes.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -182,16 +182,15 @@ try {
       await context.close();
     }
 
-    // 5. The header's gate and theme toggle light the same way.
+    // 5. The header's theme toggle lights the same way.
     for (const [width, height] of [[1440, 900], [1024, 768]]) {
       const { context, page } = await open(theme, { width, height });
-      await lights(page, page.locator('.nav-log-gate').first(), `${theme} ${width} gate`);
       await lights(page, page.locator('.theme-toggle').first(), `${theme} ${width} theme toggle`);
       await context.close();
     }
   }
   assert.deepEqual(errors, []);
-  console.log('Edge light: follows the pointer on buttons, the gate and the toggle, one box read per control, at most one write per frame, no box change; off with FX off, reduced motion, phones, coarse pointers, disabled controls and the atlas; cleared by scroll, leaving and soft navigation.');
+  console.log('Edge light: follows the pointer on buttons and the theme toggle, one box read per control, at most one write per frame, no box change; off with FX off, reduced motion, phones, coarse pointers, disabled controls and the atlas; cleared by scroll, leaving and soft navigation.');
 } finally {
   await browser.close();
 }

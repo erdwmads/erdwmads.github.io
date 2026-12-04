@@ -73,10 +73,6 @@ export const contract = [
     lacks: [rule(/comparison-table.*td:empty$/, "display: none"), rule(/comparison-table thead td$/, "display: none")]
   },
   {
-    name: "the pathway head joins the row grid, so the chip can stay the head's last child in the markup",
-    has: [rule(".pathway-item-head", "display: contents")]
-  },
-  {
     name: "on phones the comparison rows stack under the material heads and each cell names its material",
     has: [rule(".comparison-table thead", "display: block", { media: phone }), rule(".comparison-table .comparison-table__cell-label", "display: block", { media: phone })]
   },
@@ -130,9 +126,8 @@ export const contract = [
     ]
   },
   {
-    name: "the labels take the accent again (owner, 2026-11-28): the Research Log's archive terms in brass or champagne; the contents label, the contents toggle's label and the project-scope terms stay muted, as before the de-box pass",
+    name: "the contents label, the contents toggle's label and the project-scope terms stay muted, as before the de-box pass (owner, 2026-11-28; the Research Log's brass archive terms left with it on 2026-12-04)",
     has: [
-      rule(".ui-page-research-log .log-parts dt", "color: var(--obs-accent)", { media: null }),
       rule(".research-guide-label", "color: var(--obs-muted)", { media: null }),
       rule(".research-guide button .kicker", "color: var(--obs-muted)", { media: null }),
       rule(".ui-page-research .research-scope dt.kicker", "color: var(--obs-muted)", { media: null })

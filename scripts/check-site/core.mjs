@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import { findOrphanedFiles } from "../orphan-files.mjs";
 import { read, shell } from "../lib/site-paths.mjs";
 
-export default async function checkCore({ root, distDir, publicDir, assetsDir, pages, fail, readDistPage, collectFiles }) {
+export default async function checkCore({ root, distDir, publicDir, assetsDir, pages, redirectStubs, fail, readDistPage, collectFiles }) {
   // Academic signature and full name (settled 2026-09-30).
   const expectedDisplayName = "I. Mads Lieu";
   const expectedFullName = "Ioong Mads Lieu";
@@ -231,9 +231,6 @@ export default async function checkCore({ root, distDir, publicDir, assetsDir, p
 
   const legacyNavigationSource = fs.readFileSync(path.join(root, "public", "assets", "js", "legacy-navigation.js"), "utf8");
   // ui-page-* classes come only from SiteShell; soft navigation copies them from the fetched page.
-  if (!/<body\b[^>]*class="[^"]*\bui-page-research-log\b[^"]*\bui-page-research-graduation\b/i.test(readDistPage("research-graduation.html"))) {
-    fail("research-graduation.html: body must render ui-page-research-log and ui-page-research-graduation");
-  }
   if (legacyNavigationSource.includes("pageClassMap") || /pageClassMap|ui-page-\$\{/.test(fs.readFileSync(path.join(assetsDir, "js", "interface-2046.js"), "utf8"))) {
     fail("legacy-navigation.js / interface-2046.js: ui-page-* classes must come only from the server-rendered body");
   }
@@ -267,8 +264,8 @@ export default async function checkCore({ root, distDir, publicDir, assetsDir, p
     if (!/<\/header>\s*<script data-site-header>[\s\S]*?data-nav-ready[\s\S]*?<\/script>\s*<main\b/i.test(html)) fail(`${page}: site-header.js must be inlined as a classic script directly after </header>`);
     if (html.includes("assets/js/site-header.js")) fail(`${page}: site-header.js must not also load as an external script`);
   }
-  if (!legacyNavigationSource.includes('document.querySelectorAll(".nav a, .nav-log-gate")')) {
-    fail("legacy-navigation.js: soft navigation must update the independent Research Log gate");
+  if (!legacyNavigationSource.includes('document.querySelectorAll(".nav a")') || legacyNavigationSource.includes("nav-log-gate")) {
+    fail("legacy-navigation.js: soft navigation must update the navigation links (the Research Log gate left the header on 2026-12-04)");
   }
 
   // The retired Sample Cabinet URL is a shell-less noindex redirect to Research, with no dolomite wording.
@@ -276,10 +273,10 @@ export default async function checkCore({ root, distDir, publicDir, assetsDir, p
   if (!sampleCabinetStub.includes('<meta name="robots" content="noindex">') || !sampleCabinetStub.includes('<link rel="canonical" href="https://erdwmads.github.io/research.html">') || !sampleCabinetStub.includes('<meta http-equiv="refresh" content="0; url=research.html">') || !sampleCabinetStub.includes('<a href="research.html">This page has moved to Research.</a>') || /dolomite/i.test(sampleCabinetStub)) {
     fail("sample-cabinet.html: must be a noindex redirect stub to research.html");
   }
-  // Every generated page, including Origins and 404 (but not the Sample Cabinet redirect stub): the owner's name in the
+  // Every generated page, including Origins and 404 (but not the redirect stubs): the owner's name in the
   // page metadata, and the footer ORCID iD.
   const titleSuffix = `| ${expectedDisplayName}`;
-  for (const file of fs.readdirSync(distDir).filter((name) => name.endsWith(".html") && name !== "sample-cabinet.html")) {
+  for (const file of fs.readdirSync(distDir).filter((name) => name.endsWith(".html") && !redirectStubs.includes(name))) {
     const html = fs.readFileSync(path.join(distDir, file), "utf8");
     const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || "";
     if (!title.endsWith(titleSuffix)) fail(`${file}: <title> must end with "${titleSuffix}"`);
@@ -302,11 +299,11 @@ export default async function checkCore({ root, distDir, publicDir, assetsDir, p
   // Share cards (2026-11-28, src/data/share-cards.json, scripts/derive-imagery.mjs share): every public page names its own
   // card as og:image and twitter:image, an absolute URL on the canonical origin, with its size (1200 x 630, a JPEG, as
   // Open Graph needs), og:image:alt and twitter:image:alt, and twitter:card summary_large_image. Each card carries only
-  // the page's public title (the protected Research Log's too), and no two pages share one.
+  // the page's public title, and no two pages share one. The noindex redirect stubs carry no card.
   const shareConfig = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "share-cards.json"), "utf8"));
   const metaContent = (html, key) => (html.match(new RegExp(`<meta (?:property|name)="${key.replace(/[.:]/g, "\\$&")}" content="([^"]*)"`)) || [])[1];
   const shareImages = new Map();
-  for (const file of fs.readdirSync(distDir).filter((name) => name.endsWith(".html") && name !== "sample-cabinet.html")) {
+  for (const file of fs.readdirSync(distDir).filter((name) => name.endsWith(".html") && !redirectStubs.includes(name))) {
     const html = fs.readFileSync(path.join(distDir, file), "utf8");
     const card = shareConfig.cards[file];
     if (!card) { fail(`${file}: no share card in src/data/share-cards.json`); continue; }
@@ -335,9 +332,9 @@ export default async function checkCore({ root, distDir, publicDir, assetsDir, p
     }
     if (!size || size[0] !== 1200 || size[1] !== 630) fail(`${file}: share card ${card.file} must be a 1200 x 630 JPEG`);
   }
-  // The protected Research Log's card and alt text name only its public title, never an entry or an unlock detail.
-  const protectedCard = shareConfig.cards["research-graduation.html"];
-  if (protectedCard && /mission log \d|sol \d|passkey|password|unlock|entry/i.test(`${protectedCard.title} ${protectedCard.alt} ${protectedCard.credit}`)) fail("share-cards.json: the protected Research Log's card must show its public title only");
+  for (const retired of ["research-log.html", "research-graduation.html"]) {
+    if (shareConfig.cards[retired]) fail(`share-cards.json: ${retired} is a retired redirect stub (2026-12-04) and has no share card`);
+  }
 
   for (const [file, marker] of [
     // The big name's full stop is the gold grain's span (2026-12-04).
@@ -502,10 +499,9 @@ export default async function checkCore({ root, distDir, publicDir, assetsDir, p
   }
   // Folio additions (spec §3.1, §5 row 35, §6.5), with the package that rebuilt each page.
   const pageOwners = {
-    "index.html": "WP3", "research.html": "WP3", "research-log.html": "WP3",
+    "index.html": "WP3", "research.html": "WP3",
     "ryugu-bennu.html": "WP4", "origins-study.html": "WP4",
-    "paper-shelf.html": "WP5", "photography.html": "WP5", "cv.html": "WP5", "contact.html": "WP5", "404.html": "WP5",
-    "research-graduation.html": "WP6"
+    "paper-shelf.html": "WP5", "photography.html": "WP5", "cv.html": "WP5", "contact.html": "WP5", "404.html": "WP5"
   };
   const shellPages = Object.keys(pageOwners);
   const mainOf = (html) => {
@@ -525,13 +521,13 @@ export default async function checkCore({ root, distDir, publicDir, assetsDir, p
   }
 
   // Every image in main is a figure (a plate or a plain figure), except where the image is the interface itself: the
-  // photo wall, the image inspector, scene posters, protected content, and icons inside links and buttons.
+  // photo wall, the image inspector, scene posters, and icons inside links and buttons.
   const voidElements = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);
   const tagPattern = /<(\/?)([a-zA-Z][\w-]*)((?:\s+[^\s=>/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?)*)\s*\/?>/g;
   const exempt = (element) =>
     ["figure", "a", "button"].includes(element.tag) ||
     /\b(?:photo-wall|image-inspector|scene-poster)\b/.test(element.className) ||
-    /\bdata-(?:image-inspector|protected-archive|mission-log-list)\b/.test(element.attributes);
+    /\bdata-image-inspector\b/.test(element.attributes);
   for (const file of shellPages) {
     const stack = [];
     const loose = [];
@@ -550,16 +546,14 @@ export default async function checkCore({ root, distDir, publicDir, assetsDir, p
   }
 
   // Preserved concepts stay on their pages, in the visible text: case-insensitive, since CSS may set a kicker in
-  // capitals, except SOL, which is a word in capitals.
+  // capitals. Mission Log, Mission Index and SOL left the site with the Research Log (owner, 2026-12-04); the log now
+  // lives offline with the thesis work.
   const visibleText = (html) => html.replace(/<head>[\s\S]*?<\/head>|<(script|style|template)\b[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
   for (const [term, pattern, files] of [
-    ["Mission Log", /Mission Log/i, ["research-log.html", "research-graduation.html"]],
-    ["Mission Index", /Mission Index/i, ["research-log.html", "research-graduation.html"]],
-    ["SOL", /\bSOL\b/, ["research-log.html"]],
     ["Current Focus", /Current focus/i, ["index.html"]],
-    ["Analytical Pathway", /Analytical Pathway/i, ["research.html", "research-log.html", "research-graduation.html"]],
+    ["Analytical Pathway", /Analytical Pathway/i, ["research.html"]],
     ["Astromineralogy", /Astromineralogy/i, ["index.html", "research.html"]],
-    ["Orgueil CI1 chondrite", /Orgueil CI1 chondrite/i, ["index.html", "research.html", "research-log.html"]],
+    ["Orgueil CI1 chondrite", /Orgueil CI1 chondrite/i, ["index.html", "research.html"]],
     ["Dolomite in Orgueil CI1", /Dolomite in Orgueil CI1/i, ["index.html"]]
   ]) {
     for (const file of files) {
@@ -593,7 +587,6 @@ export default async function checkCore({ root, distDir, publicDir, assetsDir, p
       ryugu: ["https://commons.wikimedia.org/wiki/File:162173_Ryugu.png", "CC BY 4.0"],
       cliffs: ["https://esawebb.org/images/weic2205a/", "CC BY 4.0"],
       hlTauri: ["https://www.eso.org/public/images/eso1436a/", "CC BY 4.0"],
-      neowise: ["https://commons.wikimedia.org/wiki/File:Comet_2020_F3_(NEOWISE)_on_Jul_14_2020_aligned_to_comet.jpg", "CC BY-SA 4.0"],
       orion: ["https://commons.wikimedia.org/wiki/File:Trouvelot-_The_great_nebula_in_Orion_-_1875.jpg", "public domain"],
       greatComet: ["https://commons.wikimedia.org/wiki/File:Trouvelot_-_The_great_comet_of_1881_-_1881.jpg", "public domain"],
       milkyWay: ["https://commons.wikimedia.org/wiki/File:Trouvelot_-_Part_of_the_Milky_Way.jpg", "public domain"],
@@ -601,13 +594,12 @@ export default async function checkCore({ root, distDir, publicDir, assetsDir, p
       ponsBrooks: ["https://commons.wikimedia.org/wiki/File:12P_Pons-Brooks_(53635474808).jpg", "CC BY 2.0"],
       b68: ["https://www.eso.org/public/images/eso9924a/", "CC BY 4.0"],
       haleBopp: ["https://www.eso.org/public/images/phot-mar14-hbs-2/", "CC BY 4.0"],
-      meteors: ["https://commons.wikimedia.org/wiki/File:Trouvelot-_The_November_meteors._-_1868.jpg", "public domain"],
       iss: ["https://images.nasa.gov/details/iss072e027484", "public domain"]
     };
     const shown = {
       "index.html": ["mcnaught"], "research.html": ["orgueil"], "ryugu-bennu.html": ["ryugu"], "origins-study.html": ["cliffs", "hlTauri"],
-      "research-log.html": ["neowise"], "paper-shelf.html": ["orion", "greatComet"], "cv.html": ["milkyWay"], "photography.html": ["panorama"],
-      "contact.html": ["ponsBrooks"], "404.html": ["b68", "haleBopp"], "research-graduation.html": ["meteors"]
+      "paper-shelf.html": ["orion", "greatComet"], "cv.html": ["milkyWay"], "photography.html": ["panorama"],
+      "contact.html": ["ponsBrooks"], "404.html": ["b68", "haleBopp"]
     }[file] || [];
     const creditText = credits.replace(/&amp;/g, "&");
     for (const [key, [source, licence]] of Object.entries(sources)) {
@@ -622,7 +614,7 @@ export default async function checkCore({ root, distDir, publicDir, assetsDir, p
     if (/NASA\/Goddard\/University of Arizona/.test(credits) !== (file === "research.html")) fail(`${file}: the footer credits the Bennu photograph on the Research page only, where it is the backdrop`);
     const shareAlike = shown.filter((key) => sources[key][1] === "CC BY-SA 4.0").length;
     if ((creditText.match(/this version <a href="https:\/\/creativecommons\.org\/licenses\/by-sa\/4\.0\/" rel="license">CC BY-SA 4\.0<\/a>/g) || []).length !== shareAlike) {
-      fail(`${file}: each share-alike picture on this page (the Orgueil plate, the NEOWISE backdrop) must say "this version CC BY-SA 4.0" with the licence link`);
+      fail(`${file}: each share-alike picture on this page (the Orgueil plate) must say "this version CC BY-SA 4.0" with the licence link`);
     }
     const revision = footer.match(/<time datetime="(\d{4}-\d{2}-\d{2})">([^<]*)<\/time>/);
     if (!revision || revision[1] !== revision[2]) fail(`${file}: the colophon revision must be a static ISO date, <time datetime="YYYY-MM-DD">YYYY-MM-DD</time>`);

@@ -9,12 +9,24 @@ Until 2026-11-30 the agents kept this record in a local handoff note outside the
 ## Now
 
 - Updated: 2026-12-04 by Claude Code.
-- Active editor: none. Uncommitted after the push: this file (the SHA and run of the big name). Claude Code keeps `src/data/photography.ts` and the photography images in mind for the photo wall, once the owner sends photographs (no captions); nothing is reserved until then.
+- Active editor: none. Uncommitted after the push: this file (the SHA and run of the Research Log removal). Claude Code keeps `src/data/photography.ts` and the photography images in mind for the photo wall, once the owner sends photographs (no captions); nothing is reserved until then.
 - Codex: Home comet tablet fix deployed at `9054a8f` (run 46417035063); three-mission player and header gold trace at `d64f462` (run 46366115344); release batch at 7c31c92 (run 46355733224).
-- Live site: `bf3e5be` (run 47014815088), the drawn name and the single header underline, on top of `399027e` (run 46814324350).
+- Live site: the Research Log removal (entry below), on top of `29edf07` (run 47244935594), the big name in thin capitals.
 - Stardust phase 1 (built by Codex) was published at the owner's request so that it can be reviewed on the live site.
 - Waiting for the owner:
+  - Codex's mission player: `observation-workspaces` fails at 390 px (the mission notebook is open where the test expects it closed), on the live site too, so it predates the removal; Codex's area.
   - Deferred ideas, not started: Talks & Posters, a Japanese edition.
+
+## 2026-12-04 — Claude Code — The Research Log leaves the site
+
+- Did: on the owner's "確定移除", after the thesis side had moved the Mission Log into its offline overview (24 entries and 98 originals, checked by the thesis side), the Research Log left the website. Checked first, read-only: the private source and the 98 originals are still in place; nothing in the thesis folder was changed.
+- Removed: the header's Research Log gate; the public front door and the protected page, now noindex stubs that send `research-log.html` and `research-graduation.html` on to `research.html`; the encrypted payload; the 98 public Mission Log images and their 98 thumbnails; the lock, passkey, index and viewer scripts; `MissionLogShell`; the four Research Log stylesheets and their tokens; the compact Analytical Pathway (used only there); the two pages' backdrops (NEOWISE, November Meteors) and share cards; the publisher and its tests; `docs/research-passkey.md`.
+- Changed: the research atlas is public-only (its Evidence group says the project's records are unpublished and not on the site); Home's Explore has four items; the photo wall's presentation keeps `mission-lightbox-open` as the shared viewer pause class; `check-site/archive.mjs` is now a retirement guard (stubs, no retired file, no Mission Log path under `src`, `public` or `dist`, no link to the old addresses); the docs (`AGENTS.md` included) no longer describe a Mission Log publish flow or carry the private paths; `docs/writing-style.md` is a retirement note. Mission Log, Mission Index and SOL leave the preserved concepts.
+- Review: a read-only multi-agent review (runtime, markup and styles, privacy, tests and docs) found six small leftovers, all fixed: the atlas's label and source-link rules (they had lived in the deleted Mission Log stylesheet), three orphaned tokens, and stale text in the scripts README, the share-card provenance, the image audit and the browser runner. Privacy and runtime: nothing found.
+- Checks (local): build, PPT export, site check, 698 unit tests, CSS lint (bundle 248,566 B, was 277,822), image audit, `git diff --check`; share cards re-derived byte-identical; style-snapshot: shell, research and collections re-recorded for the intended changes (tablet header without the gate column, Paper Shelf's Continue reading, 404's index of eight), core and features unchanged; browser: the 30 tests brought up to date plus backdrop-contrast, brand-mark and orbital-motion pass. Two tests needed fixes after their first run: `shell-light` (Research's first button now opens the atlas) and `accessible-names` (it had not learnt the drawn name of 2026-12-03). `observation-workspaces` fails here and on the live site alike (Now block).
+- Commit: see the dated line added after the push.
+- Status: published on the owner's "上線" (2026-12-04).
+- Next: the owner reviews it on the live site.
 
 ## 2026-12-04 — Claude Code — The big name in thin capitals
 
@@ -24,6 +36,7 @@ Until 2026-11-30 the agents kept this record in a local handoff note outside the
 - Commit: see the dated line added after the push.
 - Status: published on the owner's "上線" (2026-12-04).
 - Next: the owner reviews it on the live site.
+- 2026-12-04: commit `29edf07` Set the big name in thin, widely spaced capitals; deployed (run 47244935594). On the live site Home's name and the entrance title are Montserrat 200 capitals with the grain, at 1440 and 390 px, no page errors.
 
 ## 2026-12-03 — Claude Code — The drawn name in the header
 

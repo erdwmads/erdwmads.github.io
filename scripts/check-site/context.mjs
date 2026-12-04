@@ -15,13 +15,15 @@ export function createContext() {
     "index.html",
     "research.html",
     "ryugu-bennu.html",
-    "research-graduation.html",
-    "research-log.html",
     "paper-shelf.html",
     "cv.html",
     "photography.html",
     "contact.html"
   ];
+
+  // The shell-less noindex redirect stubs for retired addresses (the Sample Cabinet; the Research Log's two pages since
+  // 2026-12-04): they carry no site shell, stylesheet, metadata or share card, so the page checks skip them.
+  const redirectStubs = ["sample-cabinet.html", "research-log.html", "research-graduation.html"];
 
   const failures = [];
 
@@ -49,5 +51,5 @@ export function createContext() {
     });
   }
 
-  return { root, distDir, publicDir, assetsDir, pages, failures, fail, pending, readDistPage, collectFiles };
+  return { root, distDir, publicDir, assetsDir, pages, redirectStubs, failures, fail, pending, readDistPage, collectFiles };
 }

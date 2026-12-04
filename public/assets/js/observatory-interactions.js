@@ -64,7 +64,7 @@
     });
   }
   function previewLink(event) {
-    const link = event.target.closest('.nav a, .nav-log-gate');
+    const link = event.target.closest('.nav a');
     if (!link) return;
     moveBeam(link);
     lightOrbit(routeOf(link));
@@ -85,7 +85,7 @@
   // page, and while the entrance, lightbox, atlas or presentation is open. The old site also lit the planetary
   // explorer's buttons (owner, 2026-11-18: "all of my previous effects").
   const edgeMedia = matchMedia('(min-width: 761px) and (hover: hover) and (pointer: fine)');
-  const edgeSelector = '.button, .icon-button, .nav-log-gate, .theme-toggle, .obs-fx-settings, .planetary-materials button, .planetary-toolbar button, .planetary-mineral-tabs button, .paper-filter';
+  const edgeSelector = '.button, .icon-button, .theme-toggle, .obs-fx-settings, .planetary-materials button, .planetary-toolbar button, .planetary-mineral-tabs button, .paper-filter';
   const edgeOff = '.ambient-fx-disabled, .mads-power-low, .mads-page-hidden, .cosmic-arrival-active, .mission-lightbox-open, .mineral-atlas-open, .obs-presenting';
   let edgeTarget = null, edgeCentre = null, edgeFrame = 0, edgeX = 0, edgeY = 0;
   function clearEdge() {
@@ -394,16 +394,16 @@
     origin = null;
   }
   function closePresentation() { if (dialog.open) dialog.close(); purgePresentation(); }
+  // The photo wall's presentation (the Mission Log's left the site on 2026-12-04). It still sets mission-lightbox-open,
+  // the shared class that pauses the FX field, the orbit and the header trace under an image viewer.
   function present(button) {
-    const mission = button.hasAttribute('data-present-mission');
-    if (mission && !Array.isArray(window.MadsProtectedArchive?.entries)) return;
-    const scope = mission ? button.closest('.mission-log-entry') : document.querySelector('.photo-wall');
+    const scope = document.querySelector('.photo-wall');
     if (!scope) return;
-    const nodes = [...scope.querySelectorAll(mission ? '.mission-photo-grid figure img' : '.photo-tile img')];
+    const nodes = [...scope.querySelectorAll('.photo-tile img')];
     images = nodes.map(img => ({
-      src: (!desktop.matches && img.dataset.mobileFullSrc) || img.dataset.fullSrc || img.currentSrc || img.src,
+      src: img.dataset.fullSrc || img.currentSrc || img.src,
       original: img.dataset.fullSrc || img.currentSrc || img.src,
-      tile: mission ? null : img.closest('[data-photo-index]'),
+      tile: img.closest('[data-photo-index]'),
       caption: img.closest('figure')?.querySelector('figcaption')?.textContent.trim() || img.alt
     })).filter(item => item.src);
     if (!images.length) return;
@@ -413,7 +413,7 @@
     dialog.showModal();
     root.classList.add('obs-presenting', 'mission-lightbox-open');
     body.classList.add('obs-presenting', 'mission-lightbox-open');
-    showImage(mission ? 0 : Number(button.dataset.photoIndex || 0));
+    showImage(Number(button.dataset.photoIndex || 0));
     powerState();
     dialog.querySelector('.obs-present-close').focus();
     if (button.hasAttribute('data-photo-index')) flyPhoto(button);
@@ -478,28 +478,18 @@
   });
   dialog.addEventListener('pointercancel', () => { touchStart = null; });
   document.addEventListener('click', event => {
-    const button = event.target.closest('[data-present-photos], [data-present-mission], [data-photo-index]');
+    const button = event.target.closest('[data-present-photos], [data-photo-index]');
     if (!button || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     if (typeof dialog.showModal !== 'function') return;
     event.preventDefault();
     present(button);
   });
-  document.addEventListener('mads:research-locked', closePresentation);
   window.addEventListener('pagehide', closePresentation);
 
   function enhancePage() {
     route = routeOf(activeLink());
     lightOrbit();
     moveBeam();
-    const scope = document.querySelector('.mission-log-entry');
-    if (scope?.querySelector('.mission-photo-grid img') && !scope.querySelector('[data-present-mission]')) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'button secondary obs-present-launch';
-      button.setAttribute('data-present-mission', '');
-      button.innerHTML = `${icon('present')}<span>Present images</span>`;
-      (scope.querySelector('.mission-record-actions') || scope.querySelector('.research-note-body')).prepend(button);
-    }
     document.querySelectorAll('[data-present-photos]').forEach(button => {
       if (!button.querySelector('svg')) button.insertAdjacentHTML('afterbegin', icon('present'));
       button.hidden = typeof dialog.showModal !== 'function';
@@ -507,6 +497,5 @@
   }
   window.addEventListener('mads:soft-nav-start', closePresentation);
   window.addEventListener('mads:soft-nav-ready', enhancePage);
-  document.addEventListener('mads:mission-log-rendered', enhancePage);
   enhancePage();
 })();

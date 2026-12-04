@@ -47,33 +47,29 @@ npm run test:browser
 
 ## Structure
 
-- `src/pages/` - Astro routes that generate public pages. `research.astro` renders the research question and the Analytical Pathway from `src/data/project.mjs`; `ryugu-bennu.astro` holds the comparison materials (sample-return missions, planetary field guide, published microscopy). `sample-cabinet.astro` is only a noindex redirect stub to `research.html` for old links to the retired Sample Cabinet page.
+- `src/pages/` - Astro routes that generate public pages. `research.astro` renders the research question and the Analytical Pathway from `src/data/project.mjs`; `ryugu-bennu.astro` holds the comparison materials (sample-return missions, planetary field guide, published microscopy). `sample-cabinet.astro`, `research-log.astro` and `research-graduation.astro` are only noindex redirect stubs to `research.html` for old links to retired pages (the Sample Cabinet; the Research Log and its protected Mission Log page, retired 2026-12-04).
 - `src/pages/assets/css/site.css.ts` and `src/lib/stylesheet-bundle.ts` - build-time stylesheet bundle; see CSS Maintenance.
 - `src/components/SiteShell.astro` - shared head, SEO metadata, Content Security Policy and script shell; it renders `SiteHeader.astro` (navigation) and `SiteFooter.astro` (colophon).
 - `src/data/share-cards.json` - each page's share card (`og:image`, `twitter:image` and their alt text), drawn by `npm run images:imagery -- share` into `public/assets/img/share/`; a new page needs an entry, or the build stops.
 - `src/components/Masthead.astro`, `Section.astro`, `Kicker.astro`, `Marker.astro`, `Plate.astro`, `Figure.astro`, `Ledger.astro` - the page primitives, each with a small validator module next to it (see `src/styles/folio/README.md`).
 - `src/components/PaperShelf.astro` - Paper Shelf rendering and filter controls.
-- `src/components/MissionLogShell.astro` - password-gated Graduation Research Mission Log shell.
 - `src/data/site.ts` - site metadata, navigation, footer, script registry, stylesheet order, sitemap page list.
 - `src/data/papers.ts` - Paper Shelf source data.
 - `src/data/home.ts`, `src/data/cv.ts`, `src/data/colophon.ts` - Home, CV and footer colophon text.
-- `src/data/project.mjs` - project facts (question, titles, methods, Analytical Pathway and statuses) for Home, Research, Research Log, the graduation page, the research atlas and `export-ppt-data`.
-- `public/assets/data/mission-log.enc.json` - encrypted Mission Log payload. The plaintext source lives outside this repository; see `docs/content-workflow.md`.
+- `src/data/project.mjs` - project facts (question, titles, methods, Analytical Pathway and statuses) for Home, Research, the research atlas and `export-ppt-data`.
 - `src/styles/folio/` - every stylesheet, in cascade order; its `README.md` records the architecture and ownership.
-- `public/assets/js/` - theme, ambient effects, soft navigation, Paper Shelf filters, password gate, and Mission Log scripts.
+- `public/assets/js/` - theme, ambient effects, soft navigation, Paper Shelf filters and the other classic page scripts.
 - `src/scripts/` - bundled modules, among them the home arrival and the planetary explorer, Origins, sample missions and image inspector (loaded only where needed by `feature-loader.js`), plus the inline scripts in `src/scripts/inline/`.
 - `src/lib/` - build helpers: the Content Security Policy (`csp.mjs`, `inline-scripts.ts`), script content hashes (`script-version.ts`), the stylesheet bundle and the photo wall rows.
 - `public/assets/img/` - portraits, gallery photos, public research images, and the still scene posters (`posters/`) shown until each 3D scene is ready.
-- `public/assets/img/mission-log/` - Mission Log images used by the password-gated Graduation Research page.
 - `scripts/` - build checks, audits, data generators and tests; indexed in `scripts/README.md`.
-- Retired and deleted: the legacy stylesheets in `public/assets/css/`, the `src/legacy/` page fragments and `LegacyShell.astro` (replaced in the November 2026 rebuild by `src/styles/folio/`, data-fed Astro pages and `SiteShell.astro`), the fixed Bennu and solar-system backdrops with their generator, the Entry Gate (replaced by the home arrival dialog), the Origins view embedded in the planetary field guide (now `origins-study.html`), `photography.js` (the Photography page is a static photo wall), `mission-status-sync.js` and the research proposal PDF. `npm run check:site` fails on orphaned files (`scripts/orphan-files.mjs`) and on a republished proposal.
+- Retired and deleted: the legacy stylesheets in `public/assets/css/`, the `src/legacy/` page fragments and `LegacyShell.astro` (replaced in the November 2026 rebuild by `src/styles/folio/`, data-fed Astro pages and `SiteShell.astro`), the fixed Bennu and solar-system backdrops with their generator, the Entry Gate (replaced by the home arrival dialog), the Origins view embedded in the planetary field guide (now `origins-study.html`), `photography.js` (the Photography page is a static photo wall), `mission-status-sync.js` and the research proposal PDF; and, on 2026-12-04 (owner), the Research Log with its password- and passkey-gated Mission Log: the encrypted payload, the public Mission Log images, the publisher, the lock, passkey, index and lightbox scripts, `MissionLogShell.astro`, their stylesheets, the two pages' backdrops and share cards. The website keeps no Mission Log publishing workflow; the records stay offline with the thesis work. `npm run check:site` fails on orphaned files (`scripts/orphan-files.mjs`) and on a republished proposal.
 
 ## Routine Updates
 
 Codex or Claude Code does the website edits, one agent at a time: `AGENTS.md` holds their shared rules and site map, and `docs/maintenance-log.md` records who changed what. The user can send rough content.
 
 - Add papers: update `src/data/papers.ts` under the Paper Shelf Rule in `docs/codex-update-contract.md` (stable `id`, `primaryFilter` and `filters` from `dolomite`, `ci-orgueil`, `ryugu-bennu`, `methods`, `chronology`, structured `authors`, Crossref-checked citation fields, `summary`, `relevance`, `tags`).
-- Add Mission Log entries: update the private Mission Log JSON outside the repository, place display photos under `public/assets/img/mission-log/`, have the owner publish the encrypted payload with `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\publish-mission-log.ps1 -CheckLeaks` (it prompts for the passphrase and runs the same publisher as `npm run publish:mission-log`), then run `npm run check:all`. Only entry text is encrypted; images in that folder are publicly reachable (see `docs/content-workflow.md`).
 - Change navigation, page scripts, sitemap list, or global metadata: update `src/data/site.ts`.
 - Replace normal images: add files under `public/assets/img/`, then update the relevant data file or page.
 - Build PPTs from website content: run `npm run export:ppt-data` and use `dist/ppt-data.json`.
@@ -118,6 +114,6 @@ Pages load one stylesheet, `assets/css/site.css`, generated at build time from t
 
 - Theme colours are tokens in `src/styles/folio/00-tokens.css`, the only file that may name a theme. Components read tokens.
 - Each file's header line declares its owner and budget. `npm run audit:css:check` fails on a file over budget, a selector over the specificity limit, a misplaced `!important`, `backdrop-filter`, `@import`, nested rules or a remote `url()`.
-- Do not move the Mission Log lightbox rules or the "Mobile Mission Log: Disable Large Image Lightbox" block out of `components/lightbox.css` unless changing them intentionally. The home arrival dialog (`src/components/CosmicArrival.astro`, styled in `src/styles/folio/components/arrival.css`) is the opening screen.
-- `node scripts/prune-dead-css.mjs` (after a build) reports rules in the file named by `--css` whose selectors can never match anything on the site. `--write` removes them only with the unlocked Mission Log content passed by `--extra` or with `--no-private-content`; see `scripts/README.md`. It stays until the owner's local unlock check of the rebuilt Mission Log.
-- After changing styles, run `npm run check` and `npm run audit:css:check`, run the style snapshot (`node scripts/run-browser-tests.mjs style-snapshot`; see `scripts/README.md`), then compare the public site and local Mission Log visually in both themes.
+- The home arrival dialog (`src/components/CosmicArrival.astro`, styled in `src/styles/folio/components/arrival.css`) is the opening screen.
+- `node scripts/prune-dead-css.mjs` (after a build) reports rules in the file named by `--css` whose selectors can never match anything on the site, and `--write` removes them; see `scripts/README.md`.
+- After changing styles, run `npm run check` and `npm run audit:css:check`, run the style snapshot (`node scripts/run-browser-tests.mjs style-snapshot`; see `scripts/README.md`), then compare the site visually in both themes.

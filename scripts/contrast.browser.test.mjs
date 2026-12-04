@@ -87,14 +87,14 @@ await runGuard('contrast', async (page, { entry, base }) => {
       const worst = Math.min(...under.map(ground => ratio(blend(color, ground), ground)));
       if (worst < needed) out.push({ owner: window.__guardOwner(el), message: `text ${window.__guardName(el)} "${el.textContent.trim().slice(0, 30)}" ${style.color} is ${worst.toFixed(2)}:1, needs ${needed}:1` });
     }
-    const controls = scope.flatMap(root => [...root.querySelectorAll('button, input, select, textarea, .button, .icon-button, .chip, .pathway-chip, .nav-log-gate, .theme-toggle')]);
+    const controls = scope.flatMap(root => [...root.querySelectorAll('button, input, select, textarea, .button, .icon-button, .chip, .pathway-chip, .theme-toggle')]);
     for (const el of new Set(controls)) {
       const style = getComputedStyle(el);
       if (!el.getClientRects().length || style.visibility === 'hidden' || dimmed(el) || el.getBoundingClientRect().width <= 1) continue;
       // A boxed control draws its boundary on every side; a text control or an underline field (2026-11-26) only its
       // beam, the bottom border, which is then its boundary. (A list row's bottom rule is not a control boundary.) The
       // Paper Shelf filters and the photo layout options became text controls in d3, so their beams are checked too.
-      const beamed = el.matches('.button, .icon-button, .nav-log-gate, .theme-toggle, .nav-toggle, .arrival-skip, .paper-filter, .photo-layout-switch button, .ambient-fx-toggle, input, select, textarea');
+      const beamed = el.matches('.button, .icon-button, .theme-toggle, .nav-toggle, .arrival-skip, .paper-filter, .photo-layout-switch button, .ambient-fx-toggle, input, select, textarea');
       const side = (beamed ? ['Top', 'Bottom'] : ['Top']).find(edge => parseFloat(style[`border${edge}Width`]) >= 1 && !/none|hidden/.test(style[`border${edge}Style`]) && parse(style[`border${edge}Color`])[3] > 0);
       if (!side) continue;
       const outside = grounds(el.parentElement);

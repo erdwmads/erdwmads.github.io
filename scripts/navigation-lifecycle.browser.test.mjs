@@ -40,23 +40,6 @@ try {
   await page.waitForTimeout(600);
   assert.ok(page.url().endsWith('/contact.html'), 'superseded failed request replaced the current route');
   await page.unroute('**/research.html');
-  if (process.env.MISSION_TEST_PASSWORD) {
-    await page.goto(`${base}/research-graduation.html`, { waitUntil: 'networkidle' });
-    await page.locator('[data-research-lock-input]').fill(process.env.MISSION_TEST_PASSWORD);
-    await page.locator('[data-research-lock-form]').evaluate(form => form.requestSubmit());
-    await page.locator('[data-mission-target="log-009"]').click();
-    await page.locator('[data-mission-target="log-010"]').click();
-    await page.goBack();
-    await page.waitForTimeout(500);
-    assert.ok(await page.locator('html').evaluate(el => el.classList.contains('research-unlocked')), 'same-document Back relocked the archive');
-    assert.equal(await page.locator('.mission-log-entry').getAttribute('id'), 'log-009');
-    await page.goForward();
-    await page.waitForTimeout(400);
-    assert.equal(await page.locator('.mission-log-entry').getAttribute('id'), 'log-010');
-    await page.locator('.nav a[href="contact.html"]').click();
-    await page.waitForURL('**/contact.html');
-    assert.equal(await page.evaluate(() => Boolean(window.MadsProtectedArchive)), false, 'leaving the archive failed to relock');
-  }
   // Lifecycle contract: soft navigation runs only the fetched page's data-page-script scripts again. Shell scripts, the
   // inline header controller and the entrance opener run once per document; the 3D features load only where they appear.
   {
@@ -157,5 +140,5 @@ try {
     assert.deepEqual(errors, []);
     await context.close();
   }
-  console.log('Navigation lifecycle: singleton power listeners, superseded failure, page-script contract, lazy 3D features, research.html forwarding after soft navigation, deploy-skew full loads and optional archive history checks passed.');
+  console.log('Navigation lifecycle: singleton power listeners, superseded failure, page-script contract, lazy 3D features, research.html forwarding after soft navigation and deploy-skew full loads passed.');
 } finally { await browser.close(); }

@@ -45,28 +45,13 @@ try {
   await page.locator('.obs-present-close').click();
   assert.equal(await page.locator('.obs-presentation[open]').count(), 0);
   assert.equal(await page.locator('.obs-presentation img').getAttribute('src'), null);
-  await page.goto(`${base}/research-graduation.html`, { waitUntil: 'networkidle' });
-  assert.equal(await page.locator('[data-present-mission]').count(), 0);
-  assert.equal(await page.locator('.mission-jump-card').count(), 0);
-  if (process.env.MISSION_TEST_PASSWORD) {
-    await page.locator('[data-research-lock-input]').fill(process.env.MISSION_TEST_PASSWORD);
-    await page.locator('[data-research-lock-form] button[type="submit"]').click();
-    await page.locator('[data-present-mission]').waitFor();
-    assert.ok(await page.locator('.mission-jump-title').count() > 1);
-    assert.ok((await page.locator('.mission-jump-card').first().boundingBox()).height >= 47.5, 'ledger rows are 48 px');
-    await page.locator('.mission-jump-card').first().click();
-    assert.equal(await page.locator('.mission-log-entry').count(), 1);
-    await page.locator('.mission-jump-card').last().click();
-    await page.setViewportSize({ width: 390, height: 844 });
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'unlocked mobile timeline overflow');
-    await page.locator('[data-present-mission]').click();
-    const bounds = await page.locator('.obs-presentation').evaluate(el => ({ image: el.querySelector('img').getBoundingClientRect().bottom, caption: el.querySelector('figcaption').getBoundingClientRect().top }));
-    assert.ok(bounds.image <= bounds.caption);
-    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })));
-    assert.equal(await page.locator('.obs-presentation[open]').count(), 0);
-    assert.equal(await page.locator('.obs-presentation img').getAttribute('src'), null);
-    assert.equal(await page.locator('.mission-jump-stage').count(), 0);
-  }
+  // Leaving the page closes the presentation and lets its picture go too (checked on the Mission Log's figures until
+  // that left the site, 2026-12-04).
+  await page.locator('[data-present-photos]').click();
+  await page.locator('.obs-presentation[open]').waitFor();
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })));
+  assert.equal(await page.locator('.obs-presentation[open]').count(), 0);
+  assert.equal(await page.locator('.obs-presentation img').getAttribute('src'), null);
   for (const width of [320, 390, 760, 900, 1150, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(`${base}/index.html`, { waitUntil: 'networkidle' });
@@ -82,7 +67,7 @@ try {
     if (width <= 760) await page.locator('[data-nav-toggle]').click();
   }
   assert.deepEqual(errors, []);
-  console.log('Observatory interactions passed: intensity, orbit navigation, presentation, locked state, responsive layout and themes.');
+  console.log('Observatory interactions passed: intensity, orbit navigation, presentation, responsive layout and themes.');
 } finally {
   await browser.close();
 }

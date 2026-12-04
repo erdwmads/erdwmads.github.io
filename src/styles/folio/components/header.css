@@ -1,8 +1,8 @@
-/* @owner WP2 · @budget 21KB · @important 0 · Site header: brand, navigation words, Research Log gate and theme as text controls, their pools on the band, menu button, phone sheet and its items in turn, data-nav-ready fallback */
+/* @owner WP2 · @budget 21KB · @important 0 · Site header: brand, navigation words and theme as text controls, their pools on the band, menu button, phone sheet and its items in turn, data-nav-ready fallback */
 /* Version 1's header layout (owner, 2026-11-25), in the lab site's language (2026-11-26: no pill group, card or boxed
-   buttons): the drawn name over its tagline, the links as words on the band, the Research Log gate and the theme
-   button as text controls over their beam, each text cluster on a soft pool so the band's planets never sit behind
-   the words (the band keeps its strength in the gaps). Bands: one 108 px row from 1200 px, two rows (brand, gate and
+   buttons): the drawn name over its tagline, the links as words on the band, the theme
+   button as a text control over its beam, each text cluster on a soft pool so the band's planets never sit behind
+   the words (the band keeps its strength in the gaps). Bands: one 108 px row from 1200 px, two rows (brand and
    button over the links, 136 px) from 761 px, both plus the hairline as --header-clearance; on phones the name beside
    the Menu control, the actions (the tagline at their foot) opening as a sheet in the page flow. From 761 x 600 px
    the header floats (owner, 2026-11-18): sticky, on the band of components/backdrop.css. Phones, short windows and
@@ -268,11 +268,10 @@ html[data-home-opening="in"] .ui-page-home .site-header::after {
   background: var(--obs-fade-line-v);
 }
 
-/* The Research Log gate and the theme button: text controls (components/button.css) in the 44 px row, the words over
-   the beam, 8 px of beam past them. The gate rests on the old metal face's pool (E063); in Light both keep the face's
-   brass sheen as a faint brass pool (2026-11-28). The beam and the pools are always-present layers whose colours fade
-   (components/surface-light.css). */
-.nav-log-gate,
+/* The theme button: a text control (components/button.css) in the 44 px row, the words over the beam, 8 px of beam past
+   them; in Light it keeps the old face's brass sheen as a faint brass pool (2026-11-28). The beam and the pools are
+   always-present layers whose colours fade (components/surface-light.css). (The Research Log gate beside it left with
+   the Research Log on 2026-12-04.) */
 .theme-toggle {
   --hl-rest: var(--obs-sheen-tint);
   display: inline-flex;
@@ -291,50 +290,6 @@ html[data-home-opening="in"] .ui-page-home .site-header::after {
   white-space: nowrap;
 }
 
-/* Light's sheen over the resting pool; each layer sized. */
-.nav-log-gate {
-  --hl-rest: var(--obs-pool);
-  position: relative;
-  background-image: linear-gradient(90deg, var(--hl-a), var(--hl-b)), radial-gradient(closest-side, var(--hl-pool), transparent), var(--obs-sheen-pool), radial-gradient(closest-side, var(--hl-rest), transparent);
-  background-position: 0 100%, 0 0, 0 0, 0 0;
-  background-size: 100% 1px, auto, auto, auto;
-  background-repeat: no-repeat, repeat, repeat, repeat;
-  background-origin: border-box, padding-box, padding-box, padding-box;
-  text-decoration: none;
-}
-
-/* The current gate: a 2 px brass beam (the border and one inset line; the height never changes). */
-.nav-log-gate[aria-current="page"] {
-  border-bottom-color: var(--obs-accent);
-  box-shadow: inset 0 -1px var(--obs-accent);
-}
-
-.nav-log-gate__signal {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--obs-accent);
-  box-shadow: 0 0 7px var(--obs-gold-glow);
-}
-
-/* "Research Log" over version 1's 9 px "Active Archive" in spaced brass capitals. */
-.nav-log-gate__copy {
-  display: grid;
-  gap: 2px;
-  line-height: 1;
-}
-
-/* The gate's second line keeps its small size inside the 44 px control and its brass (the Research Log signal, one
-   of the three resting brass kinds), in the label's weight and tracking. */
-.nav-log-gate__copy > small {
-  color: var(--obs-accent);
-  font-size: .5625rem;
-  font-weight: var(--label-weight);
-  letter-spacing: var(--label-track);
-  text-transform: uppercase;
-}
-
 /* One width for both labels, centred, so switching themes moves nothing. */
 .theme-toggle {
   justify-content: center;
@@ -343,10 +298,9 @@ html[data-home-opening="in"] .ui-page-home .site-header::after {
 
 /* From 761 px each text cluster lies on a soft pool of the band's own ground (dark in Space, paper in Light), so the
    band's planets never pass behind the words; the band keeps its full strength in the gaps, above and below (E058).
-   Hovered or focused, the gate's and the toggle's pool warms with brass (E062, the prism hover tones of E104) and their
+   Hovered or focused, the toggle's pool warms with brass (E062, the prism hover tones of E104) and their
    beam lights brass to steel (the glow below it in components/surface-light.css). */
 @media (forced-colors: none) {
-  .nav-log-gate:focus-visible,
   .theme-toggle:focus-visible {
     --hl-a: var(--obs-accent);
     --hl-b: var(--obs-edge-cool);
@@ -357,7 +311,6 @@ html[data-home-opening="in"] .ui-page-home .site-header::after {
 }
 
 @media (hover: hover) and (forced-colors: none) {
-  .nav-log-gate:hover,
   .theme-toggle:hover {
     --hl-a: var(--obs-accent);
     --hl-b: var(--obs-edge-cool);
@@ -368,9 +321,9 @@ html[data-home-opening="in"] .ui-page-home .site-header::after {
 }
 
 /* The pools lie on a layer of their own behind each cluster, reaching past it on every side and feathered there (a
-   soft-edged field, never a box edge): the brand, the gate and the toggle on oval pools that fade on every side, the
+   soft-edged field, never a box edge): the brand and the toggle on oval pools that fade on every side, the
    long row of links on a field feathered 40 px at its ends and 18 px above and below; .nav::after is the
-   polarisation line (components/mineral-fx.css), and the gate's and the toggle's ::before the edge light. */
+   polarisation line (components/mineral-fx.css), and the toggle's ::before the edge light. */
 @media (min-width: 761px) and (forced-colors: none) {
   .brand,
   .theme-toggle {
@@ -379,7 +332,6 @@ html[data-home-opening="in"] .ui-page-home .site-header::after {
 
   .brand::after,
   .nav::before,
-  .nav-log-gate::after,
   .theme-toggle::after {
     content: "";
     position: absolute;
@@ -402,7 +354,6 @@ html[data-home-opening="in"] .ui-page-home .site-header::after {
     mask-composite: intersect;
   }
 
-  .nav-log-gate:focus-visible::after,
   .theme-toggle:focus-visible::after {
     background: color-mix(in srgb, var(--obs-accent) 14%, var(--obs-band-pool));
     transition-duration: var(--hl-in);
@@ -410,24 +361,17 @@ html[data-home-opening="in"] .ui-page-home .site-header::after {
 }
 
 @media (min-width: 761px) and (hover: hover) and (forced-colors: none) {
-  .nav-log-gate:hover::after,
   .theme-toggle:hover::after {
     background: color-mix(in srgb, var(--obs-accent) 14%, var(--obs-band-pool));
     transition-duration: var(--hl-in);
   }
 }
 
-@media (min-width: 761px) and (max-width: 1359px) {
-  .nav-log-gate__copy > small {
-    display: none;
-  }
-}
-
-/* Tablet: version 1's two rows: the brand, the card and the button above the links. */
+/* Tablet: version 1's two rows: the brand and the button above the links. */
 @media (min-width: 761px) and (max-width: 1199px) {
   .header-inner {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-rows: 66px 44px;
     gap: 6px var(--ed-space-3);
     padding-block: 10px;
@@ -442,12 +386,8 @@ html[data-home-opening="in"] .ui-page-home .site-header::after {
     justify-self: start;
   }
 
-  .nav-log-gate {
-    grid-area: 1 / 2;
-  }
-
   .theme-toggle {
-    grid-area: 1 / 3;
+    grid-area: 1 / 2;
   }
 }
 
@@ -461,7 +401,7 @@ html[data-home-opening="in"] .ui-page-home .site-header::after {
 
 /* Phones: the name beside the Menu control (the word and the three lines over the beam; open, a brass beam); open
    (html.mobile-nav-open), the sheet in the page flow under a fading line: the links two by two, each row on a fading
-   foot, the gate and the theme button side by side as text controls, the effects panel, then the tagline, quiet, at
+   foot, the theme button as a text control in the left column, the effects panel, then the tagline, quiet, at
    the foot (owner, 2026-12-02: under the name it wrapped at 390 px). No box. */
 @media (max-width: 760px) {
   .header-inner {
@@ -604,9 +544,7 @@ html[data-home-opening="in"] .ui-page-home .site-header::after {
     background: none;
   }
 
-  /* The gate and the theme button side by side under the links, 10 px apart, each a text control over its beam; what
-     follows clears them. */
-  .nav-log-gate,
+  /* The theme button under the links in their left column, a text control over its beam; what follows clears it. */
   .theme-toggle {
     float: left;
     width: calc(50% - 5px);
@@ -615,11 +553,7 @@ html[data-home-opening="in"] .ui-page-home .site-header::after {
     white-space: normal;
   }
 
-  .theme-toggle {
-    float: right;
-  }
-
-  .header-actions > :not(.nav, .nav-log-gate, .theme-toggle) {
+  .header-actions > :not(.nav, .theme-toggle) {
     clear: both;
   }
 
@@ -656,16 +590,15 @@ html[data-home-opening="in"] .ui-page-home .site-header::after {
   .nav__links > :nth-child(6) { --sheet-step: 4.5; }
   .nav__links > :nth-child(7) { --sheet-step: 5.5; }
   .nav__links > :nth-child(8) { --sheet-step: 6.5; }
-  .nav-log-gate { --sheet-step: 7.5; }
-  .theme-toggle { --sheet-step: 8.5; }
-  .header-actions > .obs-fx-panel { --sheet-step: 9.5; }
-  .header-actions__tagline { --sheet-step: 10.5; }
+  .theme-toggle { --sheet-step: 7.5; }
+  .header-actions > .obs-fx-panel { --sheet-step: 8.5; }
+  .header-actions__tagline { --sheet-step: 9.5; }
 
-  :where(html.mobile-nav-open) :is(.nav__links > *, .nav-log-gate, .theme-toggle, .header-actions > .obs-fx-panel, .header-actions__tagline) {
+  :where(html.mobile-nav-open) :is(.nav__links > *, .theme-toggle, .header-actions > .obs-fx-panel, .header-actions__tagline) {
     animation: nav-sheet-in 300ms var(--ed-ease-out) calc(var(--sheet-step, 0) * 30ms) backwards;
   }
 
-  :where(html.mobile-nav-closing) :is(.nav__links > *, .nav-log-gate, .theme-toggle, .header-actions > .obs-fx-panel, .header-actions__tagline) {
+  :where(html.mobile-nav-closing) :is(.nav__links > *, .theme-toggle, .header-actions > .obs-fx-panel, .header-actions__tagline) {
     animation: nav-sheet-out 180ms var(--ed-ease-in) calc(var(--sheet-step, 0) * 15ms) both;
   }
 }
@@ -706,14 +639,12 @@ html[data-home-opening="in"] .ui-page-home .site-header::after {
 }
 
 @media (forced-colors: active) {
-  .nav-log-gate,
   .theme-toggle,
   .nav-toggle {
     border-color: transparent;
     border-bottom-color: ButtonText;
   }
 
-  .nav-log-gate[aria-current="page"],
   .nav-toggle[aria-expanded="true"] {
     border-bottom: 3px double Highlight;
   }

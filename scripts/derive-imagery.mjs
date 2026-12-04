@@ -177,6 +177,7 @@ function backdropProvenance(records) {
   lines.push("## Retired", "");
   lines.push("The far plates of 2026-11-27 (`comet-mcnaught-mask-1920/1280`, `comet-neowise-mask-1920/1280`, `comet-pons-brooks-mask-1920/1280`, `trouvelot-milky-way-mask-1920/1280` and `comet-tsuchinshan-atlas-iss-mask-1920/1280`) were removed on 2026-11-28: each page now carries one backdrop. McNaught, NEOWISE, 12P/Pons-Brooks and Trouvelot’s Milky Way were merged into their pages’ backdrops above. Comet Tsuchinshan-ATLAS from the ISS (NASA, public domain) left the Ryugu & Bennu page, where it would have been a second far picture beside Ryugu, and is no longer published.", "");
   lines.push("Home’s first backdrop of 2026-11-28, `comet-mcnaught-mask-1600` and `-800` (Comet McNaught as the opening’s after-image), was retired the same day: Comet West took Home’s far plane (owner, 2026-11-28), so Home shows two comets, and Comet McNaught prints only the opening (`public/assets/img/opening/`).", "");
+  lines.push("The Research Log’s two backdrops, `comet-neowise-mask-1600` and `-800` (Comet NEOWISE, candidate C04) and `trouvelot-november-meteors-mask-1600` and `-800` (Trouvelot’s November Meteors, candidate H04), and its two share cards were removed on 2026-12-04, when the owner took the Research Log off the site (its old addresses redirect to Research). The two originals left `scripts/lib/imagery-jobs.mjs`; git history keeps their parameters.", "");
   return lines.join("\n");
 }
 
@@ -451,7 +452,7 @@ async function deriveShare(args) {
 
 function shareProvenance(records, config) {
   const lines = ["# Share cards", "",
-    `The Open Graph and Twitter image of each page (\`og:image\`, \`twitter:image\` in \`src/components/SiteShell.astro\`): ${config.width} \u00d7 ${config.height} px JPEG, drawn from the page's own picture in the Space colours, with the name in Georgia, a gold rule fading to the right and the page's public title in Montserrat capitals in the gold of the kickers, and the picture's credit. The protected Research Log's card shows only its public title. No file here is the site author\u2019s data.`, "",
+    `The Open Graph and Twitter image of each page (\`og:image\`, \`twitter:image\` in \`src/components/SiteShell.astro\`): ${config.width} \u00d7 ${config.height} px JPEG, drawn from the page's own picture in the Space colours, with the name in Georgia, a gold rule fading to the right and the page's public title in Montserrat capitals in the gold of the kickers, and the picture's credit. No file here is the site author\u2019s data.`, "",
     "Made by `npm run images:imagery -- share` (`scripts/derive-imagery.mjs`) from the committed pictures in `public/assets/img/backdrops/`, `asteroid-bennu-1280.webp` and `opening/` (no originals needed), with the list, titles, credits and alt texts in `src/data/share-cards.json`; the cards are drawn in headless Edge (no GPU, sRGB) with the tokens of `src/styles/folio/00-tokens.css` and the fonts of `01-fonts.css`, so a change to either needs the command run again. `npm run images:verify` derives them again and compares them with these.", ""];
   for (const { pagePath, card, width, height, bytes } of records) {
     const source = card.picture.opening || card.picture.mask;

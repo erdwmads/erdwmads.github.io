@@ -54,7 +54,7 @@
 }
 
 /* A route under the pointer in the header lights its orbit, planet and label in steel (observatory-interactions.js);
-   Standard keeps the orbit at .65. On Research Log routes a dashed brass ring circles the diagram. */
+   Standard keeps the orbit at .65. */
 .ui2046-system-orbit.is-route-active {
   border-color: var(--obs-edge-cool);
   box-shadow: 0 0 12px var(--obs-glow), inset 0 0 8px var(--obs-glow);
@@ -66,19 +66,6 @@
 
 .is-route-active .ui2046-planet {
   box-shadow: 0 0 8px var(--obs-edge-cool), 0 0 20px var(--obs-glow);
-}
-
-:where(body[data-orbit-route="research-log"]) .ui2046-solar-system::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 48%;
-  height: 34%;
-  border: 1px dashed var(--obs-accent);
-  border-radius: 50%;
-  box-shadow: 0 0 14px var(--obs-gold-glow);
-  transform: translate(-50%, -50%);
 }
 
 /* The script turns each track through its orbit with a compositor animation; the planet and its label sit at the

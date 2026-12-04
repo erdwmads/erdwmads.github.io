@@ -44,7 +44,7 @@ body {
 /* The reading column lies on the lab's lifted sheet (2026-11-26, owner: "borrow from the lab website"): the column, a
    side pad and a feathered fade (a soft shade under the lifted edge, then the sheet), never a border, corner or drop
    shadow. It rises to full strength --sheet-rise down (E020: the opening view keeps the far plane, 440 px, 280 px on
-   phones, 380 px on the Research Log), so the backdrop, orrery and FX field show around the opening words and are
+   phones), so the backdrop, orrery and FX field show around the opening words and are
    dimmed behind long reading. Three static layers draw it: main's own background the middle of the sheet with its rise
    (a vertical gradient, as the old veil), ::before the feathered edges over the rise (the only masked part, 440 px
    tall) and ::after the feathered edges below it. No page-tall layer is masked (a page-tall mask slowed the

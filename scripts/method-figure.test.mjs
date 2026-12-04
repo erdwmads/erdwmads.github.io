@@ -38,7 +38,7 @@ test("the figure is captioned as an illustration, not a measurement, and drawn o
   assert.match(source, /role="img" aria-label=\{label\}/, "the drawing has a name");
   assert.doesNotMatch(source, /#[0-9a-f]{3,8}\b|rgba?\(|<style/i, "no literal colour or style element in the markup");
   for (const match of source.matchAll(/\b(?:stroke|fill)="([^"{]+)"/g)) assert.ok(["currentColor", "none"].includes(match[1]), `literal ${match[0]}`);
-  assert.match(read("src/components/AnalyticalPathway.astro"), /\{full && step\.illustration && <MethodFigure kind=\{step\.illustration\.kind\} caption=\{step\.illustration\.caption\} \/>\}/, "the full pathway alone carries the figures");
+  assert.match(read("src/components/AnalyticalPathway.astro"), /\{step\.illustration && <MethodFigure kind=\{step\.illustration\.kind\} caption=\{step\.illustration\.caption\} \/>\}/, "the pathway carries the figures (the compact strip, which had none, left with the Research Log on 2026-12-04)");
   // The model's four corner brackets, 2 units inside the 120-unit view.
   assert.equal((modelBrackets.match(/M/g) || []).length, 4);
   assert.match(source, new RegExp(`viewBox="0 0 ${VIEW} ${VIEW}"`));

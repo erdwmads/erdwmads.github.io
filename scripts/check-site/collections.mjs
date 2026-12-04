@@ -75,8 +75,9 @@ export default async function checkCollections({ root, assetsDir, fail, readDist
     if (!html.includes(`${hook} hidden data-reserve-space`)) fail(`${file}: [${hook}] must wait hidden with data-reserve-space`);
   }
   const notFound = readDistPage("404.html");
-  if ((notFound.match(/<a class="ledger__title" href="\/[a-z-]+\.html">/g) || []).length !== 9 || !notFound.includes('class="ledger ledger--leaders archive-index"')) {
-    fail("404.html: the archive index must be a contents list (Ledger with leaders) of the 9 sections");
+  // Eight sections since the Research Log left the site (2026-12-04).
+  if ((notFound.match(/<a class="ledger__title" href="\/[a-z-]+\.html">/g) || []).length !== 8 || !notFound.includes('class="ledger ledger--leaders archive-index"')) {
+    fail("404.html: the archive index must be a contents list (Ledger with leaders) of the 8 sections");
   }
 
   const photographyPage = readDistPage("photography.html");

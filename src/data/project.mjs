@@ -1,10 +1,10 @@
 // Project facts for the graduation research "Dolomite in Orgueil CI1".
 //
 // This is the one source for the public project facts. It feeds Home (src/components/CurrentFocus.astro),
-// Research and Research Log (src/components/AnalyticalPathway.astro and the page sources), the protected
-// graduation page (project context and pathway only, never Mission Log entries), the public research atlas
+// Research (src/components/AnalyticalPathway.astro and the page source), the public research atlas
 // (src/components/EvidenceAtlasData.astro -> public/assets/js/mineral-interactions.js) and
-// scripts/export-ppt-data.mjs.
+// scripts/export-ppt-data.mjs. The Research Log pages that also showed the display title, the laboratories, the
+// period, the status and the project context left the site on 2026-12-04; those facts stay here as the record.
 //
 // It is a plain ES module with JSDoc types, so Astro pages and Node scripts import it without flags.
 // Public prose is English. Keep the evidence calibrated: Ca–Mg carbonates are "reported as dolomite" or
@@ -41,13 +41,13 @@
  * @property {string} caption One short line on what the method shows.
  */
 
-/** Stable project label, also the Mission Log `questionShort`. */
+/** Stable project label (Current Focus); also the `questionShort` of the offline Mission Log. */
 export const questionShort = 'Dolomite in Orgueil CI1';
 
 /** Canonical research question (CLAUDE.md wording). Short headings may stay short; the full question is always this. */
 export const question = 'What controlled dolomite formation in the Orgueil CI1 chondrite?';
 
-/** Concise display title of the project (Research Log). */
+/** Concise display title of the project. */
 export const displayTitle = 'Dolomite in the Orgueil CI1 Chondrite';
 
 /** Formal research title. */
@@ -68,7 +68,7 @@ export const broaderContext = 'Primitive Solar System materials, aqueous alterat
 /** Home Current Focus paragraph. */
 export const focusSummary = 'My current graduation research investigates Ca–Mg carbonates reported as dolomite in the Orgueil CI1 chondrite as a mineralogical record of how primitive Solar System materials were altered by water on their parent body. The project examines their morphology, chemical composition, and spatial relation to clay minerals, and tests whether their crystal structure confirms dolomite, aiming to constrain formation conditions from micro- to nanometre scales.';
 
-/** Project context on the protected graduation page. */
+/** Project context (shown on the protected graduation page until 2026-12-04). */
 export const projectContext = Object.freeze([
   'This project investigates Ca–Mg carbonates reported as dolomite in the Orgueil CI1 chondrite at micro- to nanometre scales. It examines their morphology, chemical composition, and spatial relationship with clay-rich regions, and tests whether their crystal structure confirms dolomite. The aim is to constrain their formation conditions during parent-body aqueous alteration.',
   'SEM–EDS and EPMA observations are under way. Next, EBSD is planned to select and orient regions for focused ion beam (FIB) preparation; FIB sections will then be examined by TEM, and a FIB-prepared grain by single-grain XRD. Together these methods are intended to connect occurrence, morphology, chemical composition, and crystal structure.'

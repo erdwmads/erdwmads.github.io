@@ -2,7 +2,7 @@
 // The site header, rendered by SiteShell.astro before the inline header controller (site-header.js). Its classes
 // and data attributes are frozen hooks for site-header.js, observatory-interactions.js, legacy-navigation.js and
 // theme.js (scripts/lib/js-hooks.mjs). Styles: src/styles/folio/components/header.css.
-// Three bands: one 72 px row at 1200 px and wider; brand, gate and theme above the links at 761-1199 px; a 56 px bar
+// Three bands: one 72 px row at 1200 px and wider; brand and theme above the links at 761-1199 px; a 56 px bar
 // with the Menu button at 760 px and below, where the actions open as a sheet in the page flow.
 // The brand's mark (owner, 2026-12-02 and 2026-12-03): the name is drawn, a signature-style logotype in two SVGs
 // (src/data/brand-signature.ts: the I, then the rest of the name), and its full stop between them is the gold rhombic grain. The
@@ -11,11 +11,11 @@
 // the grain in once a session and sweeps the name on hover. .brand, .brand > strong, .brand__ink and .brand__grain are
 // stable hooks (scripts/lib/js-hooks.mjs).
 import { brandSignature as sign } from "../data/brand-signature";
-import { brand, navItems, researchLogGate } from "../data/site";
+import { brand, navItems } from "../data/site";
 import { rooted } from "../lib/rooted";
 
 interface Props {
-  // Navigation key: marks the active header link or the Research Log gate.
+  // Navigation key: marks the active header link.
   current: string;
   // "/" on the 404 page only (src/lib/rooted.ts).
   root?: string;
@@ -56,13 +56,6 @@ const ink = { class: "brand__ink", overflow: "visible", fill: "none", stroke: "c
           {navLinks.map((item) => <Fragment>{item.groupStart && <span class="nav__divider" aria-hidden="true"></span>}<a href={rooted(item.href, root)} aria-current={current === item.key ? "page" : undefined}>{item.label}</a></Fragment>)}
         </div>
       </nav>
-      <a class="nav-log-gate" href={rooted(researchLogGate.href, root)} aria-current={current === researchLogGate.key ? "page" : undefined}>
-        <span class="nav-log-gate__signal" aria-hidden="true"></span>
-        <span class="nav-log-gate__copy">
-          <strong>{researchLogGate.label}</strong>
-          <small>{researchLogGate.status}</small>
-        </span>
-      </a>
       <button class="theme-toggle" type="button" aria-label="Switch to Light Mode">Light Mode</button>
       {/* Phones only (owner, 2026-12-02): the bar shows the name and Menu, and the sheet carries the tagline at its foot
           (never both at once); wider windows keep it under the name. */}

@@ -17,7 +17,7 @@ export const contract = [
     has: [".visually-hidden", ".planetary-sr-only", ".mission-sr-only", ".orcid-new-tab"].map((name) => rule(name, "position: absolute", "overflow: hidden", "clip-path: inset(50%)", "white-space: nowrap"))
   },
   {
-    name: "the entrance, lightbox, presentation and atlas lock page scrolling",
+    name: "the entrance, the presentation (with the image viewer's mission-lightbox-open) and the atlas lock page scrolling",
     has: ["html.cosmic-arrival-active", "html.mission-lightbox-open", "body.mission-lightbox-open", "html.obs-presenting", "html.mineral-atlas-open"].map((name) => rule(name, "overflow: hidden"))
   },
   {

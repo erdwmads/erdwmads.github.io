@@ -72,7 +72,7 @@ export const scripts = {
   },
   "public/assets/js/legacy-navigation.js": {
     queried: [
-      "#missions-title", ".home-opening__sky", ".mads-soft-nav-active", ".mission-stage-heading", ".nav a, .nav-log-gate",
+      "#missions-title", ".home-opening__sky", ".mads-soft-nav-active", ".mission-stage-heading", ".nav a",
       ".site-header a[href], main a[href], .site-footer a[href]", "[data-footer-credits]", "[data-full-nav]",
       "[data-sample-missions]", "body script[data-page-script], body script[type=\"module\"][src]"
     ],
@@ -82,81 +82,40 @@ export const scripts = {
   },
   "public/assets/js/mineral-interactions.js": {
     queried: [
-      ".ambient-fx-disabled", ".atlas-close", ".atlas-detail", ".atlas-map", ".atlas-node", ".mineral-atlas-open",
-      ".mission-log-entry", ".mission-log-entry:not(.mission-log-entry-placeholder)", ".mission-photo-grid figure",
-      ".mission-record-actions", ".research-note-body", ".research-note-date", ".research-unlocked",
-      ".site-header [aria-current=\"page\"]", "[data-connection]", "[data-group]", "[data-log-latest-note]",
-      "[data-log-next-step]", "[data-log-question-note]", "[data-log-question]", "[data-log-stage]",
-      "[data-polarisation]", "[data-private-atlas]", "[data-public-atlas-data]", "[data-public-atlas]",
-      "[data-public-atlas], [data-private-atlas]"
+      ".ambient-fx-disabled", ".atlas-close", ".atlas-detail", ".atlas-map", ".mineral-atlas-open",
+      ".site-header [aria-current=\"page\"]", "[data-group]",
+      "[data-polarisation]", "[data-public-atlas-data]", "[data-public-atlas]"
     ],
     created: [
-      "#atlas-title", "#atlas-workflow-detail", ".atlas-close", ".atlas-core", ".atlas-description", ".atlas-detail",
-      ".atlas-footer", ".atlas-header", ".atlas-kicker", ".atlas-launch", ".atlas-layout", ".atlas-map",
-      ".atlas-node", ".atlas-node-index", ".atlas-public", ".atlas-source", ".atlas-source-button", ".atlas-status",
-      ".atlas-step", ".atlas-step-label", ".atlas-step-number", ".atlas-table-scroll", ".button", ".evidence-atlas",
-      ".is-running", ".is-selected", ".mineral-atlas-open", ".mineral-cleavage", "[data-connection]", "[data-group]",
-      "[data-polarising]", "[data-private-atlas]"
-    ]
-  },
-  "public/assets/js/mission-index.js": {
-    queried: [
-      ".mission-jump-card", ".research-unlocked", "[data-full-src]", "[data-i18n-key]", "[data-initial-log-id]",
-      "[data-mission-auto-start]", "[data-mission-compare-select]", "[data-mission-compare-toggle]",
-      "[data-mission-comparison]", "[data-mission-index-list]", "[data-mission-log-list]"
-    ],
-    created: [
-      "#mission-compare-date", "#mission-comparison", ".button", ".is-active", ".is-loading",
-      ".mission-compare-toggle", ".mission-comparison-figure", ".mission-comparison-grid",
-      ".mission-comparison-note", ".mission-comparison-record", ".mission-comparison-toolbar",
-      ".mission-index-ready", ".mission-jump-card", ".mission-jump-log",
-      ".mission-log-entry", ".mission-log-entry-placeholder", ".mission-log-lazy-render", ".mission-original-record",
-      ".mission-progress", ".mission-progress-heading", ".mission-record-actions", ".mission-record-header",
-      ".mission-record-meta", ".research-note-body", ".research-note-card", ".research-note-date", ".secondary",
-      "[data-full-src]", "[data-log-date]", "[data-log-latest-note]", "[data-log-next-note]", "[data-log-next-step]",
-      "[data-log-question-note]", "[data-log-question]", "[data-log-stage-note]", "[data-log-stage]",
-      "[data-mission-compare-select]", "[data-mission-compare-toggle]", "[data-mission-comparison]",
-      "[data-mission-target]"
-    ]
-  },
-  "public/assets/js/mission-lightbox.js": {
-    queried: [
-      ".is-open", ".mission-lightbox__caption", ".mission-lightbox__close", ".mission-lightbox__counter",
-      ".mission-lightbox__img", ".mission-lightbox__next", ".mission-lightbox__prev", ".mission-lightbox__viewer",
-      ".mission-log-entry", ".mission-comparison-figure", ".mission-photo-grid figure",
-      ".mission-photo-grid figure, .mission-comparison-figure", "[data-mission-comparison]", "[data-mobile-full-src]"
-    ],
-    created: [
-      ".is-decoding", ".is-open", ".is-ready", ".mission-lightbox", ".mission-lightbox-open",
-      ".mission-lightbox__btn", ".mission-lightbox__caption", ".mission-lightbox__captionbar",
-      ".mission-lightbox__close", ".mission-lightbox__close-icon", ".mission-lightbox__counter",
-      ".mission-lightbox__figure", ".mission-lightbox__img", ".mission-lightbox__nav", ".mission-lightbox__next",
-      ".mission-lightbox__prev", ".mission-lightbox__stage", ".mission-lightbox__viewer",
-      ".mobile-mission-lightbox-disabled"
+      "#atlas-title", "#atlas-workflow-detail", ".atlas-close", ".atlas-description", ".atlas-detail",
+      ".atlas-footer", ".atlas-header", ".atlas-kicker", ".atlas-layout", ".atlas-map",
+      ".atlas-public", ".atlas-source", ".atlas-source-button", ".atlas-status",
+      ".atlas-step", ".atlas-step-label", ".atlas-step-number", ".evidence-atlas",
+      ".is-running", ".mineral-atlas-open", ".mineral-cleavage", "[data-group]",
+      "[data-polarising]"
     ]
   },
   "public/assets/js/observatory-interactions.js": {
     queried: [
-      ".ambient-fx-disabled", ".ambient-fx-toggle", ".header-actions .nav", ".mission-log-entry",
-      ".mission-photo-grid img", ".mission-record-actions", ".nav a, .nav-log-gate", ".obs-fullscreen-status",
+      ".ambient-fx-disabled", ".ambient-fx-toggle", ".header-actions .nav", ".nav a", ".obs-fullscreen-status",
       ".obs-fx-settings", ".obs-image-status", ".obs-present-close", ".obs-present-fullscreen", ".obs-present-next",
       ".obs-present-original", ".obs-present-prev", ".obs-present-retry", ".obs-presentation-caption",
       ".obs-presentation-counter", ".obs-presentation-feedback", ".obs-presentation-surface", ".photo-tile img", ".photo-wall",
-      ".research-coordinates", ".research-note-body", ".site-header", ".ui2046-system-orbit", "[data-full-src]",
-      "[data-index]", "[data-mobile-full-src]", "[data-mobile-nav]", "[data-nav-ready]", "[data-nav-toggle]",
-      "[data-photo-index]", "[data-present-mission]", "[data-present-photos]",
-      "[data-present-photos], [data-present-mission], [data-photo-index]",
-      ".button, .icon-button, .nav-log-gate, .theme-toggle, .obs-fx-settings, .planetary-materials button, .planetary-toolbar button, .planetary-mineral-tabs button, .paper-filter",
+      ".research-coordinates", ".site-header", ".ui2046-system-orbit", "[data-full-src]",
+      "[data-index]", "[data-mobile-nav]", "[data-nav-ready]", "[data-nav-toggle]",
+      "[data-photo-index]", "[data-present-photos]",
+      "[data-present-photos], [data-photo-index]",
+      ".button, .icon-button, .theme-toggle, .obs-fx-settings, .planetary-materials button, .planetary-toolbar button, .planetary-mineral-tabs button, .paper-filter",
       ".ambient-fx-disabled, .mads-power-low, .mads-page-hidden, .cosmic-arrival-active, .mission-lightbox-open, .mineral-atlas-open, .obs-presenting"
     ],
     created: [
-      "#obs-fx-panel", ".backdrop-ready", ".button", ".is-route-active", ".mission-lightbox-open",
+      "#obs-fx-panel", ".backdrop-ready", ".is-route-active", ".mission-lightbox-open",
       ".obs-fullscreen-status", ".obs-fx-dock", ".obs-fx-panel", ".obs-fx-settings", ".obs-image-status",
       ".obs-nav-beam", ".obs-nav-ready", ".obs-photo-flight", ".obs-present-close", ".obs-present-fullscreen",
-      ".obs-present-launch", ".obs-present-next", ".obs-present-original", ".obs-present-prev", ".obs-present-retry",
+      ".obs-present-next", ".obs-present-original", ".obs-present-prev", ".obs-present-retry",
       ".obs-presentation", ".obs-presentation-caption", ".obs-presentation-counter", ".obs-presentation-feedback",
       ".obs-presentation-stage", ".obs-presentation-surface", ".obs-presentation-toolbar", ".obs-presenting",
-      ".secondary", "[data-edge-active]", "[data-fx-intensity]", "[data-orbit-route]", "[data-present-mission]"
+      "[data-edge-active]", "[data-fx-intensity]", "[data-orbit-route]"
     ]
   },
   "public/assets/js/paper-shelf.js": {
@@ -180,18 +139,6 @@ export const scripts = {
     ],
     created: [
       ".research-coordinates"
-    ]
-  },
-  "public/assets/js/research-lock.js": {
-    queried: [
-      "[data-passkey-controls]", "[data-passkey-forget]", "[data-passkey-setup]", "[data-passkey-status]",
-      "[data-passkey-unlock]", "[data-protected-archive-url]", "[data-research-lock-content]",
-      "[data-research-lock-error]", "[data-research-lock-form]", "[data-research-lock-gate]",
-      "[data-research-lock-input]", "[data-research-lock-now]", "[data-research-lock-session]",
-      "[data-research-session-notice]"
-    ],
-    created: [
-      ".research-unlocked"
     ]
   },
   "public/assets/js/site-header.js": {
@@ -448,11 +395,9 @@ export const builtSelectors = [
 
 // Queried hooks that no source file provides, with the reason.
 export const unsourced = {
-  // Markup inside the encrypted Mission Log entries (bodyHtml); only the unlocked archive carries it.
-  payload: [".mission-photo-grid", "[data-mobile-full-src]"],
   // Opt-in attributes a page or list may set; none does today. planetary-explorer.js falls back from el("visual")
   // to .planetary-visual.
-  optional: ["[data-full-nav]", "[data-initial-log-id]", "[data-visual]"],
+  optional: ["[data-full-nav]", "[data-visual]"],
   // Read only to clean up or fall back on retired markup (inventory §6).
   vestigial: [".entry-gate", ".hero", ".page-title"]
 };

@@ -4,7 +4,7 @@
    data-theme="light" without data-theme-space, mirroring the inline first-paint style in SiteShell.astro. The grounds
    #0f1625 and #f7f3eb must equal that style, both theme-color metas and theme-preload.js. Components read tokens
    only. .on-night (night plates) and the presentation screen the script builds without it (.obs-presentation) keep
-   the Space colours in either theme; the Mission Log viewer follows the page, as the old one did (c4, E045). The Light rule is
+   the Space colours in either theme. The Light rule is
    wrapped in :where() so it weighs the same as :root and wins by order; states/contrast.css can then override a
    token for both themes. */
 :root,
@@ -105,11 +105,6 @@
   --obs-progress-beam: linear-gradient(90deg, rgba(174, 203, 236, .18), rgba(174, 203, 236, .76) 46%, rgba(217, 192, 144, .86) 78%, rgba(237, 220, 186, .7));
   --obs-progress-glow: 0 0 12px rgba(216, 208, 193, .132), 0 0 18px rgba(217, 192, 144, .098);
   --obs-atlas-grid: color-mix(in srgb, #323846 28%, transparent);
-  /* The Mission Log viewer: a dark veil (the old blur(5px) brightness(.64) folded into its alpha) and glass buttons. */
-  --obs-lightbox-veil: rgba(0, 0, 0, .96);
-  --obs-lightbox-button: linear-gradient(rgba(174, 203, 236, .14), rgba(255, 255, 255, .043));
-  --obs-lightbox-button-hover: linear-gradient(rgba(174, 203, 236, .2), rgba(255, 255, 255, .06));
-  --obs-lightbox-button-glow: 0 12px 30px rgba(0, 0, 0, .24), 0 0 22px rgba(216, 208, 193, .067), inset 0 1px rgba(255, 255, 255, .1);
   /* The FX field: white dust, gold specks and gold meteors as the old Space field drew them (c2, E022-E024). */
   --fx-dust-face: rgba(254, 251, 245, .96);
   --fx-gold-face: rgba(247, 223, 178, .92);
@@ -159,8 +154,6 @@
   --obs-print-shadow: 0 1px 2px rgba(0, 0, 0, .38), 0 6px 14px -6px rgba(0, 0, 0, .42), 0 26px 48px -22px rgba(0, 0, 0, .62);
   --obs-grid-minor: rgba(174, 203, 236, .03);
   --obs-grid-major: rgba(174, 203, 236, .07);
-  /* The brightest stop of the gate's sweep across its words (E003): white on the dark band, brass on paper. */
-  --obs-sweep-text: #fff;
   /* Brass marks that follow each box's own accent: the 28 px hairline of a numbered caption, the lit beam of a control
      (brass to steel, as the edge light) and its glow. */
   --obs-caption-rule: linear-gradient(90deg, var(--obs-accent), color-mix(in srgb, var(--obs-accent) 30%, transparent));
@@ -269,11 +262,6 @@
   --obs-progress-beam: linear-gradient(90deg, rgba(61, 89, 130, .18), rgba(61, 89, 130, .7) 46%, rgba(184, 165, 129, .5) 78%, rgba(211, 196, 167, .36));
   --obs-progress-glow: none;
   --obs-atlas-grid: color-mix(in srgb, #dbd4c8 28%, transparent);
-  /* The old viewer was a pale paper screen in Light (its blur(4px) folded into the alpha), its buttons white glass. */
-  --obs-lightbox-veil: rgba(228, 223, 214, .98);
-  --obs-lightbox-button: rgba(255, 255, 255, .56);
-  --obs-lightbox-button-hover: rgba(255, 255, 255, .78);
-  --obs-lightbox-button-glow: var(--obs-touch-shadow);
   /* In Light the old field was paper-white: gold specks and gold meteors drew as the white ones. */
   --fx-dust-face: rgba(253, 249, 242, .88);
   --fx-gold-face: rgba(253, 249, 242, .88);
@@ -313,7 +301,6 @@
   --obs-print-shadow: 0 1px 2px rgba(40, 30, 15, .12), 0 6px 14px -6px rgba(60, 45, 20, .18), 0 26px 48px -22px rgba(60, 45, 20, .36);
   --obs-grid-minor: rgba(29, 36, 52, .03);
   --obs-grid-major: rgba(29, 36, 52, .06);
-  --obs-sweep-text: #765725;
   --obs-grain-hi: #ae8a44;
   --obs-grain-lo: #57401a;
   --obs-comet-dust: #8a6a33;
@@ -346,7 +333,7 @@
 }
 
 /* Theme-independent effect values: shadows and screens that read the same in both themes, the FX field's light
-   (it shows in Space only), the Mission Log photographs' chip, scan line and lift, records' depth. */
+   (it shows in Space only), records' depth. */
 :root {
   --obs-header-line: rgba(201, 215, 232, .12);
   --obs-nav-face-line: rgba(234, 230, 220, .1);
@@ -368,9 +355,6 @@
   --obs-arrival-label-shadow: 0 1px 5px #0f1625;
   --obs-chip-face: rgba(13, 20, 37, .44);
   --obs-chip-edge: rgba(244, 239, 229, .24);
-  --obs-chip-text: rgba(250, 245, 236, .88);
-  --obs-scanline: linear-gradient(transparent, rgba(165, 196, 231, .08) 50%, transparent);
-  --obs-photo-hover-shadow: 0 16px 32px rgba(0, 0, 0, .2), inset 0 1px rgba(255, 255, 255, .12), 0 0 24px rgba(216, 208, 193, .055);
   --obs-record-depth: inset 0 1px color-mix(in srgb, var(--obs-edge-cool) 12%, transparent), 0 4px 14px rgba(0, 0, 0, .1);
   --obs-record-depth-hover: inset 0 1px rgba(255, 255, 255, .047), 0 6px 18px rgba(0, 0, 0, .04);
   --obs-glass-glint: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .4), rgba(255, 255, 255, 0));
@@ -411,7 +395,7 @@
 }
 
 :root {
-  /* Theme-independent grounds: night plates, the presentation and lightbox screen, and the overlay scrim. */
+  /* Theme-independent grounds: night plates, the presentation screen and the overlay scrim. */
   --obs-plate-night: #0a0f1a;
   --obs-screen: #05070c;
   --obs-scrim: rgba(10, 13, 19, .6);
@@ -500,7 +484,6 @@
   --z-float: 90;
   --z-dock: 180;
   --z-progress: 9998;
-  --z-lightbox: 9999;
   --z-skip: 10000;
 
   /* Layout: reading content 1,200 px, the header 1,360 px. --page-pad keeps the Photography sizes maths

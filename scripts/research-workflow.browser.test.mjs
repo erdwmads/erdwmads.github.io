@@ -50,12 +50,16 @@ try {
     assert.match(await row.innerText(), /Status: (In progress|Next|Planned) \(as of October 2026\)/, `${method} shows its owner-set status`);
   }
   await step('Evidence').click();
+  assert.match(await step('Evidence').innerText(), /Public reading/);
+  assert.match(await panel.innerText(), /What the public reading can show/);
   assert.match(await panel.innerText(), /Public references/);
-  assert.match(await panel.innerText(), /Locked experiments/);
   assert.match(await panel.innerText(), /not.*experimental results/i);
+  // The project's own records are unpublished and not part of the site: named, with no link.
+  const records = panel.locator('article').filter({ has: page.getByRole('heading', { name: 'This project\'s records' }) });
+  assert.match(await records.innerText(), /unpublished and are not part of this website/);
+  assert.equal(await records.locator('a').count(), 0, 'the project\'s records carry no link');
   assert.ok(await panel.locator('a[href^="paper-shelf.html#paper-"]').count() > 0);
-  assert.equal(await panel.locator('a[href="research-graduation.html"]').count(), 1);
-  assert.equal(await atlas.locator('img[src*="mission-log"], table, [data-private-atlas]').count(), 0);
+  assert.equal(await atlas.locator('img, table').count(), 0);
   console.log('PASS public content: four steps, specimen destination, questions, four methods and evidence boundary');
 
   await step('Material').focus();
@@ -76,9 +80,9 @@ try {
   await page.keyboard.press('Escape');
   await closed();
   assert.ok(await page.locator('[data-public-atlas]').evaluate(el => el === document.activeElement));
-  for (const event of ['mads:soft-nav-start', 'mads:research-locked', 'pagehide']) {
+  for (const event of ['mads:soft-nav-start', 'pagehide']) {
     await open();
-    await page.evaluate(event => (event === 'mads:research-locked' ? document : window).dispatchEvent(new Event(event)), event);
+    await page.evaluate(event => window.dispatchEvent(new Event(event)), event);
     await closed();
   }
   await open();
@@ -134,54 +138,8 @@ try {
   assert.equal(await atlas.evaluate(el => el.getAnimations({ subtree: true }).filter(animation => animation.playState === 'running').length), 0);
   await page.keyboard.press('Escape');
   console.log('PASS responsive layout: 5 viewports, 2 themes, every step; reduced motion');
-
-  await page.goto(`${base}/research-graduation.html`, { waitUntil: 'networkidle' });
-  assert.equal(await page.locator('[data-private-atlas]').count(), 0, 'private launcher exists before unlock');
-  assert.equal(await page.locator('html').evaluate(el => el.classList.contains('research-unlocked')), false);
-  await page.goto(`${base}/research.html`, { waitUntil: 'networkidle' });
-  await page.setViewportSize({ width: 1440, height: 900 });
-  // Synthetic records exercise atlas guards and rendering, never the real archive or its password.
-  await page.evaluate(() => {
-    const record = document.createElement('article');
-    record.className = 'mission-log-entry';
-    record.dataset.logQuestion = 'Fixture working question';
-    record.dataset.logStage = 'Fixture stage';
-    record.dataset.logNextStep = 'Fixture next step';
-    record.innerHTML = '<p class="research-note-date">Fixture date</p><h3>Fixture record</h3><div class="research-note-body"><button data-private-atlas>Fixture atlas</button></div><table><caption>Fixture table</caption><tr><td>Fixture value</td></tr></table>';
-    document.querySelector('main').prepend(record);
-  });
-  await page.locator('[data-private-atlas]').click();
-  assert.equal(await atlas.getAttribute('open'), null, 'locked private request opened');
-  await page.evaluate(() => document.documentElement.classList.add('research-unlocked'));
-  await page.locator('[data-private-atlas]').click();
-  assert.equal(await atlas.getAttribute('open'), null, 'private request without archive opened');
-  await page.evaluate(() => { window.MadsProtectedArchive = {}; });
-  await page.locator('[data-private-atlas]').click();
-  assert.equal(await atlas.getByRole('tab').count(), 0, 'public workflow leaked into private mode');
-  assert.equal(await atlas.locator('.atlas-node').count(), 5);
-  assert.equal(await panel.getAttribute('role'), null);
-  await atlas.locator('[data-group="tables"]').click();
-  assert.equal(await panel.locator('table').innerText(), 'Fixture table\nFixture value');
-  await panel.getByRole('button', { name: 'View in Mission Log' }).click();
-  await closed();
-  assert.equal(await page.evaluate(() => document.activeElement.tagName), 'TABLE');
-  await page.locator('[data-private-atlas]').click();
-  await page.evaluate(() => document.dispatchEvent(new Event('mads:mission-log-rendered')));
-  await closed();
-  await page.locator('[data-private-atlas]').click();
-  await page.evaluate(() => {
-    document.documentElement.classList.remove('research-unlocked');
-    delete window.MadsProtectedArchive;
-    document.dispatchEvent(new Event('mads:research-locked'));
-  });
-  await closed();
-  await open();
-  assert.equal(await step('Material').getAttribute('aria-selected'), 'true');
-  assert.equal(await atlas.locator('table').count(), 0, 'private content leaked on public reopen');
-  await page.keyboard.press('Escape');
   assert.deepEqual(errors, []);
-  console.log('PASS private atlas fixture: both access guards, five-node graph, table focus return, entry/relock purge and public reopen');
-  console.log('Research workflow browser regression passed. Real private archive was not unlocked.');
+  console.log('Research workflow browser regression passed.');
 } finally {
   await browser.close();
 }

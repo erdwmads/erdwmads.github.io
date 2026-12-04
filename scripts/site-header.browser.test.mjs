@@ -72,17 +72,20 @@ try {
       for (const control of await page.locator('.site-header a, .site-header button').all()) {
         if (await control.isVisible()) assert.ok((await control.boundingBox()).height >= 44, `${width}px ${theme}: header controls need a 44px touch target`);
       }
-      await page.locator('.nav-log-gate__copy > *').evaluateAll(elements => elements.forEach(element => element.style.setProperty('font-size', `${parseFloat(getComputedStyle(element).fontSize) * 2}px`, 'important')));
-      const gate = await page.locator('.nav-log-gate').evaluate(element => {
+      // The theme toggle's words at 200% still fit inside it (the Research Log gate checked here left on 2026-12-04).
+      const toggle = await page.locator('.theme-toggle').evaluate(element => {
+        element.style.setProperty('font-size', `${parseFloat(getComputedStyle(element).fontSize) * 2}px`, 'important');
         const box = element.getBoundingClientRect();
-        const copy = element.querySelector('.nav-log-gate__copy').getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        const copy = range.getBoundingClientRect();
         return { height: box.height, top: box.top, bottom: box.bottom, copyTop: copy.top, copyBottom: copy.bottom };
       });
-      assert.ok(gate.height >= 44 && gate.copyTop >= gate.top && gate.copyBottom <= gate.bottom, `${width}px ${theme}: doubled text must fit inside its control: ${JSON.stringify(gate)}`);
+      assert.ok(toggle.height >= 44 && toggle.copyTop >= toggle.top && toggle.copyBottom <= toggle.bottom, `${width}px ${theme}: doubled text must fit inside its control: ${JSON.stringify(toggle)}`);
       await page.close();
     }
   }
-  console.log('Inline header controller before content, single run across soft navigation, mobile header fallback and 200% gate text: passed');
+  console.log('Inline header controller before content, single run across soft navigation, mobile header fallback and 200% theme toggle text: passed');
 } finally {
   await browser.close();
 }

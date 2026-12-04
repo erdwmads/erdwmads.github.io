@@ -36,10 +36,8 @@ try {
   await page.locator('.evidence-atlas[open]').waitFor();
   assert.ok(await page.locator('.ambient-space-layer').evaluate(el => el.classList.contains('ambient-paused')), 'background particles did not pause behind atlas');
   assert.equal(await page.locator('.atlas-step').count(), 4);
-  assert.equal(await page.locator('.atlas-core').count(), 0);
   await page.locator('.atlas-step[data-group="evidence"]').click();
   assert.ok(await page.locator('.atlas-detail a[href^="paper-shelf.html#paper-"]').count() > 0, 'no real paper links');
-  assert.equal(await page.locator('.evidence-atlas img[src*="mission-log"]').count(), 0, 'public atlas contains protected images');
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('.evidence-atlas[open]').count(), 0);
   assert.ok(await page.locator('.ambient-space-layer').evaluate(el => !el.classList.contains('ambient-paused')), 'background particles did not resume after atlas');
@@ -52,37 +50,6 @@ try {
   assert.equal(await page.evaluate(() => window.traceRan), false, 'cleavage ran with FX off');
   assert.equal(await page.locator('.mineral-cleavage').count(), 1);
   assert.equal(await page.locator('.evidence-atlas').count(), 1);
-  await page.goto(`${base}/research-graduation.html`, { waitUntil: 'networkidle' });
-  assert.equal(await page.locator('[data-private-atlas]').count(), 0, 'private atlas exists before unlocking');
-  if (process.env.MISSION_TEST_PASSWORD) {
-    await page.locator('[data-research-lock-input]').fill(process.env.MISSION_TEST_PASSWORD);
-    await page.locator('[data-research-lock-form]').evaluate(form => form.requestSubmit());
-    await page.locator('[data-private-atlas]').waitFor();
-    const figureCount = await page.locator('.mission-log-entry .mission-photo-grid figure').count();
-    await page.locator('[data-private-atlas]').click();
-    await page.locator('[data-group="images"]').click();
-    assert.equal(await page.locator('.atlas-image-source').count(), figureCount);
-    await page.locator('.atlas-image-source img').first().evaluate(img => img.decode());
-    await page.locator('.atlas-image-source').first().click();
-    assert.equal(await page.locator('.evidence-atlas[open]').count(), 0);
-    await page.locator('.mission-lightbox.is-open').waitFor();
-    await page.keyboard.press('Escape');
-    await page.locator('[data-private-atlas]').click();
-    await page.locator('[data-group="tables"]').click();
-    assert.equal(await page.locator('.atlas-detail table').count(), await page.locator('.mission-log-entry table').count());
-    await page.locator('.atlas-source-button').first().click();
-    assert.equal(await page.evaluate(() => document.activeElement.tagName), 'TABLE', 'table return did not transfer focus');
-    await page.locator('[data-private-atlas]').click();
-    await page.locator('[data-group="record"]').click();
-    await page.locator('.atlas-source-button').click();
-    assert.ok(await page.evaluate(() => document.activeElement.classList.contains('mission-log-entry')), 'record return did not transfer focus');
-    await page.locator('[data-private-atlas]').click();
-    await page.locator('[data-group="images"]').click();
-    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })));
-    assert.equal(await page.locator('.evidence-atlas[open]').count(), 0);
-    assert.equal(await page.locator('.evidence-atlas .atlas-source, .evidence-atlas img').count(), 0, 'private sources survive relock');
-    assert.equal(await page.locator('[data-private-atlas]').count(), 0);
-  }
   for (const theme of ['space', 'light']) {
     await page.goto(`${base}/research.html`, { waitUntil: 'networkidle' });
     await page.evaluate(theme => localStorage.setItem('mads-theme', theme), theme);
@@ -111,5 +78,5 @@ try {
   await page.keyboard.press('ArrowRight');
   assert.equal(await page.locator('html').getAttribute('data-polarising'), null, 'reduced motion enables polarisation');
   assert.deepEqual(errors, []);
-  console.log('Mineral interactions: FX gating, finite animation, public sources, source anchors, responsive atlas and reduced motion pass.' + (process.env.MISSION_TEST_PASSWORD ? ' Private figures, tables, image viewer and relock purge pass.' : ' Private unlock tests skipped: no test password.'));
+  console.log('Mineral interactions: FX gating, finite animation, public sources, source anchors, responsive atlas and reduced motion pass.');
 } finally { await browser.close(); }

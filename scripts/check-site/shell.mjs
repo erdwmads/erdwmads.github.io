@@ -33,30 +33,18 @@ export default async function checkShell({ root, assetsDir, fail, readDistPage }
       const ordinaryLinksMatch = homeNavHtml.match(/<div\b[^>]*class="[^"]*\bnav__links\b[^"]*"[^>]*>([\s\S]*?)<\/div>/i);
       if (!ordinaryLinksMatch) {
         fail("index.html: ordinary navigation links must be grouped inside nav__links");
-      } else if (/href="research-log\.html"[\s\S]*?>\s*Research Log\s*</i.test(ordinaryLinksMatch[1])) {
-        fail("index.html: Research Log must be separated from ordinary navigation links");
-      }
-      if (/\bnav-log-gate\b/i.test(homeNavHtml)) {
-        fail("index.html: Research Log gate must be outside the ordinary nav dock");
       }
       if (/\btheme-toggle\b/i.test(homeNavHtml)) {
         fail("index.html: theme toggle must be outside the ordinary nav dock");
       }
     }
-    if (!/<a\b(?=[^>]*href="research-log\.html")(?=[^>]*class="[^"]*\bnav-log-gate\b)[^>]*>[\s\S]*?Research Log[\s\S]*?Active Archive[\s\S]*?<\/a>/i.test(homeHeaderHtml)) {
-      fail("index.html: missing independent Research Log gate in the header");
+    // The Research Log gate left the header with the Research Log (owner, 2026-12-04).
+    if (/research-log\.html|research-graduation\.html|\bnav-log-gate\b/i.test(homeHeaderHtml)) {
+      fail("index.html: the header must not link to the retired Research Log");
     }
     if (!/<button\b(?=[^>]*class="[^"]*\btheme-toggle\b)[^>]*>/i.test(homeHeaderHtml)) {
       fail("index.html: missing theme toggle in the header actions");
     }
-  }
-
-  const researchLogHeader = readDistPage("research-log.html");
-  if (!/<body\b[^>]*class="[^"]*\bui-page-research-log\b/i.test(researchLogHeader)) {
-    fail("research-log.html: body must expose ui-page-research-log for page-specific design");
-  }
-  if (!/<a\b(?=[^>]*href="research-log\.html")(?=[^>]*class="[^"]*\bnav-log-gate\b)(?=[^>]*aria-current="page")[^>]*>/i.test(researchLogHeader)) {
-    fail("research-log.html: independent Research Log gate must show the active state");
   }
 
   const shellSource = readShell();
@@ -112,10 +100,10 @@ export default async function checkShell({ root, assetsDir, fail, readDistPage }
       if (!["", '"', "'"].some((quote) => bundle.includes(`url(${quote}../img/${name}${quote})`))) fail(`site.css: the page backdrop url("../img/${name}") is missing`);
     }
     // Each page's picture (2026-11-28, components/backdrop.css) is a luminance mask: every mask the bundle names exists
-    // (ten pictures at 1600 and 800 px), and none is ever a background image (a picture painted as one would be text's
+    // (eight pictures at 1600 and 800 px since the Research Log's two left on 2026-12-04), and none is ever a background image (a picture painted as one would be text's
     // ground and an LCP candidate).
     const masks = [...new Set([...bundle.matchAll(/url\(["']?\.\.\/img\/(backdrops\/[\w-]+-mask-\d+\.webp)["']?\)/g)].map((match) => match[1]))];
-    if (masks.length < 20) fail(`site.css: expected ten page pictures at two widths each, found ${masks.length} mask urls`);
+    if (masks.length < 16) fail(`site.css: expected eight page pictures at two widths each, found ${masks.length} mask urls`);
     for (const mask of masks) if (!fs.existsSync(path.join(assetsDir, "img", mask))) fail(`site.css: the page picture mask assets/img/${mask} is missing`);
     if (/background(?:-image)?\s*:[^;}]*(?:backdrops\/|asteroid-bennu)/.test(bundle)) fail("site.css: a page picture is used as a background image; each page draws its picture as a mask only");
   }
@@ -137,7 +125,7 @@ export default async function checkShell({ root, assetsDir, fail, readDistPage }
 
   const ambientSpace = fs.readFileSync(path.join(assetsDir, "js", "ambient-space.js"), "utf8");
   if (!ambientSpace.includes("mission-lightbox-open") || !fs.readFileSync(path.join(assetsDir, "js", "interface-2046.js"), "utf8").includes("mission-lightbox-open")) {
-    fail("ambient/interface scripts: Mission Log lightbox must pause background animation loops while open");
+    fail("ambient/interface scripts: the open image viewer (the photo wall's presentation, mission-lightbox-open) must pause background animation loops");
   }
   // Owner decision E103: phones run the lite field (no pebbles, built after load), never the full one.
   if (!ambientSpace.includes("MOBILE_AMBIENT_MEDIA") || !ambientSpace.includes("isMobileAmbientView") || !ambientSpace.includes("const pebbleCount = isMobileAmbient ? 0 : 20;") || !ambientSpace.includes('"ambient-space-layer is-lite"')) {

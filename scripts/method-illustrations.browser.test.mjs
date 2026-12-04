@@ -2,7 +2,7 @@
 // src/scripts/method-illustrations.js, components/method-figure.css; 2026-12-02):
 // - the Kikuchi pattern sits in the EBSD step and the reciprocal lattice in the single-grain XRD step, after the purpose
 //   and before the disclosure, each a named drawing with its museum caption "Illustration · not a measurement"; no other
-//   step and no compact pathway (Research Log) carries one;
+//   step carries one;
 // - out of view the pattern waits unseen; in view it plays once and rests with no animation left: the Kikuchi screen
 //   lights from the centre outward (the reveal grows, the zone axes appear in order of their distance), the lattice
 //   turns into place while its reflections register; hover and focus play it again without hiding the drawing; on
@@ -135,13 +135,6 @@ try {
     assert.equal(space.spotFill, space.accent, "Space fills the strong reflections");
     assert.notEqual(space.screen, "rgba(0, 0, 0, 0)", "Space lights the screen");
     assert.deepEqual(errors, []);
-    await context.close();
-  }
-
-  // Research Log carries the compact pathway, without illustrations.
-  {
-    const { context, page } = await open({ path: "research-log.html", reducedMotion: "reduce" });
-    assert.equal(await page.locator(".method-figure").count(), 0, "the compact pathway has no illustrations");
     await context.close();
   }
 

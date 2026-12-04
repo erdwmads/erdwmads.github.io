@@ -54,12 +54,6 @@ body::before {
   --bd-k: 1.5;
 }
 
-.ui-page-research-log {
-  --bd-mask: url("../img/backdrops/comet-neowise-mask-1600.webp");
-  --bd-at: 0 0;
-  --bd-k: 1.3;
-}
-
 .ui-page-paper-shelf {
   --bd-mask: url("../img/backdrops/trouvelot-orion-nebula-mask-1600.webp");
   --bd-at: 100% 0;
@@ -84,17 +78,6 @@ body::before {
 .ui-page-not-found {
   --bd-mask: url("../img/backdrops/dark-cloud-b68-mask-1600.webp");
   --bd-at: 0 0;
-}
-
-/* The protected Research Log (it also carries .ui-page-research-log): its picture while it is locked, none once the
-   archive is open, where the entries' own figures lead. */
-.ui-page-research-graduation {
-  --bd-mask: url("../img/backdrops/trouvelot-november-meteors-mask-1600.webp");
-  --bd-at: 100% 0;
-}
-
-html.research-unlocked .ui-page-research-graduation::before {
-  opacity: 0;
 }
 
 /* Soft navigation (legacy-navigation.js, 2026-11-28): the old page's picture, or Home's opening plate, moves onto one
@@ -215,10 +198,6 @@ html[data-home-opening="in"] body.ui-page-home::after {
     --bd-mask: url("../img/backdrops/cosmic-cliffs-mask-800.webp");
   }
 
-  .ui-page-research-log {
-    --bd-mask: url("../img/backdrops/comet-neowise-mask-800.webp");
-  }
-
   .ui-page-paper-shelf {
     --bd-mask: url("../img/backdrops/trouvelot-orion-nebula-mask-800.webp");
   }
@@ -237,10 +216,6 @@ html[data-home-opening="in"] body.ui-page-home::after {
 
   .ui-page-not-found {
     --bd-mask: url("../img/backdrops/dark-cloud-b68-mask-800.webp");
-  }
-
-  .ui-page-research-graduation {
-    --bd-mask: url("../img/backdrops/trouvelot-november-meteors-mask-800.webp");
   }
 }
 

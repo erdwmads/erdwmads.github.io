@@ -41,18 +41,12 @@ export const explore: readonly { number: string; title: string; href: string; de
   },
   {
     number: "03",
-    title: "Research Log",
-    href: "research-log.html",
-    detail: ["Chronological notes on my graduation research; the detailed Mission Log is protected."]
-  },
-  {
-    number: "04",
     title: "Paper Shelf",
     href: "paper-shelf.html",
     detail: ["A curated reading shelf on dolomite, carbonates, CI chondrites, Ryugu, Bennu and analytical methods."]
   },
   {
-    number: "05",
+    number: "04",
     title: "Photography",
     href: "photography.html",
     detail: ["Film-inspired photographs and visual notes made with ", { struck: "Hasselblad X2D" }, " Pentax 6×7."]

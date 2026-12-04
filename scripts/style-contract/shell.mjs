@@ -46,10 +46,6 @@ export const contract = [
     has: [rule(".nav", "position: relative"), rule(".obs-nav-beam", "position: absolute"), rule(".nav__links a::before", "--motion-fade: .1s")]
   },
   {
-    name: "the Research Log gate is a positioned box of its own",
-    has: [rule(".nav-log-gate", "position: relative")]
-  },
-  {
     name: "the theme toggle keeps one width in both themes and at every width (a text control, 2026-11-26: one minimum width for both labels)",
     has: [rule(/\.theme-toggle$/, "min-width: 6.75rem", "justify-content: center", { media: null })]
   },
@@ -93,14 +89,11 @@ export const contract = [
       rule(".ui-page-research", "--bd-mask: url(\"../img/asteroid-bennu-1280.webp\")", { media: null }),
       rule(".ui-page-ryugu-bennu", "--bd-mask: url(\"../img/backdrops/asteroid-ryugu-mask-1600.webp\")", { media: null }),
       rule(".ui-page-origins", "--bd-mask: url(\"../img/backdrops/cosmic-cliffs-mask-1600.webp\")", { media: null }),
-      rule(".ui-page-research-log", "--bd-mask: url(\"../img/backdrops/comet-neowise-mask-1600.webp\")", { media: null }),
       rule(".ui-page-paper-shelf", "--bd-mask: url(\"../img/backdrops/trouvelot-orion-nebula-mask-1600.webp\")", { media: null }),
       rule(".ui-page-cv", "--bd-mask: url(\"../img/backdrops/trouvelot-milky-way-mask-1600.webp\")", { media: null }),
       rule(".ui-page-photography", "--bd-mask: url(\"../img/backdrops/milky-way-panorama-mask-1600.webp\")", { media: null }),
       rule(".ui-page-contact", "--bd-mask: url(\"../img/backdrops/comet-pons-brooks-mask-1600.webp\")", { media: null }),
       rule(".ui-page-not-found", "--bd-mask: url(\"../img/backdrops/dark-cloud-b68-mask-1600.webp\")", { media: null }),
-      rule(".ui-page-research-graduation", "--bd-mask: url(\"../img/backdrops/trouvelot-november-meteors-mask-1600.webp\")", { media: null }),
-      rule("html.research-unlocked .ui-page-research-graduation::before", "opacity: 0", { media: null }),
       rule("body::before", "opacity: calc(var(--obs-far-opacity-phone) * var(--bd-k, 1))", "mask-position: 50% 0", { media: phoneMedia }),
       rule(".ui-page-home", "--bd-mask: url(\"../img/backdrops/comet-west-mask-800.webp\")", "--bd-k: 1.4", { media: phoneMedia }),
       rule(".ui-page-research", "--bd-mask: url(\"../img/asteroid-bennu-800.webp\")", { media: phoneMedia }),
@@ -166,7 +159,7 @@ export const contract = [
     ]
   },
   {
-    name: "the lightbox, atlas and presentation pause or hide the FX layers",
+    name: "the atlas and the presentation (with the image viewer's mission-lightbox-open) pause or hide the FX layers",
     has: [
       rule(/mission-lightbox-open\b.*\.ambient-space-layer > \*$/, "animation: none"),
       rule(/mission-lightbox-open\b.*\.ambient-space-layer\b/, "visibility: hidden"),
@@ -196,7 +189,7 @@ export const contract = [
     ]
   },
   {
-    name: "on phones the one effects panel lies in the navigation sheet as a flat ruled block, the FX switch beside its legend and the coordinates below (R3 amended, E136); docked, it carries the old glass band and glint without blur, as does the Research Log card (E097; since 2026-11-28 the band rises from nothing over 56 px and the glint, at its old .4 peak, fades out over 30 % at each end, so neither draws a hard top edge)",
+    name: "on phones the one effects panel lies in the navigation sheet as a flat ruled block, the FX switch beside its legend and the coordinates below (R3 amended, E136); docked, it carries the old glass band and glint without blur (E097; since 2026-11-28 the band rises from nothing over 56 px and the glint, at its old .4 peak, fades out over 30 % at each end, so neither draws a hard top edge)",
     has: [
       rule(".header-actions > .obs-fx-panel", "position: static", "display: grid", "border: 0", "background: var(--obs-fade-line) 0 0 / 100% 1px no-repeat", "box-shadow: none", { media: phoneMedia }),
       rule(".header-actions > .obs-fx-panel[hidden]", "display: none", { media: phoneMedia }),
@@ -206,14 +199,10 @@ export const contract = [
       // as the hairline under the legend.
       rule(".obs-fx-dock > .obs-fx-panel::before", "z-index: -1", "background: var(--obs-surface)", "mask-composite: intersect", { media: null }),
       rule(".obs-fx-dock > .obs-fx-panel::before", "background: var(--obs-glass-glint-soft) 50% 42px / calc(100% - 32px) 1px no-repeat, var(--obs-glass-rise), var(--obs-surface)", { media: "(forced-colors: none)" }),
-      // The lock card: band and glint on a layer under its text, as the old ::before; none in forced colours or print.
-      rule(".research-lock-card::after", "z-index: -1", "background: var(--obs-glass-glint-soft) 50% 18px / calc(100% - 40px) 1px no-repeat, var(--obs-glass-rise)", { media: null }),
       text("--obs-glass-glint-soft: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .4) 30% 70%, rgba(255, 255, 255, 0))"),
       text("--obs-glass-rise: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, .12) 56px"),
       text("--obs-glass-rise: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, .16) 56px"),
-      rule(".obs-fx-panel", "border: 0", "border-radius: 0", "background: none", { media: null }),
-      rule(".research-lock-card", "isolation: isolate", { media: null }),
-      rule(".research-lock-card::after", "display: none", { media: "(forced-colors: active), print" })
+      rule(".obs-fx-panel", "border: 0", "border-radius: 0", "background: none", { media: null })
     ],
     lacks: [rule(/\.research-coordinates$/, "display: none", { media: phoneMedia }), rule(/obs-fx-panel$/, "backdrop-filter"), rule(/obs-fx-panel$/, "border-radius: var(--radius-record)")]
   },
@@ -288,12 +277,11 @@ export const contract = [
     }
   },
   {
-    name: "a route under the pointer lights its orbit, planet and label in steel; Research Log routes circle the diagram with a dashed brass ring (E027, E028)",
+    name: "a route under the pointer lights its orbit, planet and label in steel (E027; the Research Log ring, E028, left with the Research Log on 2026-12-04)",
     has: [
       rule(".ui2046-system-orbit.is-route-active", "border-color: var(--obs-edge-cool)", "box-shadow: 0 0 12px var(--obs-glow), inset 0 0 8px var(--obs-glow)"),
       rule(".is-route-active .ui2046-planet", "box-shadow: 0 0 8px var(--obs-edge-cool), 0 0 20px var(--obs-glow)"),
-      rule(".is-route-active .ui2046-planet-label", "color: var(--obs-edge-cool)", "opacity: 1"),
-      rule(/data-orbit-route="research-log"\]\) \.ui2046-solar-system::after$/, "border: 1px dashed var(--obs-accent)", "box-shadow: 0 0 14px var(--obs-gold-glow)", "width: 48%", "height: 34%")
+      rule(".is-route-active .ui2046-planet-label", "color: var(--obs-edge-cool)", "opacity: 1")
     ]
   },
   {
@@ -431,37 +419,27 @@ export const contract = [
     lacks: [rule(".nav__links a:hover", "transform", { media: null }), rule(/^\.nav$/, "border"), rule(/^\.nav$/, "border-radius")]
   },
   {
-    name: "each header text cluster lies on a pool of the band's own ground on a layer of its own, feathered on every side, so the band's planets never pass behind the words; the gate's and the toggle's pool warms with brass under the pointer (2026-11-26)",
+    name: "each header text cluster lies on a pool of the band's own ground on a layer of its own, feathered on every side, so the band's planets never pass behind the words; the toggle's pool warms with brass under the pointer (2026-11-26)",
     has: [
       rule(".nav::before", "position: absolute", "z-index: -1", "background: var(--obs-band-pool)", "mask-composite: intersect", { media: "(min-width: 761px) and (forced-colors: none)" }),
-      rule(".nav-log-gate:focus-visible::after", "background: color-mix(in srgb, var(--obs-accent) 14%, var(--obs-band-pool))", { media: "(min-width: 761px) and (forced-colors: none)" }),
-      rule(".nav-log-gate:hover::after", "background: color-mix(in srgb, var(--obs-accent) 14%, var(--obs-band-pool))", { media: "(min-width: 761px) and (hover: hover) and (forced-colors: none)" })
+      rule(".theme-toggle:focus-visible::after", "background: color-mix(in srgb, var(--obs-accent) 14%, var(--obs-band-pool))", { media: "(min-width: 761px) and (forced-colors: none)" }),
+      rule(".theme-toggle:hover::after", "background: color-mix(in srgb, var(--obs-accent) 14%, var(--obs-band-pool))", { media: "(min-width: 761px) and (hover: hover) and (forced-colors: none)" })
     ]
   },
   {
-    name: "the gate sweeps a pale light across its words on hover and focus (clipped to the letters, 2026-11-26), so its ::before stays the edge ring; the gate and the toggle are text controls whose beam lights brass to steel (E003, E104)",
+    name: "the toggle is a text control whose beam lights brass to steel (E104; the gate's sweep, E003, left with the Research Log on 2026-12-04)",
     has: [
-      rule(".nav-log-gate:is(:hover, :focus-visible) .nav-log-gate__copy > strong", "background-clip: text", "color: transparent", "animation: gate-sweep 580ms ease both", { media: "(forced-colors: none)" }),
-      text("@keyframes gate-sweep"),
-      rule(".nav-log-gate", "border: 1px solid transparent", "border-bottom-color: var(--obs-control-border)", "border-radius: 0", { media: null }),
+      rule(".theme-toggle", "border: 1px solid transparent", "border-bottom-color: var(--obs-control-border)", "border-radius: 0", { media: null }),
       // The lit beam (brass to steel) and the warm pool, as registered colours that fade (2026-11-29).
       rule(".theme-toggle", "background: linear-gradient(90deg, var(--hl-a), var(--hl-b)) 0 100% / 100% 1px no-repeat border-box, radial-gradient(closest-side, var(--hl-pool), transparent), radial-gradient(closest-side, var(--hl-rest), transparent)", { media: null }),
       rule(".theme-toggle:focus-visible", "--hl-a: var(--obs-accent)", "--hl-b: var(--obs-edge-cool)", "--hl-pool: var(--obs-pool-warm)", { media: "(forced-colors: none)" }),
-      rule(".theme-toggle:hover", "--hl-a: var(--obs-accent)", "--hl-b: var(--obs-edge-cool)", "--hl-pool: var(--obs-pool-warm)", { media: "(hover: hover) and (forced-colors: none)" }),
-      rule('.nav-log-gate[aria-current="page"]', "border-bottom-color: var(--obs-accent)", "box-shadow: inset 0 -1px var(--obs-accent)", { media: null })
+      rule(".theme-toggle:hover", "--hl-a: var(--obs-accent)", "--hl-b: var(--obs-edge-cool)", "--hl-pool: var(--obs-pool-warm)", { media: "(hover: hover) and (forced-colors: none)" })
     ],
-    lacks: [rule(".nav-log-gate::before", "content"), rule(".nav-log-gate", "animation", { media: null })],
-    check(_source, { read }) {
-      // Every stop of the sweep keeps the words legible: white on the dark band, brass on paper.
-      const tokens = read("src/styles/folio/00-tokens.css");
-      assert.match(tokens, /--obs-sweep-text: #fff;/);
-      assert.match(tokens, /--obs-sweep-text: #765725;/);
-    }
+    lacks: [rule(".theme-toggle::before", "content"), rule(".theme-toggle", "animation", { media: null })]
   },
   {
-    name: "the gate signal, the navigation beam and the header carry the old glows; the band keeps the steel line (E004, E005, E007)",
+    name: "the navigation beam and the header carry the old glows; the band keeps the steel line (E005, E007; the gate signal, E004, left with the Research Log on 2026-12-04)",
     has: [
-      rule(".nav-log-gate__signal", "box-shadow: 0 0 7px var(--obs-gold-glow)"),
       rule(".obs-nav-beam", "box-shadow: 0 0 9px var(--obs-gold-glow), 0 0 3px var(--obs-accent)"),
       rule(".site-header", "box-shadow: 0 1px 18px var(--obs-glow), inset 0 -1px var(--obs-header-line)", { media: null }),
       rule(".site-header", "box-shadow: none", { media: floatMedia }),
@@ -588,7 +566,7 @@ export const contract = [
     }
   },
   {
-    name: "the reading column lies on the lab's lifted sheet with feathered sides (no border, corner or drop shadow), which reaches full strength 440 px down, 280 px on phones, 380 px on the Research Log (E020, 2026-11-26): main's background draws the middle with its rise, ::before the feathered edges over the rise (the only masked part), ::after the edges below it, so no page-tall layer is masked and the shade under the edges never lies on an ancestor of the text",
+    name: "the reading column lies on the lab's lifted sheet with feathered sides (no border, corner or drop shadow), which reaches full strength 440 px down, 280 px on phones (E020, 2026-11-26): main's background draws the middle with its rise, ::before the feathered edges over the rise (the only masked part), ::after the edges below it, so no page-tall layer is masked and the shade under the edges never lies on an ancestor of the text",
     has: [
       rule(/^:where\(main\)$/, "--sheet-colour: var(--obs-sheet)", "background: linear-gradient(180deg, transparent, var(--sheet-colour) var(--sheet-rise)) 50% 0 / max(0px, calc(min(100%, calc(2 * var(--sheet-half))) - 2 * var(--sheet-fade))) 100% no-repeat", { media: null }),
       rule(/^:where\(main\)::before$/, "position: absolute", "z-index: -1", "left: max(0px, calc(50% - var(--sheet-half)))", "right: max(0px, calc(50% - var(--sheet-half)))", "background: var(--sheet-edges)", "pointer-events: none", { media: null }),
@@ -596,7 +574,6 @@ export const contract = [
       rule(/^:where\(main\)::after$/, "position: absolute", "top: var(--sheet-rise)", "bottom: 0", "background: var(--sheet-edges)", { media: null }),
       rule(/^:where\(main\)$/, "background-size: 100% 100%", { media: phoneMedia }),
       rule(/^:where\(main\)::after$/, "display: none", { media: phoneMedia }),
-      rule(".ui-page-research-log .research-log-main", "--sheet-rise: 380px"),
       rule(/^:where\(main\)::before$/, "mask-composite: add, intersect, add", { media: "(min-width: 1600px)" })
     ],
     lacks: [rule(/^:where\(main\)$/, "border-radius"), rule(/^:where\(main\)$/, "box-shadow"), rule(/^:where\(main\)::(before|after)$/, "border-radius"), rule(/^:where\(main\)::(before|after)$/, "box-shadow"), rule(/^:where\(main\)::after$/, "mask-image", { media: null })],
@@ -636,7 +613,6 @@ export const contract = [
     has: [
       rule(".ui-page-home", "--bd-s: max(100vw / 1600, 100vh / 1000)", "--bd-at: calc(min(max(0px, 50vw - var(--sheet-half)) + var(--sheet-fade) * .4, max(var(--page-pad), 50vw - var(--page-max) / 2) - 60 * var(--bd-s)) - 260 * var(--bd-s)) 100%", "--bd-k: 1.6", { media: null }),
       rule(".ui-page-ryugu-bennu", "--bd-at: 100% 0"),
-      rule(".ui-page-research-log", "--bd-at: 0 0"),
       rule(".ui-page-contact", "--bd-at: 100% 0"),
       rule(":root", "--obs-far-opacity: .34", { media: "(min-width: 1800px)" })
     ]

@@ -42,8 +42,8 @@ const marks = [
           <li><span class="research-subquestions__key tabular">Q{index + 1}</span><h3>{item.title}</h3><p>{item.text}</p></li>
         ))}
       </ol>
-      <div class="research-record-links cluster"><a class="button" href="research-log.html">Research Log</a><button class="button secondary atlas-launch" type="button" data-public-atlas><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98m-.01-10.98-6.82 3.98"/></svg>Research atlas</button></div>
-      <p class="research-record-note">Detailed experimental records are in the protected Research Log archive. The research atlas is a short quick view of the material, the questions, the methods and the public sources.</p>
+      <div class="research-record-links cluster"><button class="button secondary atlas-launch" type="button" data-public-atlas><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98m-.01-10.98-6.82 3.98"/></svg>Research atlas</button></div>
+      <p class="research-record-note">The research atlas is a short quick view of the material, the questions, the methods and the public sources. This project's laboratory records are unpublished and are not part of this website.</p>
       {/* Version 1's framed Project scope panel: beside the question from 761 px (pages/research.css), after the record
           note on phones, as version 1 read. */}
       <aside class="research-scope panel in-notes" aria-label="Project scope">
@@ -63,7 +63,7 @@ const marks = [
 
     <Section id="research-methods-title" number="02" kicker="The Analytical Pathway" title="From observation to interpretation" class="research-pathway">
       <p>The project connects texture, chemistry and crystal structure. Each step contributes a different part of the mineral record; open a step to see what it can answer and what it cannot establish.</p>
-      <AnalyticalPathway variant="full" />
+      <AnalyticalPathway />
       <div class="marks-key framed" role="group" aria-labelledby="marks-key-title">
         <p class="kicker" id="marks-key-title">How to read the marks</p>
         <p class="marks-key__note">Circles show the status of a pathway step; squares show the kind of evidence beside a figure or scene.</p>

@@ -94,19 +94,11 @@ export const navItems = [
   { href: "contact.html", label: "Contact", key: "contact", group: "personal" }
 ] as const;
 
-export const researchLogGate = {
-  href: "research-log.html",
-  label: "Research Log",
-  status: "Active Archive",
-  key: "research-log"
-} as const;
-
 export const contentPages = [
   { href: "index.html", title: "Home", key: "home" },
   { href: "research.html", title: "Research", key: "research" },
   { href: "ryugu-bennu.html", title: "Returned samples", key: "ryugu-bennu" },
   { href: "origins-study.html", title: "Origins", key: "origins" },
-  { href: "research-log.html", title: "Research Log", key: "research-log" },
   { href: "paper-shelf.html", title: "Paper Shelf", key: "paper-shelf" },
   { href: "cv.html", title: "CV", key: "cv" },
   { href: "photography.html", title: "Photography", key: "photography" },
@@ -159,14 +151,11 @@ export const stylesheets = [
   "src/styles/folio/components/origins.css",
   "src/styles/folio/components/accretion.css",
   "src/styles/folio/components/presentation.css",
-  "src/styles/folio/components/lightbox.css",
   "src/styles/folio/components/atlas.css",
-  "src/styles/folio/components/mission-log.css",
   "src/styles/folio/components/surface-light.css",
   "src/styles/folio/pages/home.css",
   "src/styles/folio/pages/home-opening.css",
   "src/styles/folio/pages/research.css",
-  "src/styles/folio/pages/research-log.css",
   "src/styles/folio/pages/ryugu-bennu.css",
   "src/styles/folio/pages/origins.css",
   "src/styles/folio/pages/paper-shelf.css",
@@ -174,7 +163,6 @@ export const stylesheets = [
   "src/styles/folio/pages/cv.css",
   "src/styles/folio/pages/contact.css",
   "src/styles/folio/pages/not-found.css",
-  "src/styles/folio/pages/graduation.css",
   "src/styles/folio/states/overlays.css",
   "src/styles/folio/states/motion.css",
   "src/styles/folio/states/contrast.css",
@@ -222,14 +210,7 @@ const pageScripts: Record<string, ScriptSpec[]> = {
   cv: [{ file: "cv.js", defer: true }],
   // The Home opening (2026-11-28): the path's set-ins and the band hold-back without scroll-driven animations.
   home: [{ file: "home-path.js", defer: true }],
-  "paper-shelf": [{ file: "paper-shelf.js", defer: true }],
-  // Password-gated public page; keep it out of sitemap contentPages.
-  "research-graduation": [
-    { file: "research-passkey.js", defer: true },
-    { file: "research-lock.js", defer: true },
-    { file: "mission-index.js", defer: true },
-    { file: "mission-lightbox.js", defer: true }
-  ]
+  "paper-shelf": [{ file: "paper-shelf.js", defer: true }]
 };
 
 function renderScript(spec: ScriptSpec, pageScoped = false) {

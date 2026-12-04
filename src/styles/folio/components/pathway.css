@@ -1,13 +1,11 @@
-/* @owner WP3 · @budget 9KB · @important 0 · Analytical Pathway, full and compact, in version 1's columns as exhibits, and its key */
+/* @owner WP3 · @budget 9KB · @important 0 · Analytical Pathway, in version 1's columns as exhibits, and its key */
 /* Version 1's Analytical Pathway (owner, 2026-11-25: "Can you merge 1 and 3?"), in the lab site's language
    (2026-11-26): the steps keep version 1's columns as exhibits on the sheet (components/frames.css: no frame, gutter or
    face; each opens under a fading start line, and under a pointer the line lights brass to steel over the record
    glow). Full (Research): three a row down to 761 px, two on phones, one under 441 px; a lone last step spans its row.
    A step carries its gold number and its status as small text on one line, the title, the purpose and, at its foot
-   behind a fading line, the disclosure with the old turning chevron (E040). Compact (Research Log, graduation page):
-   seven a row from 1200 px, four from 761 px (the last step takes the empty cells), two on phones, and under 441 px one
-   row per step: number, title and status on one line, as version 1 set it. The status note above is a sentence after
-   the kicker's bead. */
+   behind a fading line, the disclosure with the old turning chevron (E040). The status note above is a sentence after
+   the kicker's bead. (The compact strip left with the Research Log, 2026-12-04.) */
 .pathway-status-note {
   justify-self: start;
   width: fit-content;
@@ -32,11 +30,6 @@
 .analytical-pathway {
   --card-columns: 3;
   --card-columns-tablet: 3;
-}
-
-.analytical-pathway--compact {
-  --card-columns: 7;
-  --card-columns-tablet: 4;
 }
 
 .folio > .analytical-pathway {
@@ -170,35 +163,6 @@
   max-width: 82ch;
 }
 
-.analytical-pathway--compact > li {
-  padding: 14px 0 6px;
-}
-
-.analytical-pathway--compact h3 {
-  margin: 0;
-  font-size: .9375rem;
-  line-height: 1.4;
-}
-
-@media (min-width: 761px) {
-  .analytical-pathway--compact .pathway-item-head {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--ed-space-2);
-  }
-}
-
-@media (min-width: 761px) and (max-width: 1199px) {
-  .analytical-pathway--compact .pathway-item-head {
-    flex-direction: row;
-    align-items: center;
-  }
-
-  .analytical-pathway--compact > li:last-child:nth-child(4n+3) {
-    grid-column: span 2;
-  }
-}
-
 @media (max-width: 760px) {
   .analytical-pathway.card-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -215,40 +179,11 @@
   .analytical-pathway > li:last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
-
-  /* The compact strip keeps version 1's density on phones: its rows meet, each under its own start line. */
-  .analytical-pathway--compact.card-grid {
-    row-gap: 0;
-  }
 }
 
 @media (max-width: 440px) {
   .analytical-pathway.card-grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .analytical-pathway--compact > li {
-    display: grid;
-    grid-template-columns: 26px minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--ed-space-2);
-    padding: 12px 0;
-  }
-
-  .analytical-pathway--compact .pathway-item-head {
-    display: contents;
-  }
-
-  .analytical-pathway--compact .research-step-number {
-    grid-area: 1 / 1;
-  }
-
-  .analytical-pathway--compact h3 {
-    grid-area: 1 / 2;
-  }
-
-  .analytical-pathway--compact .pathway-chip {
-    grid-area: 1 / 3;
   }
 }
 

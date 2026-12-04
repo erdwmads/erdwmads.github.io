@@ -52,20 +52,6 @@ Placement: the original (auto-oriented) is scaled to a width in canvas pixels; o
 - `cosmic-cliffs-mask-800.webp` (phones): 800 × 1600 px, 17.1 KB, WebP quality 46. The original at 1500 px wide (scale 0.10292), its point (0.620, 0.420) at canvas (400, 420); crop 0.000, 0.030, 1.000, 1.000 of the original (x0, y0, x1, y1), drawn in canvas x 0–800, y 81–924, feather 100 px. Toning: greyscale, black point at the 45.0th and white point at the 99.70th percentile of the crop (levels 84 and 203), power 1.5; point light kept at 30 % above a 9 px median (the diffuse light).
 - Embedded metadata: EXIF Artist (credit), Copyright (licence) and ImageDescription (changes).
 
-## comet-neowise-mask-1600.webp, comet-neowise-mask-800.webp
-
-- Subject: Comet NEOWISE on 14 July 2020 (aligned to comet) (candidate C04).
-- Used on: Research Log (research-log.html): the page backdrop, the head at the left edge of the window and the tails rising behind the opening.
-- Source page: https://commons.wikimedia.org/wiki/File:Comet_2020_F3_(NEOWISE)_on_Jul_14_2020_aligned_to_comet.jpg
-- Download: https://upload.wikimedia.org/wikipedia/commons/9/92/Comet_2020_F3_%28NEOWISE%29_on_Jul_14_2020_aligned_to_comet.jpg
-- Credit: SimgDe (simg.de), via Wikimedia Commons.
-- Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Share-alike: these derived files are released under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); the repository licence does not cover them.
-- Original: 2900x2000 px, 5,563,341 bytes, SHA-256 2f926e4b18dcad01025148a68ef5a23a8d5ede4919f62087773c1c5250ebd64f. Kept outside the repository.
-- Changes: toned to a greyscale light mask, star trails dimmed against the tails; this version CC BY-SA 4.0.
-- `comet-neowise-mask-1600.webp` (windows wider than 760 px): 1600 × 1000 px, 16.0 KB, WebP quality 42. The original at 1900 px wide (scale 0.65517), its point (0.035, 0.970) at canvas (56, 667); crop 0.000, 0.000, 1.000, 1.000 of the original (x0, y0, x1, y1), drawn in canvas x 0–1600, y 0–706, feather 60 px. Toning: greyscale, black point at the 55.0th and white point at the 99.00th percentile of the crop (levels 44 and 194), power 0.95; point light kept at 20 % above a 9 px median (the diffuse light).
-- `comet-neowise-mask-800.webp` (phones): 800 × 1600 px, 13.3 KB, WebP quality 46. The original at 1300 px wide (scale 0.44828), its point (0.035, 0.970) at canvas (40, 860); crop 0.000, 0.000, 1.000, 1.000 of the original (x0, y0, x1, y1), drawn in canvas x 0–800, y 0–887, feather 50 px. Toning: greyscale, black point at the 55.0th and white point at the 99.00th percentile of the crop (levels 34 and 176), power 0.95; point light kept at 20 % above a 9 px median (the diffuse light).
-- Embedded metadata: EXIF Artist (credit), Copyright (licence) and ImageDescription (changes).
-
 ## trouvelot-orion-nebula-mask-1600.webp, trouvelot-orion-nebula-mask-800.webp
 
 - Subject: E. L. Trouvelot, The Great Nebula in Orion (Plate XV, published 1881–82) (candidate H03).
@@ -139,23 +125,10 @@ Placement: the original (auto-oriented) is scaled to a width in canvas pixels; o
 - `dark-cloud-b68-mask-800.webp` (phones): 800 × 1600 px, 28.8 KB, WebP quality 46. The original at 1500 px wide (scale 0.76726), its point (0.450, 0.430) at canvas (400, 420); crop 0.000, 0.000, 1.000, 1.000 of the original (x0, y0, x1, y1), drawn in canvas x 0–800, y 0–1274, feather 60 px. Toning: greyscale, black point at the 93.0th and white point at the 99.90th percentile of the crop (levels 60 and 255), power 1.4.
 - Embedded metadata: EXIF Artist (credit), Copyright (licence) and ImageDescription (changes).
 
-## trouvelot-november-meteors-mask-1600.webp, trouvelot-november-meteors-mask-800.webp
-
-- Subject: E. L. Trouvelot, The November Meteors (Plate XII, published 1881–82) (candidate H04).
-- Used on: The protected Research Log (research-graduation.html), while it is locked: the page backdrop, the radiant at the top right of the window.
-- Source page: https://commons.wikimedia.org/wiki/File:Trouvelot-_The_November_meteors._-_1868.jpg
-- Download: https://upload.wikimedia.org/wikipedia/commons/b/bf/Trouvelot-_The_November_meteors._-_1868.jpg
-- Credit: E. L. Trouvelot; from The New York Public Library, via Wikimedia Commons.
-- Licence: public domain.
-- Original: 7038x9276 px, 14,684,369 bytes, SHA-256 19211c32d5fcd76e056530c3a2f4d49476b6a80f39cb7e6d399fef2b9e00db6f. Kept outside the repository.
-- Changes: cropped inside the printed margin and above the landscape, toned to a greyscale light mask.
-- `trouvelot-november-meteors-mask-1600.webp` (windows wider than 760 px): 1600 × 1000 px, 21.9 KB, WebP quality 42. The original at 1700 px wide (scale 0.24155), its point (0.800, 0.100) at canvas (1450, 60); crop 0.065, 0.065, 0.925, 0.720 of the original (x0, y0, x1, y1), drawn in canvas x 201–1600, y 0–1000, feather 120 px. Toning: greyscale, black point at the 55.0th and white point at the 99.80th percentile of the crop (levels 36 and 154), power 1.3.
-- `trouvelot-november-meteors-mask-800.webp` (phones): 800 × 1600 px, 15.6 KB, WebP quality 46. The original at 1300 px wide (scale 0.18471), its point (0.800, 0.100) at canvas (700, 40); crop 0.065, 0.065, 0.925, 0.720 of the original (x0, y0, x1, y1), drawn in canvas x 0–800, y 0–1102, feather 90 px. Toning: greyscale, black point at the 55.0th and white point at the 99.80th percentile of the crop (levels 40 and 175), power 1.3.
-- Embedded metadata: EXIF Artist (credit), Copyright (licence) and ImageDescription (changes).
-- Note: A drawing, not data. Public domain (PD-Art, PD-old-100); the credit is a courtesy.
-
 ## Retired
 
 The far plates of 2026-11-27 (`comet-mcnaught-mask-1920/1280`, `comet-neowise-mask-1920/1280`, `comet-pons-brooks-mask-1920/1280`, `trouvelot-milky-way-mask-1920/1280` and `comet-tsuchinshan-atlas-iss-mask-1920/1280`) were removed on 2026-11-28: each page now carries one backdrop. McNaught, NEOWISE, 12P/Pons-Brooks and Trouvelot’s Milky Way were merged into their pages’ backdrops above. Comet Tsuchinshan-ATLAS from the ISS (NASA, public domain) left the Ryugu & Bennu page, where it would have been a second far picture beside Ryugu, and is no longer published.
 
 Home’s first backdrop of 2026-11-28, `comet-mcnaught-mask-1600` and `-800` (Comet McNaught as the opening’s after-image), was retired the same day: Comet West took Home’s far plane (owner, 2026-11-28), so Home shows two comets, and Comet McNaught prints only the opening (`public/assets/img/opening/`).
+
+The Research Log’s two backdrops, `comet-neowise-mask-1600` and `-800` (Comet NEOWISE, candidate C04) and `trouvelot-november-meteors-mask-1600` and `-800` (Trouvelot’s November Meteors, candidate H04), and its two share cards were removed on 2026-12-04, when the owner took the Research Log off the site (its old addresses redirect to Research). The two originals left `scripts/lib/imagery-jobs.mjs`; git history keeps their parameters.

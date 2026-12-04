@@ -34,10 +34,10 @@ try {
     await context.close();
   }
 
-  // 2. Research Log -> the Analytical Pathway on Research: the focus is on that section's heading, and Tab goes on from it.
+  // 2. Paper Shelf -> the Analytical Pathway on Research: the focus is on that section's heading, and Tab goes on from it.
   {
     const { context, page } = await open();
-    await page.goto(`${base}/research-log.html`, { waitUntil: 'load' });
+    await page.goto(`${base}/paper-shelf.html`, { waitUntil: 'load' });
     const link = page.locator('main a[href="research.html#research-methods-title"]').first();
     await link.focus();
     const arrived = softNav(page);
@@ -55,15 +55,16 @@ try {
     await context.close();
   }
 
-  // 3. Robots and structured data follow the page: Home -> Research Log -> the protected page -> CV.
+  // 3. Robots and structured data follow the page: Home -> Research -> CV. No page opened in place is noindex since the
+  //    Research Log left (2026-12-04), so Research is given one here to show that CV does not inherit it.
   {
     const { context, page } = await open();
     await page.goto(`${base}/index.html`, { waitUntil: 'load' });
     const head = () => page.evaluate(() => ({ robots: document.head.querySelector('meta[name="robots"]')?.content || null, ld: document.head.querySelectorAll('script[type="application/ld+json"]').length }));
     assert.equal((await head()).ld, 1, 'Home carries its structured data');
-    let step = softNav(page); await page.locator('.site-header a[href="research-log.html"]').first().click(); await step;
-    step = softNav(page); await page.locator('main a[href="research-graduation.html"]').first().click(); await step;
-    assert.deepEqual(await head(), { robots: 'noindex, nofollow', ld: 0 }, 'the protected page has its noindex and not Home\'s structured data');
+    let step = softNav(page); await page.locator('.site-header a[href="research.html"]').first().click(); await step;
+    assert.deepEqual(await head(), { robots: null, ld: 0 }, 'Research does not keep Home\'s structured data');
+    await page.evaluate(() => document.head.append(Object.assign(document.createElement('meta'), { name: 'robots', content: 'noindex, nofollow' })));
     step = softNav(page); await page.locator('.site-header a[href="cv.html"]').click(); await step;
     assert.deepEqual(await head(), { robots: null, ld: 0 }, 'CV does not inherit the noindex');
     await context.close();

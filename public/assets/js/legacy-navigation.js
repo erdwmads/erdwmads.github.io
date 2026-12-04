@@ -8,8 +8,6 @@
     "research.html",
     "ryugu-bennu.html",
     "origins-study.html",
-    "research-log.html",
-    "research-graduation.html",
     "paper-shelf.html",
     "cv.html",
     "photography.html",
@@ -225,8 +223,8 @@
   }
 
   function setCurrentNav(nextDoc) {
-    const nextLinks = Array.from(nextDoc.querySelectorAll(".nav a, .nav-log-gate"));
-    document.querySelectorAll(".nav a, .nav-log-gate").forEach((link) => {
+    const nextLinks = Array.from(nextDoc.querySelectorAll(".nav a"));
+    document.querySelectorAll(".nav a").forEach((link) => {
       const next = nextLinks.find((item) => item.getAttribute("href") === link.getAttribute("href"));
       const current = next && next.getAttribute("aria-current");
       if (current) {

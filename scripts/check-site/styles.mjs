@@ -13,7 +13,7 @@ import { abs, bundleDist, folioStylesDir, readShell, shell } from "../lib/site-p
 // looking for mojibake in content declarations.
 const decodeCssEscapes = (text) => text.replace(/\\([0-9a-fA-F]{1,6})\s?/g, (_, hex) => String.fromCodePoint(parseInt(hex, 16)));
 
-export default async function checkStyles({ root, distDir, publicDir, fail, readDistPage, collectFiles }) {
+export default async function checkStyles({ root, distDir, publicDir, redirectStubs, fail, readDistPage, collectFiles }) {
   const relative = (file) => path.relative(root, file).replace(/\\/g, "/");
   const stylesheets = bundleSources().map(({ file }) => file);
   if (!stylesheets.length) fail("site.ts: the stylesheets manifest is empty or unreadable");
@@ -59,7 +59,7 @@ export default async function checkStyles({ root, distDir, publicDir, fail, read
   }
   const astroStylesheets = fs.existsSync(path.join(distDir, "_astro")) ? fs.readdirSync(path.join(distDir, "_astro")).filter((name) => name.endsWith(".css")) : [];
   if (astroStylesheets.length) fail(`_astro: ${astroStylesheets.join(", ")} is a second stylesheet; fold it into the bundle (${folioStylesDir})`);
-  for (const file of fs.readdirSync(distDir).filter((name) => name.endsWith(".html") && name !== "sample-cabinet.html")) {
+  for (const file of fs.readdirSync(distDir).filter((name) => name.endsWith(".html") && !redirectStubs.includes(name))) {
     const html = readDistPage(file);
     const links = html.match(/<link\b[^>]*rel="stylesheet"[^>]*>/g) || [];
     // The 404 page answers at any depth, so it names its files from the root (src/lib/rooted.ts).
@@ -153,7 +153,7 @@ export default async function checkStyles({ root, distDir, publicDir, fail, read
     if (pictures.has(key) && pictures.get(key) !== `url(../img/backdrops/${file}.webp)`) fail(`assets/css/site.css: Home's far-plane picture must be Comet West (${file}.webp), found ${pictures.get(key)}`);
   }
   if ([...pictures.values()].some((value) => value.includes("comet-mcnaught-mask"))) fail("assets/css/site.css: the retired McNaught backdrop mask is still named");
-  for (const page of ["home", "research", "ryugu-bennu", "origins", "research-log", "paper-shelf", "cv", "photography", "contact", "not-found", "research-graduation"]) {
+  for (const page of ["home", "research", "ryugu-bennu", "origins", "paper-shelf", "cv", "photography", "contact", "not-found"]) {
     if (!pictures.has(`.ui-page-${page}`)) fail(`assets/css/site.css: .ui-page-${page} names no page picture (--bd-mask, components/backdrop.css)`);
     if (!pictures.has(`.ui-page-${page}@media(max-width:760px)`)) fail(`assets/css/site.css: .ui-page-${page} names no phone picture (--bd-mask in @media (max-width: 760px))`);
   }

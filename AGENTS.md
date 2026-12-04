@@ -27,7 +27,7 @@ Codex and Claude Code work in the same checkout, on `main`, on the same computer
 
 - **One active editor.** Before writing files, claim the work in the Now block of the log: active editor, baseline SHA, goal, reserved files. When done, release it (active editor: none) and say what you leave uncommitted.
 - **Reserved and uncommitted files are off limits.** Never edit, format, revert, stage or delete files another agent has reserved or left uncommitted. If that becomes necessary, ask the owner first and write it in the log.
-- **Read-only work** (review, acceptance checks) needs no claim, but record that it ran. While another agent is active or verifying, do not run commands that write into the checkout: the build into `dist/`, image derivation, the Mission Log publisher, `--write` modes, baseline rewrites. Build your own copy in a separate worktree or temporary folder instead, unless the owner agrees.
+- **Read-only work** (review, acceptance checks) needs no claim, but record that it ran. While another agent is active or verifying, do not run commands that write into the checkout: the build into `dist/`, image derivation, `--write` modes, baseline rewrites. Build your own copy in a separate worktree or temporary folder instead, unless the owner agrees.
 - **Never** `git reset --hard`, `git clean`, `git stash`, `git checkout -- <file>`, switch branches, rebase or force push in this checkout.
 - **Stage explicit paths only:** `git add -- <path> ...`. Never `git add .`, `-A` or `-u`.
 - **Never stage the owner's local files:** `CLAUDE.md`, `AGENTS.local.md`, `docs/design-study/` and `.claude/` (all ignored by git), and the untracked plans in `docs/superpowers/plans/`. Never delete `.claude/launch.json` or `desktop.ini`.
@@ -55,11 +55,10 @@ Codex and Claude Code work in the same checkout, on `main`, on the same computer
 
 ## 5. Public repository and privacy
 
-- Never commit: the private Mission Log JSON, the passphrase, passkey data, decrypted entries, unpublished research data or figures, instrument originals, email addresses, tokens, `AGENTS.local.md` or `CLAUDE.md` (both ignored by git).
-- Add no new absolute local paths to committed files; they go in `AGENTS.local.md`. The older paths to the private Mission Log source and the image backup folder (in some docs, in the publisher's default and in the generated image inventory) stay: they hold no secret, and git history keeps them anyway (owner decision, 2026-11-30).
-- Mission Log entry text is encrypted (`public/assets/data/mission-log.enc.json`). Mission Log images are ordinary public files: adding one publishes it (accepted by the owner on 2026-09-21; see `docs/content-workflow.md`).
-- Never recreate a plaintext Mission Log route under `src`, `public` or `dist`.
-- The owner types the passphrase into `scripts/publish-mission-log.ps1` at its hidden prompt. It never goes into a file, argument, log, commit or prompt.
+- Never commit: unpublished research data or figures (the Mission Log's private JSON and its original images among them), instrument originals, passphrases, email addresses, tokens, `AGENTS.local.md` or `CLAUDE.md` (both ignored by git).
+- Add no new absolute local paths to committed files; they go in `AGENTS.local.md`. The older paths to the private Mission Log source and its image backups left the current docs and scripts with the Research Log on 2026-12-04; the old tracked plans in `docs/superpowers/plans/` and git history keep them, and they hold no secret.
+- **The Research Log is retired** (owner, 2026-12-04, "確定移除"). The Mission Log is no longer published: its entries and images are unpublished research data, kept offline with the thesis work (`AGENTS.local.md`), and new entries go there, not to the site. Never put a Mission Log entry, image, payload or route back under `src`, `public` or `dist`, plaintext or encrypted, and never paste log text or images anywhere public. `check-site` fails if one appears, and keeps `research-log.html` and `research-graduation.html` as noindex redirects to Research.
+- Any image added under `public/` is published.
 - The site's name is I. Mads Lieu. `check-site` fails on retired spellings of the name in `README.md`, `docs/`, `src/` and `public/`, and on the contact address written out in full; the address appears only in its obfuscated form on Contact and CV.
 - `check-site` also fails if a folder named `_local` exists at the root or if a document mentions it (a retired local Mission Log build). Machine-local notes belong in `AGENTS.local.md`.
 
@@ -70,8 +69,8 @@ Codex and Claude Code work in the same checkout, on `main`, on the same computer
 - **Gold stays**: labels, captions, kickers and the chosen state keep the accent.
 - **Version 1's layouts and density** stay (the fusion of 2026-11-25).
 - **Light and Space are two designs**, not an inversion. Check both after every visual change.
-- **Preserved concepts**: Mission Log, Mission Index, SOL, Current Focus, Analytical Pathway, Interface 2046, Astromineralogy, Orgueil CI1 chondrite, Dolomite in Orgueil CI1.
-- Keep the early theme preload, the FX default recorded in `docs/ui-invariants.md` (Ambient FX; only the owner changes it), reduced-motion behaviour and the mobile Mission Log (inline figures with visible captions; the desktop lightbox may stay).
+- **Preserved concepts**: Current Focus, Analytical Pathway, Interface 2046, Astromineralogy, Orgueil CI1 chondrite, Dolomite in Orgueil CI1. (Mission Log, Mission Index and SOL left the site with the Research Log on 2026-12-04.)
+- Keep the early theme preload, the FX default recorded in `docs/ui-invariants.md` (Ambient FX; only the owner changes it) and reduced-motion behaviour.
 
 The full record is `docs/ui-invariants.md`; the stylesheet rules are in `src/styles/folio/README.md`.
 
@@ -97,10 +96,8 @@ The main research question is "What controlled dolomite formation in the Orgueil
 | `research.astro` | Research question, sub-questions, Analytical Pathway, comparison table |
 | `ryugu-bennu.astro` | Comparison materials: sample-return missions, planetary field guide, published microscopy |
 | `origins-study.astro` | Origins study (four chapters, 3-D) |
-| `research-log.astro` | Public front door of the Research Log |
-| `research-graduation.astro` | Protected Mission Log behind the password and passkey gate (noindex) |
 | `paper-shelf.astro`, `photography.astro`, `cv.astro`, `contact.astro`, `404.astro` | Collections and archive pages |
-| `sample-cabinet.astro` | noindex redirect stub for old links |
+| `sample-cabinet.astro`, `research-log.astro`, `research-graduation.astro` | noindex redirect stubs to Research for old links (the Research Log pages since 2026-12-04) |
 | `assets/css/site.css.ts`, `sitemap.xml.ts` | Generated stylesheet bundle and sitemap |
 
 ### Data (edit these rather than the pages)
@@ -113,9 +110,8 @@ The main research question is "What controlled dolomite formation in the Orgueil
 | `src/data/home.ts`, `cv.ts`, `colophon.ts` | Home, CV and footer text, picture credits |
 | `src/data/photography.ts` | Photo wall |
 | `src/data/share-cards.json` | Each page's share card; a new page needs one or the build stops |
-| `public/assets/data/mission-log.enc.json` | Encrypted Mission Log; the plaintext source is outside the repository |
 | `public/assets/data/missions/`, `public/assets/data/planetary/` | Mission and planetary data and models, made by the generators in `scripts/` (sources in `docs/mission-ephemeris-sources.md`, `docs/earth-physics-sources.md`) |
-| `public/assets/img/` | Photographs, page backdrops, plates, share cards, scene posters, Mission Log display images; provenance in each folder's `PROVENANCE.md` and in `docs/image-inventory.md` |
+| `public/assets/img/` | Photographs, page backdrops, plates, share cards, scene posters; provenance in each folder's `PROVENANCE.md` and in `docs/image-inventory.md` |
 
 ### Components (`src/components/`)
 
@@ -123,18 +119,18 @@ The main research question is "What controlled dolomite formation in the Orgueil
 - Primitives, each with a validator module beside it: `Masthead`, `Section`, `Kicker`, `Marker`, `Plate`, `Figure`, `Ledger`, `EvidenceStatus`.
 - Research: `CurrentFocus` (with `LivingCrystal`, the drawn twin crystal), `AnalyticalPathway` (with `MethodFigure`, the Kikuchi and reciprocal-lattice illustrations), `ResearchQuestions`, `ResearchGuide`, `EvidenceAtlasData`, `ContinueReading`.
 - Workspaces: `SampleMissions`, `PlanetaryExplorer`, `ResearchScaleJourney`, `ScenePoster`.
-- Collections and archive: `PaperShelf`, `PhotographyGallery`, `MissionLogShell` (protected).
+- Collections: `PaperShelf`, `PhotographyGallery`.
 
 ### Scripts that run in the browser
 
-- `public/assets/js/`: classic scripts registered in `src/data/site.ts`: theme, `ambient-space` (FX), `power-manager`, `legacy-navigation` (soft navigation), `site-header` (inlined by the shell), `brand-mark` (the header grain's entrance and sweep), `observatory-interactions`, `interface-2046`, `home-path`, `research-lock`, `research-passkey`, `mission-index`, `mission-lightbox`, `paper-shelf`, `contact`, `cv`, `mineral-interactions`, `research-coordinates`.
+- `public/assets/js/`: classic scripts registered in `src/data/site.ts`: theme, `ambient-space` (FX), `power-manager`, `legacy-navigation` (soft navigation), `site-header` (inlined by the shell), `brand-mark` (the header grain's entrance and sweep), `observatory-interactions`, `interface-2046`, `home-path`, `paper-shelf`, `contact`, `cv`, `mineral-interactions`, `research-coordinates`.
 - `src/scripts/`: bundled modules: `arrival/`, `sample-missions/`, `origins-study/` (with the opening's accretion), `living-crystal/`, `method-illustrations.js`, `planetary-*`, `image-inspector`, `feature-loader.js` (loads the heavy features only on pages that contain them) and `inline/` (inline scripts allowed by hash).
 - `src/lib/`: build helpers: `csp.mjs`, `inline-scripts.ts`, `script-version.ts` (the `?v=` content hashes), `stylesheet-bundle.ts`, `photo-rows.js`, `revision.ts`.
 
 ### Styles (`src/styles/folio/`)
 
 - Cascade: `00-tokens.css` (every colour; the only file that may name a theme) → `01-fonts` → `02-reset` → `03-base` → `04-layout` → `05-utilities` → `components/` (one block each; `backdrop.css` draws the page pictures, `surface-light.css` comes last) → `pages/` (scoped under the body class) → `states/` (overlays, motion, contrast, print). Built into the one `assets/css/site.css`.
-- Each file starts with a header line giving its owner, its budget in bytes and its `!important` allowance, pinned in `scripts/lib/css-lint.mjs`. The minified bundle is capped at 272 KB (278,528 B; 260 KB from 2026-11-25, raised on 2026-12-02 for the brand mark, the phone Home poster and four drawn illustrations, the figure left to the editor by the owner); with them it is 275,900 B. Ask the owner to raise it; never cut an effect to fit.
+- Each file starts with a header line giving its owner, its budget in bytes and its `!important` allowance, pinned in `scripts/lib/css-lint.mjs`. The minified bundle is capped at 272 KB (278,528 B; 260 KB from 2026-11-25, raised on 2026-12-02 for the brand mark, the phone Home poster and four drawn illustrations, the figure left to the editor by the owner); with them it was 275,900 B, and 248,500 B since the Research Log styles left on 2026-12-04. Ask the owner to raise it; never cut an effect to fit.
 - No `<style>` in `.astro` files, no CSS under `public/`, colours only from tokens, flat rules, the specificity limits, `backdrop-filter` only on its allow-list.
 - After a CSS change run `npm run audit:css:check` and the style snapshot (`node scripts/run-browser-tests.mjs style-snapshot`).
 
@@ -158,17 +154,16 @@ The main research question is "What controlled dolomite formation in the Orgueil
 
 ## 9. Topic documents
 
-- `docs/codex-update-contract.md`: sources of truth, Mission Log, Paper Shelf, PPT and safety rules.
-- `docs/content-workflow.md`: Mission Log entries, project facts, the image rule.
-- `docs/writing-style.md`: the Mission Log voice.
+- `docs/codex-update-contract.md`: sources of truth, Paper Shelf, PPT and safety rules.
+- `docs/content-workflow.md`: project facts, images, and the note that the Mission Log is not on the website.
 - `docs/ui-invariants.md`: the full design record (themes, FX default, shell decisions, Content Security Policy).
 - `src/styles/folio/README.md`: stylesheet architecture and rules.
 - `scripts/README.md`: every script and test.
-- Also `README.md`, `docs/maintenance-templates.md`, `docs/image-inventory.md`, `docs/research-passkey.md`, `docs/perf-browser-watchlist.md`.
+- Also `README.md`, `docs/maintenance-templates.md`, `docs/image-inventory.md`, `docs/perf-browser-watchlist.md`.
 
-## 10. Mission Log and Paper Shelf in brief
+## 10. Paper Shelf, and where the Mission Log went
 
-- **Mission Log.** One coherent process cluster becomes one entry; split only when the phase, the result or problem thread, or the next-step decision changes. Write restrained first-person English for the owner's own work, in the order done, observed or limited, next. Keep `questionShort` as `Dolomite in Orgueil CI1`. Update the private JSON (its current schema and `scripts/publish-protected-mission-log.mjs` are authoritative, not the example in `docs/content-workflow.md`), back up each new original image under the name `orgueil-mission-log-YYYYMMDD-figNN.jpg` before publishing a display derivative, never move or delete the website originals, let the owner run the publisher, then run `npm run check:all`. Delete scratch drafts that hold entry text.
+- **Mission Log.** Not on the website since 2026-12-04 (owner). New entries go straight into the thesis side's offline overview (`AGENTS.local.md`); the site keeps no publish flow. Website work never edits that overview or its sources, and the website rules do not apply there.
 - **Paper Shelf.** Follow the Paper Shelf Rule in `docs/codex-update-contract.md`: a stable `id`, Crossref-checked citation fields, existing filter ids. A paper's summary is literature, never the owner's result.
 - **Thesis work is not website work.** Thesis files follow the rules of the owner's thesis folder (see `AGENTS.local.md`); this site is only background there.
 

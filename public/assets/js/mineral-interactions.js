@@ -118,13 +118,8 @@
   const detail = atlas.querySelector('.atlas-detail');
   let groups = [];
   let opener = null;
-  let privateAtlas = false;
-  let linkAnimation;
   function clearAtlas() {
-    linkAnimation?.cancel();
-    linkAnimation = null;
     groups = [];
-    privateAtlas = false;
     atlas.classList.remove('atlas-public');
     map.setAttribute('role', 'group');
     map.setAttribute('aria-label', 'Source relationships');
@@ -150,7 +145,7 @@
   atlas.addEventListener('cancel', event => { event.preventDefault(); closeAtlas(); });
   atlas.addEventListener('click', event => { if (event.target === atlas) closeAtlas(); });
   atlas.addEventListener('keydown', event => {
-    if (privateAtlas || event.key !== 'Tab') return;
+    if (event.key !== 'Tab') return;
     const controls = [...atlas.querySelectorAll('button, a[href], [tabindex]')].filter(node => node.tabIndex >= 0);
     const first = controls[0], last = controls[controls.length - 1];
     if (event.shiftKey && document.activeElement === first) {
@@ -161,37 +156,10 @@
       first.focus();
     }
   });
-  function sourceAction(source, label, image = false) {
-    const button = element('button', image ? 'atlas-image-source' : 'atlas-source-button');
-    button.type = 'button';
-    if (image) {
-      const original = source.querySelector('img');
-      const thumbnail = element('img');
-      thumbnail.src = original.currentSrc || original.src;
-      thumbnail.alt = '';
-      thumbnail.loading = 'lazy';
-      thumbnail.decoding = 'async';
-      button.append(thumbnail);
-    }
-    button.append(element('span', '', label));
-    button.addEventListener('click', () => {
-      closeAtlas();
-      if (source.isConnected && root.classList.contains('research-unlocked')) {
-        if (!source.hasAttribute('tabindex')) {
-          source.tabIndex = -1;
-          source.addEventListener('blur', () => source.removeAttribute('tabindex'), { once: true });
-        }
-        source.scrollIntoView({ block: 'center', behavior: 'instant' });
-        source.focus({ preventScroll: true });
-        if (image) source.click();
-      }
-    });
-    return button;
-  }
   function renderDetail(group) {
     detail.replaceChildren(element('p', 'atlas-kicker', group.kind), element('h3', '', group.title));
     if (group.text) detail.append(element('p', 'atlas-description', group.text));
-    if (group.id === 'material' && !privateAtlas) {
+    if (group.id === 'material') {
       const specimenLink = element('a', 'atlas-source-button', 'View Orgueil specimen in Samples');
       specimenLink.href = 'ryugu-bennu.html#observe=1&view=sample&material=orgueil';
       specimenLink.addEventListener('click', closeAtlas);
@@ -199,60 +167,39 @@
     }
     for (const item of group.items || []) {
       const row = element('article', 'atlas-source');
-      if (item.figure) row.append(sourceAction(item.figure, item.title, true));
-      else if (item.table) {
-        row.append(element('h4', '', item.title));
-        const scroll = element('div', 'atlas-table-scroll');
-        const table = item.table.cloneNode(true);
-        table.removeAttribute('id');
-        table.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
-        scroll.append(table);
-        row.append(scroll, sourceAction(item.table, 'View in Mission Log'));
-      } else {
-        if (item.title) row.append(element('h4', '', item.title));
-        if (item.text) row.append(element('p', '', item.text));
-        if (item.answer) {
-          const answer = element('p');
-          answer.append(element('strong', '', 'Answers: '), item.answer);
-          const limitation = element('p');
-          limitation.append(element('strong', '', 'Limitations: '), item.limitation);
-          row.append(answer, limitation);
-        }
-        if (item.status) {
-          const status = element('p', 'atlas-status');
-          status.append(element('strong', '', 'Status: '), item.status);
-          row.append(status);
-        }
-        if (item.href) {
-          const link = element('a', '', item.linkLabel || 'Open source');
-          link.href = item.href;
-          row.append(link);
-        }
-        if (item.source) row.append(sourceAction(item.source, 'View original record'));
+      if (item.title) row.append(element('h4', '', item.title));
+      if (item.text) row.append(element('p', '', item.text));
+      if (item.answer) {
+        const answer = element('p');
+        answer.append(element('strong', '', 'Answers: '), item.answer);
+        const limitation = element('p');
+        limitation.append(element('strong', '', 'Limitations: '), item.limitation);
+        row.append(answer, limitation);
+      }
+      if (item.status) {
+        const status = element('p', 'atlas-status');
+        status.append(element('strong', '', 'Status: '), item.status);
+        row.append(status);
+      }
+      if (item.href) {
+        const link = element('a', '', item.linkLabel || 'Open source');
+        link.href = item.href;
+        row.append(link);
       }
       detail.append(row);
     }
-    if (!group.items?.length && !group.text) detail.append(element('p', '', 'No source of this type is recorded in this entry.'));
     detail.scrollTop = 0;
   }
-  const locations = [[50, 50], [19, 23], [81, 23], [81, 77], [19, 77]];
   function selectGroup(id) {
     const group = groups.find(item => item.id === id);
     if (!group) return;
-    if (!privateAtlas) {
-      map.querySelectorAll('[role="tab"]').forEach(button => {
-        const selected = button.dataset.group === id;
-        button.setAttribute('aria-selected', String(selected));
-        button.tabIndex = selected ? 0 : -1;
-      });
-      detail.setAttribute('aria-labelledby', `atlas-step-${id}`);
-    }
-    map.querySelectorAll('.atlas-node').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.group === id)));
-    map.querySelectorAll('[data-connection]').forEach(path => path.classList.toggle('is-selected', path.dataset.connection === id));
+    map.querySelectorAll('[role="tab"]').forEach(button => {
+      const selected = button.dataset.group === id;
+      button.setAttribute('aria-selected', String(selected));
+      button.tabIndex = selected ? 0 : -1;
+    });
+    detail.setAttribute('aria-labelledby', `atlas-step-${id}`);
     renderDetail(group);
-    linkAnimation?.cancel();
-    const line = map.querySelector(`[data-connection="${id}"]`);
-    if (line && fxAllowed()) linkAnimation = line.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 520, easing: 'ease-out' });
   }
   function renderPublicWorkflow(data, papers) {
     atlas.classList.add('atlas-public');
@@ -271,9 +218,9 @@
       ] },
       { id: 'question', label: 'Question', summary: 'How did dolomite form?', kind: '02 / Question', title: 'How did dolomite form in Orgueil?', text: data.question, items: data.subQuestions || [] },
       { id: 'methods', label: 'Methods', summary: data.methodsShort || 'SEM / EPMA / XRD / TEM', kind: '03 / Methods', title: 'Connect texture, chemistry and structure', text: 'Each method addresses a different part of the question. This analytical pathway is not a claim that every measurement has been completed.', items: methods },
-      { id: 'evidence', label: 'Evidence', summary: 'Public reading / locked records', kind: '04 / Evidence', title: 'What is public, and what is protected?', text: 'Public references provide research context, not this project\'s experimental results.', items: [
-        { title: 'Public references', text: 'Published studies from the Paper Shelf. These are project background, not entry-specific citations or proof of a result in this project.' },
-        { title: 'Locked experiments', text: 'Experimental records, measurements and interpretations are presented in the password-protected Mission Log. They are not loaded into this public atlas.', href: 'research-graduation.html', linkLabel: 'Open protected archive' },
+      { id: 'evidence', label: 'Evidence', summary: 'Public reading', kind: '04 / Evidence', title: 'What the public reading can show', text: 'Public references provide research context, not this project\'s experimental results.', items: [
+        { title: 'Public references', text: 'Published studies from the Paper Shelf. These are project background, not citations for or proof of a result in this project.' },
+        { title: 'This project\'s records', text: 'Laboratory records, measurements and interpretations from this project are unpublished and are not part of this website.' },
         ...papers
       ] }
     ];
@@ -302,91 +249,29 @@
       map.append(tab);
     });
   }
-  function openAtlas(button, source) {
+  function openAtlas(button) {
     const dataNode = document.querySelector('[data-public-atlas-data]');
     if (!dataNode) return;
     const data = JSON.parse(dataNode.content.textContent);
-    if (source && (!root.classList.contains('research-unlocked') || !window.MadsProtectedArchive)) return;
     closeAtlas();
     opener = button;
-    privateAtlas = Boolean(source);
     const papers = data.literature.map(paper => ({ title: paper.title, text: `${paper.authors}. ${paper.summary}`, href: paper.href, linkLabel: 'Paper Shelf record' }));
-    const question = source?.dataset.logQuestion || data.question;
-    const rootGroup = { id: 'question', label: source ? source.querySelector('.research-note-date').textContent : 'Orgueil CI1', kind: 'Working question', title: question, text: source?.dataset.logQuestionNote || 'Formation conditions investigated through texture, chemistry and crystal structure.', items: source ? [
-      { title: 'Current stage', text: source.dataset.logStage },
-      { title: 'Next step', text: source.dataset.logNextStep }
-    ] : [
-      { title: 'Research scope', text: 'Carbonate formation, clay-mineral surfaces and aqueous alteration in a primitive asteroidal parent body.' },
-      { title: 'Analytical approach', text: 'Mineralogical, chemical and crystallographic observations from micro- to nanometre scales.' }
-    ] };
-    if (source) {
-      const figures = [...source.querySelectorAll('.mission-photo-grid figure')].filter(figure => figure.querySelector('img'));
-      const tables = [...source.querySelectorAll('table')];
-      groups = [rootGroup,
-        { id: 'images', label: 'Figures', kind: 'Recorded observations', title: 'Images from this entry', items: figures.map((figure, i) => ({ figure, title: figure.querySelector('figcaption')?.textContent.trim() || `Figure ${i + 1}` })) },
-        { id: 'tables', label: 'Tables', kind: 'Recorded data', title: 'Tables from this entry', items: tables.map((table, i) => ({ table, title: table.querySelector('caption')?.textContent || `Table ${i + 1}` })) },
-        { id: 'record', label: 'Record', kind: 'Mission Log', title: source.querySelector('h3, h2')?.textContent || 'Original record', items: [{ title: 'Current stage', text: source.dataset.logStage }, { title: 'Latest note', text: source.dataset.logLatestNote }, { title: 'Next step', text: source.dataset.logNextStep, source }] },
-        { id: 'literature', label: 'Background', kind: 'Project bibliography / not entry-specific citations', title: 'Related reading', items: papers }
-      ];
-    } else {
-      renderPublicWorkflow(data, papers);
-    }
-    if (source) {
-      const lines = document.createElementNS(svgNS, 'svg');
-      lines.setAttribute('viewBox', '0 0 1000 640');
-      lines.setAttribute('preserveAspectRatio', 'none');
-      lines.setAttribute('aria-hidden', 'true');
-      groups.slice(1).forEach((group, i) => {
-        const [x, y] = locations[i + 1];
-        const path = document.createElementNS(svgNS, 'path');
-        path.setAttribute('d', `M 500 320 L ${x * 10} 320 L ${x * 10} ${y * 6.4}`);
-        path.setAttribute('pathLength', '1');
-        path.dataset.connection = group.id;
-        lines.append(path);
-      });
-      map.append(lines);
-      groups.forEach((group, i) => {
-        const node = element('button', `atlas-node${i === 0 ? ' atlas-core' : ''}`);
-        node.type = 'button';
-        node.dataset.group = group.id;
-        node.setAttribute('aria-pressed', 'false');
-        node.style.left = `${locations[i][0]}%`;
-        node.style.top = `${locations[i][1]}%`;
-        if (i === 0) {
-          const img = element('img');
-          img.src = 'assets/img/affiliation/mineralogy-laboratory-logo.png';
-          img.alt = '';
-          node.append(img);
-        } else node.append(element('span', 'atlas-node-index', `0${i}`));
-        node.append(element('strong', '', group.label));
-        if (group.items && i !== 0) node.append(element('small', '', `${group.items.length} ${group.items.length === 1 ? 'source' : 'sources'}`));
-        node.addEventListener('click', () => selectGroup(group.id));
-        map.append(node);
-      });
-    }
+    renderPublicWorkflow(data, papers);
     root.classList.add('mineral-atlas-open');
     window.dispatchEvent(new CustomEvent('mads:power-state', { detail: window.__madsPowerState }));
     atlas.showModal();
-    selectGroup(source ? 'question' : 'material');
+    selectGroup('material');
     atlas.querySelector('.atlas-close').focus();
   }
   function enhance() {
     document.querySelectorAll('[data-polarisation]').forEach(button => button.setAttribute('aria-pressed', 'false'));
     document.querySelectorAll('[data-public-atlas]').forEach(button => { if (!button.querySelector('svg')) button.insertAdjacentHTML('afterbegin', networkIcon); });
-    const source = document.querySelector('.mission-log-entry:not(.mission-log-entry-placeholder)');
-    if (source && root.classList.contains('research-unlocked') && !source.querySelector('[data-private-atlas]')) {
-      const button = element('button', 'button atlas-launch', 'Evidence atlas');
-      button.type = 'button';
-      button.setAttribute('data-private-atlas', '');
-      button.insertAdjacentHTML('afterbegin', networkIcon);
-      (source.querySelector('.mission-record-actions') || source.querySelector('.research-note-body')).append(button);
-    }
   }
   document.addEventListener('click', event => {
-    const button = event.target.closest('[data-public-atlas], [data-private-atlas]');
-    if (button) openAtlas(button, button.hasAttribute('data-private-atlas') ? button.closest('.mission-log-entry') : null);
+    const button = event.target.closest('[data-public-atlas]');
+    if (button) openAtlas(button);
   });
-  function stopEffects() { stopCleavage(); stopPolarisation(); linkAnimation?.cancel(); }
+  function stopEffects() { stopCleavage(); stopPolarisation(); }
   window.addEventListener('mads:soft-nav-start', ({ detail }) => {
     stopEffects();
     closeAtlas();
@@ -400,8 +285,6 @@
       runCleavage(current || (detail?.pageName === 'index.html' && document.querySelector('header a[href$="index.html"]')));
     }
   });
-  document.addEventListener('mads:mission-log-rendered', () => { if (privateAtlas) closeAtlas(); enhance(); });
-  document.addEventListener('mads:research-locked', closeAtlas);
   window.addEventListener('pagehide', () => { stopEffects(); closeAtlas(); });
   window.addEventListener('blur', stopEffects);
   window.addEventListener('mads:fx-state', () => { if (!fxAllowed()) stopEffects(); });

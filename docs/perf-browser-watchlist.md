@@ -11,8 +11,9 @@ ambient_fx_toggle_lightmode_skin
 on top of ambient_fx_toggle_stable_bottom
 on top of ambient_fx_toggle_low_power
 with DOM ambient restored
-and mobile Mission Log lightbox disabled
 ```
+
+(Until 2026-12-04 it also named the disabled mobile Mission Log lightbox, which left the site with the Research Log.)
 
 ## Ambient Rules
 

@@ -1,4 +1,5 @@
-// check-site/research.mjs (owner WP3): Home, Research and the public Research Log, checked in the built pages.
+// check-site/research.mjs (owner WP3): Home and Research, checked in the built pages. (The public Research Log was
+// retired on 2026-12-04; check-site/archive.mjs keeps its old address a redirect.)
 // scripts/check-site.mjs runs every module in order; the CSS mechanics of this area are in style-contract/research.mjs.
 import fs from "node:fs";
 import path from "node:path";
@@ -28,66 +29,34 @@ export default async function checkResearch({ distDir, publicDir, fail, readDist
     fail("research.html: stale local-only Mission Log wording");
   }
 
-  const researchLog = readDistPage("research-log.html");
-  if (researchLog.includes("assets/js/research-lock.js") || researchLog.includes("data-research-lock-content") || researchLog.includes("data-research-lock-gate") || researchLog.includes("Research Log Locked")) {
-    fail("research-log.html: password gate must be removed from the public Research Log");
-  }
-  if (/Research_Proposal|research proposal/i.test(researchLog + readDistPage("research-graduation.html")) || fs.existsSync(path.join(publicDir, "assets", "files", "Bachelors_Thesis_Research_Proposal.pdf"))) {
+  // The research proposal is no longer published.
+  if (/Research_Proposal|research proposal/i.test(researchPage) || fs.existsSync(path.join(publicDir, "assets", "files", "Bachelors_Thesis_Research_Proposal.pdf"))) {
     fail("research proposal: no longer published; remove the download links and the PDF");
-  }
-  if (!researchLog.includes("Dolomite in the Orgueil CI1 Chondrite")) {
-    fail("research-log.html: missing concise display title");
-  }
-  if (researchLog.includes("Future Research Project")) {
-    fail("research-log.html: empty future-project placeholder must be hidden");
-  }
-  // The accession record: the display title as h1#current-project-title and the four public facts.
-  const facts = researchLog.match(/<dl class="log-facts[^"]*">([\s\S]*?)<\/dl>/)?.[1] ?? "";
-  const factLabels = [...facts.matchAll(/<dt[^>]*>([\s\S]*?)<\/dt>/g)].map((match) => visibleText(match[1]));
-  if (!/<h1 id="current-project-title">/.test(researchLog) || factLabels.join("|") !== "Research question|Material|Methods|Laboratories") {
-    fail(`research-log.html: the accession record needs h1#current-project-title and the four public facts (found ${factLabels.join(", ") || "none"})`);
-  }
-  if (researchLog.includes("<h2>Graduation Research</h2>")) {
-    fail("research-log.html: graduation project card must use the research title, not the generic label");
-  }
-  if (!/<a\b(?=[^>]*href="research-graduation\.html")[^>]*>\s*Open protected archive\s*<\/a>/i.test(researchLog)) {
-    fail("research-log.html: dashboard must link to the protected archive");
   }
   // Project facts render from src/data/project.mjs; scripts/project-facts.test.mjs checks the data itself.
   const projectFacts = await import("../../src/data/project.mjs");
-  for (const [file, html, variant] of [["research.html", readDistPage("research.html"), "full"], ["research-log.html", researchLog, "compact"], ["research-graduation.html", readDistPage("research-graduation.html"), "compact"]]) {
-    if (file === "research.html") {
-      // The page also carries the question in the hidden atlas JSON, so check the visible heading itself.
-      const escapedQuestion = projectFacts.question.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      if (!new RegExp(`<h2 id="research-focus-title">\\s*${escapedQuestion}\\s*</h2>`).test(html)) fail("research.html: h2#research-focus-title must state the canonical research question from project.mjs");
-      const atlasJson = html.match(/<template data-public-atlas-data>([\s\S]*?)<\/template>/)?.[1] ?? "";
-      let atlasQuestion;
-      try {
-        atlasQuestion = JSON.parse(atlasJson.replace(/&(quot|amp|lt|gt|#39|#x27);/g, (_, name) => ({ quot: '"', amp: "&", lt: "<", gt: ">", "#39": "'", "#x27": "'" })[name])).question;
-      } catch {
-        atlasQuestion = undefined;
-      }
-      if (atlasQuestion !== projectFacts.question) fail("research.html: the research atlas data must carry the canonical research question from project.mjs");
-    } else if (file !== "research-graduation.html" && !html.includes(projectFacts.question)) fail(`${file}: missing the canonical research question from project.mjs`);
+  {
+    const html = researchPage;
+    // The page also carries the question in the hidden atlas JSON, so check the visible heading itself.
+    const escapedQuestion = projectFacts.question.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if (!new RegExp(`<h2 id="research-focus-title">\\s*${escapedQuestion}\\s*</h2>`).test(html)) fail("research.html: h2#research-focus-title must state the canonical research question from project.mjs");
+    const atlasJson = html.match(/<template data-public-atlas-data>([\s\S]*?)<\/template>/)?.[1] ?? "";
+    let atlasQuestion;
+    try {
+      atlasQuestion = JSON.parse(atlasJson.replace(/&(quot|amp|lt|gt|#39|#x27);/g, (_, name) => ({ quot: '"', amp: "&", lt: "<", gt: ">", "#39": "'", "#x27": "'" })[name])).question;
+    } catch {
+      atlasQuestion = undefined;
+    }
+    if (atlasQuestion !== projectFacts.question) fail("research.html: the research atlas data must carry the canonical research question from project.mjs");
     const chips = [...html.matchAll(/<span class="pathway-chip"[^>]*>([\s\S]*?)<\/span>\s*<\/div>/g)].map((match) => match[1].replace(/<[^>]+>/g, "").replace(/^Status: /, ""));
-    if (!html.includes(`data-analytical-pathway="${variant}"`) || chips.length !== projectFacts.pathway.length) fail(`${file}: the Analytical Pathway (${variant}) must render every step with a status chip`);
-    if (chips.some((chip) => !projectFacts.pathwayStatuses.includes(chip))) fail(`${file}: unknown or completed Analytical Pathway status (${chips.join(", ")})`);
-  }
-  // The public front door describes the archive without exposing any of its metadata.
-  if (/\bSOL\s*\d|Mission Log \d{2,}|\bLOG\s*\d{3}\b/i.test(researchLog)) {
-    fail("research-log.html: must not expose Mission Log entry numbers or SOL values");
-  }
-  // Entry dates (YYYY-MM-DD or the Mission Index's YYYY/MM/DD); the public period "2026/04 – present" has no day. The
-  // footer colophon's site revision date (WP2) is the one date allowed on the page.
-  if (/\b20\d\d[-/]\d\d[-/]\d\d\b/.test(researchLog.replace(/<p class="footer-colophon">[\s\S]*?<\/p>/, ""))) {
-    fail("research-log.html: must not expose Mission Log entry dates");
+    if (!html.includes('data-analytical-pathway="full"') || chips.length !== projectFacts.pathway.length) fail("research.html: the Analytical Pathway must render every step with a status chip");
+    if (chips.some((chip) => !projectFacts.pathwayStatuses.includes(chip))) fail(`research.html: unknown or completed Analytical Pathway status (${chips.join(", ")})`);
   }
 
-  const graduationPage = readDistPage("research-graduation.html");
   if (!researchPage.includes("<dd>Ca–Mg carbonate <span>Reported as dolomite</span></dd>")) {
     fail("research.html: mineral record must read Ca–Mg carbonate, reported as dolomite");
   }
-  for (const [file, html] of [["index.html", homePage], ["research.html", researchPage], ["research-graduation.html", graduationPage]]) {
+  for (const [file, html] of [["index.html", homePage], ["research.html", researchPage]]) {
     if (/primitive chondritic constituent/i.test(html)) fail(`${file}: use the plain-English formation wording`);
   }
   if (!researchPage.includes("EBSD-guided FIB preparation") || !researchPage.includes("not a checklist of completed results")) {

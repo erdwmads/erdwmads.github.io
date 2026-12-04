@@ -135,7 +135,8 @@
   }
 }
 
-/* The lightbox, the atlas and the presentation hide the instrument layer; the lightbox also stops the field. */
+/* The atlas and the presentation hide the instrument layer; the presentation also stops the field (it sets
+   mission-lightbox-open, the image viewer's class, kept from the retired Mission Log viewer). */
 :where(html.mission-lightbox-open, html.mineral-atlas-open, html.obs-presenting) :is(.ambient-space-layer, .ui2046-layer, .ui2046-progress, .obs-fx-dock) {
   visibility: hidden;
 }

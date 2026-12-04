@@ -20,8 +20,8 @@ await page.evaluate(()=>window.researchMain=document.querySelector('main'));
 const links=page.locator('[data-research-guide] a');assert.equal(await links.count(),count);
 for(const link of await links.all()){const href=await link.getAttribute('href');assert.equal(await page.locator(href).count(),1);await link.click({timeout:10000});await page.waitForTimeout(120);assert((await page.locator(href).boundingBox()).y<800);}
 assert(await page.evaluate(()=>window.researchMain===document.querySelector('main')),`section anchors must not rebuild ${route}`);}
-await page.goto(base+'/research-log.html',{waitUntil:'networkidle'});assert.doesNotMatch(await page.locator('main').innerText(),/Mission Log 010/);
+await page.goto(base+'/contact.html',{waitUntil:'networkidle'});
 const footer=await page.locator('.site-footer').boundingBox();assert(footer.y+footer.height>=999,'short pages place the footer at the viewport end');
 for(const width of [390,320]){await page.setViewportSize({width,height:844});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert.equal(await page.locator('.research-coordinates').isVisible(),false);}
-console.log('PASS unobstructed reading, display settings, Home hierarchy, Research section paths and stable archive overview');
+console.log('PASS unobstructed reading, display settings, Home hierarchy, Research section paths and the footer at the end of a short page');
 }finally{await browser.close();}

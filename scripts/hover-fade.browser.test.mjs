@@ -5,9 +5,8 @@
 // pointer arrives a CSS transition of the light's own property runs on the element or its layer, for 240 ms; the moment
 // it leaves, one runs for 360 ms; and the light really changes (lit against rest). Keyboard focus lights the beam at once
 // (no transition on the beam, only on its pool); reduced motion keeps at most a 120 ms fade; and no hover or focus rule
-// in the stylesheet switches a gradient pool, except the entrance's immediate focus beam and the Research Log gate's
-// word sweep (an animation). The transitions are read from the page's own animation list, so a slow frame in a headless
-// browser cannot blur the result.
+// in the stylesheet switches a gradient pool, except the entrance's immediate focus beam. The transitions are read
+// from the page's own animation list, so a slow frame in a headless browser cannot blur the result.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
@@ -19,7 +18,6 @@ const browser = await chromium.launch({ headless: true, ...(process.env.EDGE_EXE
 const controls = [
   { page: 'index', selector: '.site-header .nav__links a:not([aria-current="page"])', read: 'opacity', pseudo: '::after', name: 'a header link' },
   { page: 'index', selector: '.site-header .theme-toggle', read: '--hl-pool', name: 'the theme toggle' },
-  { page: 'index', selector: '.site-header .nav-log-gate', read: '--hl-pool', name: 'the Research Log gate' },
   { page: 'index', selector: '.obs-fx-settings', read: '--hl-pool', name: 'the effects button' },
   { page: 'index', selector: 'main .home-actions .button:not(.secondary)', read: '--hl-pool', name: 'Research' },
   { page: 'index', selector: 'main .home-actions .button.secondary', read: '--hl-pool', name: 'CV' },
@@ -134,7 +132,7 @@ try {
     for (const sheet of document.styleSheets) { try { walk(sheet.cssRules); } catch {} }
     return out;
   });
-  const allowed = [/^\.arrival-skip:focus-visible$/, /\.nav-log-gate__copy > strong$/];
+  const allowed = [/^\.arrival-skip:focus-visible$/];
   assert.deepEqual(switched.filter(selector => !allowed.some(re => re.test(selector))), [], 'hover and focus rules recolour layers instead of switching gradients');
   await reduced.close();
 

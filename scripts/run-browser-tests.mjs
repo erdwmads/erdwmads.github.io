@@ -55,8 +55,7 @@ function run(name) {
     const started = Date.now();
     const child = spawn(process.execPath, [path.join("scripts", name)], {
       cwd: root,
-      // Older tests read TEST_BASE_URL instead of SITE_TEST_URL. Protected-archive checks stay optional:
-      // they run only when MISSION_TEST_PASSWORD / MISSION_PRIVATE_SOURCE are already set by the owner.
+      // Older tests read TEST_BASE_URL instead of SITE_TEST_URL.
       env: { ...process.env, ...guardEnv, SITE_TEST_URL: siteUrl, TEST_BASE_URL: siteUrl, PLAYWRIGHT_MODULE: playwrightModule, ...(edgeExecutable ? { EDGE_EXECUTABLE: edgeExecutable } : {}) }
     });
     let output = "";

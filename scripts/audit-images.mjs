@@ -10,16 +10,12 @@ const outputPath = path.join(docsDir, "image-inventory.md");
 const requireFromRoot = createRequire(path.join(root, "package.json"));
 const sharp = createRequire(requireFromRoot.resolve("astro/package.json"))("sharp");
 
-// Public Mission Log images are display derivatives; instrument and camera originals stay in the private backup.
-const missionDir = path.join(imageDir, "mission-log");
-const MISSION_MAX_EDGE = 2400;
-const MISSION_MAX_BYTES = 1.5 * 1024 * 1024;
+// The Mission Log's public display images left the site with the Research Log on 2026-12-04 (the records and their
+// originals stay offline with the thesis work); nothing may publish them again.
 const PANORAMA_RATIO = 2.3;
-
-// Every Mission Log display image needs a thumbnail; count the sources the same
-// way generate-image-derivatives.mjs does so new entries do not stale this check.
-const missionSourceCount = fs.readdirSync(missionDir)
-  .filter((name) => /^grad-log-.*\.jpg$/i.test(name)).length;
+for (const retired of ["mission-log", path.join("thumbs", "mission-log")]) {
+  if (fs.existsSync(path.join(imageDir, retired))) throw new Error(`public/assets/img/${retired.replace(/\\/g, "/")} is retired (2026-12-04): the Mission Log images are not published`);
+}
 // Photography srcset tiers: every photograph at 640w and 960w, panoramas also at 1600w.
 const photoSources = Array.from({ length: 21 }, (_, index) => path.join(imageDir, `photo (${index + 1}).jpg`));
 const panoramaCount = (await Promise.all(photoSources.map(async (source) => {
@@ -30,8 +26,7 @@ const derivativeTargets = [
   { label: "Photography 480w", dir: path.join(imageDir, "thumbs", "photography"), expected: photoSources.length },
   { label: "Photography 640w", dir: path.join(imageDir, "photography", "w640"), expected: photoSources.length },
   { label: "Photography 960w", dir: path.join(imageDir, "photography", "w960"), expected: photoSources.length },
-  { label: "Photography 1600w", dir: path.join(imageDir, "photography", "w1600"), expected: panoramaCount },
-  { label: "Mission Log", dir: path.join(imageDir, "thumbs", "mission-log"), expected: missionSourceCount }
+  { label: "Photography 1600w", dir: path.join(imageDir, "photography", "w1600"), expected: panoramaCount }
 ];
 
 function walk(dir) {
@@ -53,23 +48,6 @@ for (const target of derivativeTargets) {
   if (count !== target.expected) {
     throw new Error(`${target.label}: expected ${target.expected} WebP derivatives, found ${count}; run npm run images:derive`);
   }
-}
-
-const missionProblems = [];
-for (const name of fs.readdirSync(missionDir).sort()) {
-  const file = path.join(missionDir, name);
-  const bytes = fs.statSync(file).size;
-  const { width, height, exif, xmp } = await sharp(file).metadata();
-  const problems = [
-    Math.max(width, height) > MISSION_MAX_EDGE && `${width}x${height} px`,
-    bytes > MISSION_MAX_BYTES && formatBytes(bytes),
-    exif && "EXIF",
-    xmp && "XMP"
-  ].filter(Boolean);
-  if (problems.length) missionProblems.push(`${name} (${problems.join(", ")})`);
-}
-if (missionProblems.length) {
-  throw new Error(`Mission Log images must be display derivatives (at most ${MISSION_MAX_EDGE} px on the long edge and ${formatBytes(MISSION_MAX_BYTES)}, EXIF/XMP stripped); back up the original to 事前準備 and replace: ${missionProblems.join("; ")}`);
 }
 
 // Scene posters (scripts/capture-scene-posters.mjs): every 3D viewer at 1600 px, at most 140 KB, and at 640 px, at
@@ -107,13 +85,11 @@ const imagery = [
   { dir: "backdrops", name: "comet-west-mask", page: "Home (behind the sheet)", subject: "Comet West, March 1976, P. Stättmayer/ESO", source: "https://www.eso.org/public/images/c-west-mar1976-ps/", licence: "CC BY 4.0" },
   { dir: "backdrops", name: "asteroid-ryugu-mask", page: "Ryugu & Bennu", subject: "Asteroid 162173 Ryugu, Hayabusa2 ONC-T, 11 September 2018, ISAS/JAXA; image processed by Anonymsiy, via Wikimedia Commons", source: "https://commons.wikimedia.org/wiki/File:162173_Ryugu.png", licence: "CC BY 4.0" },
   { dir: "backdrops", name: "cosmic-cliffs-mask", page: "Origins", subject: "The Cosmic Cliffs in the Carina Nebula (NIRCam), NASA, ESA, CSA, and STScI", source: "https://esawebb.org/images/weic2205a/", licence: "CC BY 4.0" },
-  { dir: "backdrops", name: "comet-neowise-mask", page: "Research Log", subject: "Comet NEOWISE, 14 July 2020, SimgDe (simg.de), via Wikimedia Commons", source: "https://commons.wikimedia.org/wiki/File:Comet_2020_F3_(NEOWISE)_on_Jul_14_2020_aligned_to_comet.jpg", licence: "CC BY-SA 4.0; the derived files are CC BY-SA 4.0" },
   { dir: "backdrops", name: "trouvelot-orion-nebula-mask", page: "Paper Shelf", subject: "E. L. Trouvelot, The Great Nebula in Orion (1881–82), from The New York Public Library, via Wikimedia Commons", source: "https://commons.wikimedia.org/wiki/File:Trouvelot-_The_great_nebula_in_Orion_-_1875.jpg", licence: "public domain" },
   { dir: "backdrops", name: "trouvelot-milky-way-mask", page: "CV", subject: "E. L. Trouvelot, Part of the Milky Way (1881–82), from The New York Public Library, via Wikimedia Commons", source: "https://commons.wikimedia.org/wiki/File:Trouvelot_-_Part_of_the_Milky_Way.jpg", licence: "public domain" },
   { dir: "backdrops", name: "milky-way-panorama-mask", page: "Photography", subject: "The Milky Way panorama, ESO/S. Brunier", source: "https://www.eso.org/public/images/eso0932a/", licence: "CC BY 4.0" },
   { dir: "backdrops", name: "comet-pons-brooks-mask", page: "Contact", subject: "Comet 12P/Pons-Brooks, 6 April 2024, Don Heffernan, via Flickr and Wikimedia Commons", source: "https://commons.wikimedia.org/wiki/File:12P_Pons-Brooks_(53635474808).jpg", licence: "CC BY 2.0" },
   { dir: "backdrops", name: "dark-cloud-b68-mask", page: "404", subject: "Barnard 68, the dark cloud, ESO", source: "https://www.eso.org/public/images/eso9924a/", licence: "CC BY 4.0" },
-  { dir: "backdrops", name: "trouvelot-november-meteors-mask", page: "Research Log, protected (locked)", subject: "E. L. Trouvelot, The November Meteors (1881–82), from The New York Public Library, via Wikimedia Commons", source: "https://commons.wikimedia.org/wiki/File:Trouvelot-_The_November_meteors._-_1868.jpg", licence: "public domain" },
   { dir: "plates", name: "orgueil-mnhn", page: "Research", subject: "The Orgueil meteorite, Muséum national d’Histoire naturelle, Paris, Eunostos, via Wikimedia Commons", source: "https://commons.wikimedia.org/wiki/File:M%C3%A9t%C3%A9orite_Orgueil,_exposition_M%C3%A9t%C3%A9orites,_Mus%C3%A9um_national_d%27histoire_naturelle_de_Paris.jpg", licence: "CC BY-SA 4.0; the derived files are CC BY-SA 4.0" },
   { dir: "plates", name: "hl-tauri-alma", page: "Origins", subject: "The protoplanetary disc around HL Tauri, ALMA (ESO/NAOJ/NRAO)", source: "https://www.eso.org/public/images/eso1436a/", licence: "CC BY 4.0" },
   { dir: "plates", name: "trouvelot-great-comet-1881", page: "Paper Shelf", subject: "E. L. Trouvelot, The Great Comet of 1881 (1881–82), scan University of Michigan Library, via Wikimedia Commons", source: "https://commons.wikimedia.org/wiki/File:Trouvelot_-_The_great_comet_of_1881_-_1881.jpg", licence: "public domain" },
@@ -218,7 +194,6 @@ const imageFiles = walk(imageDir)
 
 const largeImages = imageFiles.filter((image) => image.bytes >= 1024 * 1024);
 const totalBytes = imageFiles.reduce((sum, image) => sum + image.bytes, 0);
-const missionCount = fs.readdirSync(missionDir).length;
 
 const lines = [
   "# Image Inventory",
@@ -228,7 +203,6 @@ const lines = [
   `Total images: ${imageFiles.length}`,
   `Total image weight: ${formatBytes(totalBytes)}`,
   `Images over 1 MB: ${largeImages.length}`,
-  `Mission Log display images: ${missionCount}, all within ${MISSION_MAX_EDGE} px, ${formatBytes(MISSION_MAX_BYTES)} and no EXIF/XMP`,
   `Scene posters: ${posterViewers.length * posterLimits.length}, each 3D viewer at 1600 px (at most 140 KB) and 640 px (at most 60 KB)`,
   `Page backdrops and context plates: ${imagery.length} public images, ${imagery.length * 2} WebP files (backdrop masks at 1600 and 800 px, at most 40 and 35 KB; plates at 640 and 320 px, at most 100 and 40 KB)`,
   `Home opening prints: ${openingFiles.length} WebP files of Comet McNaught (Space and Light, wide at 1000 and 1600 px tall, at most 45 and 95 KB; phone at 1500 px tall, at most 35 KB)`,
@@ -242,16 +216,13 @@ const lines = [
   "",
   "## Optimization Policy",
   "",
-  `- New Mission Log images publish display derivatives in \`public/assets/img/mission-log/\`: auto-oriented sRGB JPEG, at most ${MISSION_MAX_EDGE} px on the long edge and ${formatBytes(MISSION_MAX_BYTES)}, EXIF/XMP stripped. This audit fails otherwise.`,
-  "- Instrument and camera originals live in `C:\\Users\\tsuku\\Desktop\\Grad Research\\Orgueil Grad Data\\事前準備` as `orgueil-mission-log-YYYYMMDD-figNN.jpg`; back up the original there before publishing its derivative.",
   "- Keep Photography originals and other original files in `public/assets/img/` unless the owner explicitly approves destructive replacement; page display uses generated derivatives (`npm run images:derive`, `npm run images:backgrounds -- --only <file>` for the Bennu backdrop and the band, and `npm run images:imagery` for the pictures derived from originals kept outside the repository).",
   "- The Bennu backdrop and the header band (`asteroid-bennu*`, `Solar_System_true_color*`) are restored from commit 2f20d7e; Bennu is a NASA/Goddard/University of Arizona photograph, since 2026-11-28 the Research page's backdrop only; the Solar System montage is \"Solar System true color\" by CactiStaccingCrane (Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Solar_System_true_color.jpg), CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), cropped and toned, on every page. Both are credited in the footer colophon (`src/data/colophon.ts`).",
-  "- Page backdrops (`public/assets/img/backdrops/*-mask-*.webp`, one picture per page since 2026-11-28) and context plates (`public/assets/img/plates/`) are derived from public images the owner approved on 2026-11-26 and 2026-11-28; only the WebP derivatives are published, the originals stay outside the repository; `npm run images:imagery -- backdrops|plates --originals <folder>` (`scripts/derive-imagery.mjs`) makes them again and `npm run images:verify` checks that it reproduces the committed files. Each folder's `PROVENANCE.md` records the source page, licence, placement or crop, toning and checksum, and each file carries its credit and licence in EXIF. The share-alike files (the NEOWISE mask and the Orgueil plate) are released under CC BY-SA 4.0. Each page's footer credits the pictures on that page (`src/data/colophon.ts`), the plates also in their captions. The far plates of 2026-11-27 were merged into the backdrops; the Tsuchinshan-ATLAS picture was retired.",
+  "- Page backdrops (`public/assets/img/backdrops/*-mask-*.webp`, one picture per page since 2026-11-28) and context plates (`public/assets/img/plates/`) are derived from public images the owner approved on 2026-11-26 and 2026-11-28; only the WebP derivatives are published, the originals stay outside the repository; `npm run images:imagery -- backdrops|plates --originals <folder>` (`scripts/derive-imagery.mjs`) makes them again and `npm run images:verify` checks that it reproduces the committed files. Each folder's `PROVENANCE.md` records the source page, licence, placement or crop, toning and checksum, and each file carries its credit and licence in EXIF. The share-alike file (the Orgueil plate) is released under CC BY-SA 4.0. Each page's footer credits the pictures on that page (`src/data/colophon.ts`), the plates also in their captions. The far plates of 2026-11-27 were merged into the backdrops; the Tsuchinshan-ATLAS picture was retired.",
   "- The Home opening prints (`public/assets/img/opening/`, 2026-11-28) are derived from the Comet McNaught original (S. Deiries/ESO, CC BY 4.0; Home’s backdrop behind the sheet is Comet West since 2026-11-28): a Space print with transparent margins and a Light print in sepia ink on the paper, sized so the painted picture always covers the window (never the LCP). They load after the page (`html.backdrop-ready`) and are never preloaded. `opening/PROVENANCE.md` records the crop, toning and checksum; the opening and the footer carry the credit. The Light ink comes from the Light tokens: after a change to them, run `npm run images:imagery -- opening --originals <folder>`.",
-  "- The share cards (`public/assets/img/share/`, 2026-11-28) are the pages' Open Graph and Twitter images: each page's own picture in the Space colours with the name, the page's public title and the picture's credit, made from the committed pictures by `npm run images:imagery -- share` (list, titles and alt texts in `src/data/share-cards.json`). The NEOWISE card keeps CC BY-SA 4.0.",
-  "- Mission Log images should keep `loading=\"lazy\"` and `decoding=\"async\"`.",
+  "- The share cards (`public/assets/img/share/`, 2026-11-28) are the pages' Open Graph and Twitter images: each page's own picture in the Space colours with the name, the page's public title and the picture's credit, made from the committed pictures by `npm run images:imagery -- share` (list, titles and alt texts in `src/data/share-cards.json`).",
   "- Scene posters in `public/assets/img/posters/` are stills of the site's own 3D scenes, made by `node scripts/capture-scene-posters.mjs` after a build (provenance and hashes in `posters/PROVENANCE.md`). Recapture them when a scene's first frame or its stage size changes.",
-  "- Before replacing public or Mission Log images, run `npm run check`."
+  "- Before replacing public images, run `npm run check`."
 ];
 
 lines.push(
