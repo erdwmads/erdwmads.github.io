@@ -67,7 +67,7 @@
   }
 }
 
-/* The lockup, at the lower left on the ground: the name (Georgia) over a fading brass rule, the imprint, the question.
+/* The lockup, at the lower left on the ground: the name (thin Montserrat capitals, 2026-12-04) over a fading brass rule, the imprint, the question.
    It lies under the sheet (z -2), so the sheet rises over it. */
 .ui-page-home .home-opening__lockup {
   position: relative;
@@ -79,8 +79,9 @@
 .ui-page-home .home-opening h1 {
   width: fit-content;
   color: var(--obs-text);
-  font: 400 clamp(3.25rem, 6.2vw, 6rem)/1 var(--type-name);
-  letter-spacing: -.02em;
+  font: 200 clamp(1.8rem, 3.5vw, 3.375rem)/1 var(--type-heading);
+  letter-spacing: .26em;
+  text-transform: uppercase;
 }
 
 .ui-page-home .home-opening h1::after {
@@ -506,7 +507,7 @@ html.cosmic-arrival-active .ui-page-home .home-opening__sky::before {
   }
 
   .ui-page-home .home-opening h1 {
-    font-size: clamp(2.6rem, min(15.6vw, 7.5svh), 4.5rem);
+    font-size: clamp(1.45rem, min(8.7vw, 4.2svh), 2.5rem);
   }
 
   .ui-page-home .home-opening h1::after {

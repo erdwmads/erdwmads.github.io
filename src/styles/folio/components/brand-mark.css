@@ -13,7 +13,8 @@
    in the accent, 4 : 3 across its diagonals, a light upper facet over a darker lower one, on the period's place (a hair
    right of its centre, clear of the I) and resting on the baseline, with a faint gold glow. In em of the name, so the
    23 px name and the 20 px phone name carry the same mark. Forced colours paint the period instead. */
-.brand__grain {
+.brand__grain,
+.name-grain {
   position: relative;
   -webkit-text-fill-color: transparent;
   text-shadow: none;
@@ -21,7 +22,8 @@
 }
 
 .brand__grain::before,
-.brand__comet {
+.brand__comet,
+.name-grain::before {
   position: absolute;
   bottom: .23em;
   left: calc(50% - .1em);
@@ -30,11 +32,19 @@
   pointer-events: none;
 }
 
-.brand__grain::before {
+.brand__grain::before,
+.name-grain::before {
   content: "";
 }
 
+/* The big name (Home's opening, the entrance; 2026-12-04) wears the same grain at rest: its tracked capitals widen the
+   period's box on the right, so the grain keeps to the glyph from the left. */
+.name-grain::before {
+  left: .02em;
+}
+
 .brand__grain::before,
+.name-grain::before,
 .brand__comet-head {
   background: linear-gradient(var(--obs-grain-hi) 50%, var(--obs-grain-lo) 0);
   clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
@@ -148,13 +158,15 @@
 }
 
 @media (forced-colors: active) {
-  .brand__grain {
+  .brand__grain,
+  .name-grain {
     -webkit-text-fill-color: currentColor;
     filter: none;
   }
 
   .brand__grain::before,
   .brand__grain::after,
+  .name-grain::before,
   .brand__comet {
     display: none;
   }

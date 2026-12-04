@@ -14,7 +14,7 @@ Every style on the site comes from this folder. It is the architecture record th
 | Files | What they hold |
 |---|---|
 | `00-tokens.css` | Every custom property: colour for both themes, type, spacing, radii, motion, layers, layout. |
-| `01-fonts.css` | `@font-face` for Montserrat (version 1's family, restored 2026-11-25) and its metric-matched fallback face; the name's Georgia is a system face. |
+| `01-fonts.css` | `@font-face` for Montserrat (version 1's family, restored 2026-11-25; declared from 100, the file's thin weights, for the big name since 2026-12-04) and its metric-matched fallback face; Georgia is a system face. |
 | `02-reset.css` | Box model, margins, media defaults, `[hidden]`, closed dialogs, form fonts, no sideways scroll. |
 | `03-base.css` | Ground and text colour, the root's permanent scrollbar (one page width, 2026-11-29; the entrance's lock reserves its gutter, `states/overlays.css`) in the theme's colours (a thumb in `--obs-control-border` on a track of `--obs-paper`; the root's alone, the system's in forced colours, the browser's width), the lifted reading sheet under `main` (and the archive grid in the margins from 1600 px), headings and text on the type scale, links, focus (drawn inset inside plate and figure media, which clip their images), selection, the skip link. |
 | `04-layout.css` | `.page` and `.page--wide`, the `.folio` grid and its placement classes, `.flow`, `.cluster`, section rhythm. |

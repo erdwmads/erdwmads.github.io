@@ -9,7 +9,7 @@ try {
  const page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'});page.setDefaultTimeout(12000);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(base+'/index.html');await page.evaluate(()=>document.fonts.ready);
- assert.equal(await page.locator('h1').innerText(),'I. Mads Lieu');assert.deepEqual(await page.locator('.home-explore-list a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),explore.map(item=>item.href),'Explore is the ledger from src/data/home.ts');assert.ok(explore.some(item=>item.href==='ryugu-bennu.html'),'Explore includes Ryugu & Bennu');
+ assert.equal(await page.locator('h1').textContent(),'I. Mads Lieu');assert.deepEqual(await page.locator('.home-explore-list a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),explore.map(item=>item.href),'Explore is the ledger from src/data/home.ts');assert.ok(explore.some(item=>item.href==='ryugu-bennu.html'),'Explore includes Ryugu & Bennu');
  assert.equal(await page.locator('.home-portrait img').evaluate(e=>e.complete&&e.naturalWidth>0),true);
  await page.screenshot({path:path.join(os.tmpdir(),'folio100-home-desktop.png')});
 for(const theme of ['space','light']) {

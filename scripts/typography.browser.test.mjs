@@ -1,6 +1,6 @@
 // Typography (version 1's type, restored with its layouts on 2026-11-25; owner: "Can you merge 1 and 3?"): body text,
-// headings h1–h3, leads, controls and labels are set in Montserrat; the owner's name (the brand, the Home name and
-// every .person-name) in the Georgia stack. The faces load from this site only (no Source Serif 4, Source Sans 3,
+// headings h1–h3, leads, controls and labels are set in Montserrat (Home's name too since 2026-12-04, thin capitals); the
+// owner's name in the brand (its period, the name itself is drawn) and every .person-name in the Georgia stack. The faces load from this site only (no Source Serif 4, Source Sans 3,
 // Inter or Manrope, nothing remote), document.fonts reports Montserrat loaded at the body's and the headings' 400 (quiet
 // display type since 2026-11-26), the h3's 600 and the 700 of strong text, no font file fails, labels are not clipped
 // and nothing overflows sideways. The headings in main and the name are set at 400, h3 at 600.
@@ -33,9 +33,9 @@ await runGuard('typography', async (page, { entry, base }) => {
     // The body face is WP1's (tokens and base); the face of any other element belongs to the element's owner.
     expect('body', 'Montserrat', 'WP1');
     expect('button, input, select, textarea, label, .button, .kicker, .chip, .pathway-chip, .evidence-status__tag, .nav a, .theme-toggle', 'Montserrat');
-    expect('h1:not(#home-name), h2, h3:not(.person-name)', 'Montserrat');
+    expect('h1, h2, h3:not(.person-name)', 'Montserrat');
     expect('.lead, .masthead__lead', 'Montserrat');
-    expect('#home-name, .brand strong, .person-name', 'Georgia');
+    expect('.brand strong, .person-name', 'Georgia');
     const faces = [...document.fonts];
     for (const face of faces.filter(face => face.status === 'error')) out.push({ owner: 'WP1', message: `font face ${face.family} ${face.weight} ${face.style} failed to load` });
     const loaded = faces.filter(face => face.status === 'loaded').map(face => face.family.replace(/["']/g, ''));

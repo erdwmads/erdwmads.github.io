@@ -13,13 +13,14 @@ export default async function checkCore({ root, distDir, publicDir, assetsDir, p
   // Retired spellings of the owner's name in any case, joined by spaces, underscores, hyphens, entities or markup:
   // LIU Yong / Lieu Yong forms, Mads Yong Lieu, and "Mads Lieu" without "I." or "Ioong" before it (so Y. Mads Lieu too),
   // plus Chinese-character forms (built from code points so this file never carries them). The header's drawn name is
-  // named "I. Mads Lieu" by its aria-label (2026-12-03); until then it wrote I<span class="brand__grain">.</span> Mads Lieu.
+  // named "I. Mads Lieu" by its aria-label (2026-12-03); the big name on Home and the entrance writes its stop in the
+  // grain's span, I<span class="name-grain">.</span> Mads Lieu (2026-12-04).
   const nameGap = "(?:[\\s_-]|&nbsp;|&#160;|<[^>]+>)";
   const staleNamePattern = new RegExp(
     [
       `(?:liu|lieu)${nameGap}*yong`,
       `mads${nameGap}+yong${nameGap}+lieu`,
-      `(?<!\\bI\\.\\s|\\bIoong\\s|\\bI<span class="brand__grain">\\.</span>\\s)\\bmads${nameGap}+lieu\\b`,
+      `(?<!\\bI\\.\\s|\\bIoong\\s|\\bI<span class="(?:brand__grain|name-grain)">\\.</span>\\s)\\bmads${nameGap}+lieu\\b`,
       String.fromCodePoint(0x5289, 0x96cd),
       String.fromCodePoint(0x5218, 0x96cd)
     ].join("|"),
@@ -339,7 +340,8 @@ export default async function checkCore({ root, distDir, publicDir, assetsDir, p
   if (protectedCard && /mission log \d|sol \d|passkey|password|unlock|entry/i.test(`${protectedCard.title} ${protectedCard.alt} ${protectedCard.credit}`)) fail("share-cards.json: the protected Research Log's card must show its public title only");
 
   for (const [file, marker] of [
-    ["index.html", `<h1 id="home-name">${expectedDisplayName}</h1>`],
+    // The big name's full stop is the gold grain's span (2026-12-04).
+    ["index.html", `<h1 id="home-name">${expectedDisplayName.replace(".", '<span class="name-grain">.</span>')}</h1>`],
     ["index.html", `<span class="person-name">${expectedFullName}</span>`],
     ["cv.html", `<p class="cv-identity"><span class="person-name">${expectedDisplayName}</span> `],
     ["cv.html", `<p class="cv-citation">Cite as <span class="person-name">Lieu, I. M.</span></p>`],

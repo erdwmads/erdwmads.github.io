@@ -27,7 +27,7 @@ try {
   assert.equal(await page.evaluate(()=>window.backgroundBefore===document.querySelector('.ambient-space-layer')),true,'Navigation keeps the same background layer');
   // The Home masthead (WP3) replaces the legacy hero; the name and the portrait keep their hooks.
   await page.locator('#home-name').waitFor();
-  assert.equal(await page.locator('h1').innerText(),'I. Mads Lieu');
+  assert.equal(await page.locator('h1').textContent(),'I. Mads Lieu');
   assert.equal(await page.locator('main img[src*="assets/img/profile"]').evaluate(e=>e.complete&&e.naturalWidth>0),true);
   await page.locator('.obs-fx-settings').click();
   const fx=page.locator('.ambient-fx-toggle');

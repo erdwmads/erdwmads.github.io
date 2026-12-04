@@ -8,13 +8,22 @@ Until 2026-11-30 the agents kept this record in a local handoff note outside the
 
 ## Now
 
-- Updated: 2026-12-03 by Claude Code.
-- Active editor: none. Uncommitted after the push: this file (the SHA and run of the drawn name). Claude Code keeps `src/data/photography.ts` and the photography images in mind for the photo wall, once the owner sends photographs (no captions); nothing is reserved until then.
+- Updated: 2026-12-04 by Claude Code.
+- Active editor: none. Uncommitted after the push: this file (the SHA and run of the big name). Claude Code keeps `src/data/photography.ts` and the photography images in mind for the photo wall, once the owner sends photographs (no captions); nothing is reserved until then.
 - Codex: Home comet tablet fix deployed at `9054a8f` (run 46417035063); three-mission player and header gold trace at `d64f462` (run 46366115344); release batch at 7c31c92 (run 46355733224).
-- Live site: the drawn name and the single header underline (2026-12-03, entry below), on top of `399027e` (run 46814324350).
+- Live site: `bf3e5be` (run 47014815088), the drawn name and the single header underline, on top of `399027e` (run 46814324350).
 - Stardust phase 1 (built by Codex) was published at the owner's request so that it can be reviewed on the live site.
 - Waiting for the owner:
   - Deferred ideas, not started: Talks & Posters, a Japanese edition.
+
+## 2026-12-04 — Claude Code — The big name in thin capitals
+
+- Did: the owner found the big name on Home and the entrance plain ("特別微軟雅黑"). Fifteen lettering candidates (drawn and Georgia variants) were turned down ("不好看"); of twelve typeface directions the owner liked 7, thin widely spaced sans capitals ("7不錯"), allowed font downloads and left the face to Claude Code ("你決定"). Ten open-licence faces of that direction were compared in the real pages (Montserrat, Jost, Josefin Sans, Raleway, Lexend Exa, Saira, Michroma, Outfit, Red Hat Display; downloaded for the comparison only, none added to the site). Chosen: Montserrat at weight 200, tracking 0.26 em, capitals by CSS over the unchanged text; it is the site's own family, and its file already carries the thin weights, so `01-fonts.css` declares 100 to 800 and nothing is downloaded. The full stop is the header's gold grain at rest (`.name-grain`, sharing the grain rules in `components/brand-mark.css`). Home: 1.8 to 3.375 rem (phones 1.45 to 2.5 rem); the entrance: 0.78 of `--ed-name`. Share cards keep Georgia.
+- Tests brought up to date: `typography` (Home's name in Montserrat), `experimental-folio` and `home-background` (the text, not the capitals `innerText` returns), `check-site` (the name's markup with the grain).
+- Checks (local): 791 unit tests, build, PPT export, site check, CSS lint (bundle 277,822 B of 278,528), git diff --check; style-snapshot unchanged; browser: typography, experimental-folio, home-background, home-opening, home-poster, the arrival tests, arrival-veil and backdrop-contrast (both now hide the name's grain with the words, as the brand's), late-light, page-width, forced-colors, brand-mark, first-paint. home-sky-ease fails here and on the live site alike (a fast-scroll frame drops the sky by 0.11 to 0.14 of a 0.10 limit); not this change.
+- Commit: see the dated line added after the push.
+- Status: published on the owner's "上線" (2026-12-04).
+- Next: the owner reviews it on the live site.
 
 ## 2026-12-03 — Claude Code — The drawn name in the header
 
@@ -26,6 +35,7 @@ Until 2026-11-30 the agents kept this record in a local handoff note outside the
 - Commit: see the dated line added after the push.
 - Status: published on the owner's "做进网站然后上线" (2026-12-03).
 - Next: the owner reviews it on the live site; its size can grow if the owner wants more presence.
+- 2026-12-03: commit `bf3e5be` Draw the header's name as a signature and write it on the entrance; deployed (run 47014815088). On the live site the header carries the drawn name at 1440, 1024 (header 137 px) and 390 px, named "I. Mads Lieu", no page errors.
 
 ## 2026-12-02 — Claude Code — One underline under the current header link
 

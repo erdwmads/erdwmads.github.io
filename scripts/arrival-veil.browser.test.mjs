@@ -13,7 +13,8 @@ const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const base = process.env.SITE_TEST_URL || 'http://127.0.0.1:4322';
 const browser = await chromium.launch({ headless: true, ...(process.env.EDGE_EXECUTABLE ? { executablePath: process.env.EDGE_EXECUTABLE } : {}) });
-const hide = '.arrival-signature, .arrival-signature * { color: transparent !important; border-color: transparent !important; }';
+// The name's gold grain (2026-12-04) is a mark, not a glyph: hidden with the words.
+const hide = '.arrival-signature, .arrival-signature * { color: transparent !important; border-color: transparent !important; } .name-grain::before { visibility: hidden !important; }';
 
 // In the blank page: decode PNGs (base64) into luminance and grey arrays.
 const decoder = `window.decode = async (png) => {
