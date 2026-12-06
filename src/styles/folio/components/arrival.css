@@ -9,7 +9,7 @@
   padding: 0;
   border: 0;
   overflow: hidden;
-  background: var(--obs-plate-night);
+  background: var(--obs-arrival-night);
 }
 
 /* An opaque plate: no UA backdrop to vanish at close() (a tone step, 2026-11-29). */

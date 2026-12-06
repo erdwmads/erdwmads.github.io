@@ -351,8 +351,8 @@
   --obs-atlas-scrim: rgba(6, 11, 24, .74);
   /* The entrance title's legibility shadow, a halo that hugs the glyphs (2026-11-29: it replaced a night ground under
      the text that read as a box), so the dust passes behind the words and dims only right around them. */
-  --obs-arrival-shadow: 0 2px 12px #0f1625, 0 0 1px #0a0f1a, 0 0 3px rgba(10, 15, 26, .95), 0 0 8px rgba(10, 15, 26, .85), 0 0 18px rgba(10, 15, 26, .7), 0 0 36px rgba(10, 15, 26, .5);
-  --obs-arrival-label-shadow: 0 1px 5px #0f1625;
+  --obs-arrival-shadow: 0 2px 12px #05070c, 0 0 1px #05070c, 0 0 3px rgba(5, 7, 12, .95), 0 0 8px rgba(5, 7, 12, .85), 0 0 18px rgba(5, 7, 12, .7), 0 0 36px rgba(5, 7, 12, .5);
+  --obs-arrival-label-shadow: 0 1px 5px #05070c;
   --obs-chip-face: rgba(13, 20, 37, .44);
   --obs-chip-edge: rgba(244, 239, 229, .24);
   --obs-record-depth: inset 0 1px color-mix(in srgb, var(--obs-edge-cool) 12%, transparent), 0 4px 14px rgba(0, 0, 0, .1);
@@ -395,8 +395,12 @@
 }
 
 :root {
-  /* Theme-independent grounds: night plates, the presentation screen and the overlay scrim. */
+  /* Theme-independent grounds: night plates, the entrance, the presentation screen and the overlay scrim. The entrance
+     stands on a near-black night (owner, 2026-12-06: "直接黑一點", not the grey-blue of the plates), which keeps a trace
+     of the ink blue so the hand-over to Home's evening sky is a dawn, not a jump, and moving stars never smear on
+     black OLED pixels; it equals the first-paint style in SiteShell.astro. */
   --obs-plate-night: #0a0f1a;
+  --obs-arrival-night: #05070c;
   --obs-screen: #05070c;
   --obs-scrim: rgba(10, 13, 19, .6);
 

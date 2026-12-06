@@ -17,5 +17,5 @@ html.cosmic-arrival-active {
   scrollbar-gutter: stable;
   /* The scrollbar returns in the gutter's night and turns to the theme over 700 ms (03-base.css): it fades in (owner,
      2026-11-30). */
-  scrollbar-color: var(--obs-plate-night) var(--obs-plate-night);
+  scrollbar-color: var(--obs-arrival-night) var(--obs-arrival-night);
 }

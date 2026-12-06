@@ -8,14 +8,31 @@ Until 2026-11-30 the agents kept this record in a local handoff note outside the
 
 ## Now
 
-- Updated: 2026-12-04 by Claude Code.
-- Active editor: none. Uncommitted after the push: this file (the SHA and run of the Research Log removal). Claude Code keeps `src/data/photography.ts` and the photography images in mind for the photo wall, once the owner sends photographs (no captions); nothing is reserved until then.
+- Updated: 2026-12-07 by Claude Code.
+- Active editor: none. Uncommitted after the push: this file (the SHA and run of the darker entrance and of Codex's mission notebook test). Claude Code keeps `src/data/photography.ts` and the photography images in mind for the photo wall, once the owner sends photographs (no captions); nothing is reserved until then.
 - Codex: Home comet tablet fix deployed at `9054a8f` (run 46417035063); three-mission player and header gold trace at `d64f462` (run 46366115344); release batch at 7c31c92 (run 46355733224).
-- Live site: the Research Log removal (entry below), on top of `29edf07` (run 47244935594), the big name in thin capitals.
+- Live site: the darker entrance and Codex's mission notebook test (entries below), on top of `9f5d504` (run 47287469950), the Research Log removal.
 - Stardust phase 1 (built by Codex) was published at the owner's request so that it can be reviewed on the live site.
+- Codex: the mission notebook regression test was published with the darker entrance on the owner's "連 Codex 的一起上線" (2026-12-07).
 - Waiting for the owner:
-  - Codex's mission player: `observation-workspaces` fails at 390 px (the mission notebook is open where the test expects it closed), on the live site too, so it predates the removal; Codex's area.
   - Deferred ideas, not started: Talks & Posters, a Japanese edition.
+
+## 2026-12-06 — Claude Code — A darker entrance
+
+- Did: the owner asked for the entrance to stand on something darker than the grey-blue night ("直接黑一點"). It now has its own ground, `--obs-arrival-night` `#05070c` (was the night plates' `#0a0f1a`): the dialog, the first-paint style in `SiteShell.astro`, the scrollbar while the entrance holds, and the halos behind its words. Near-black rather than pure black (the editor's recommendation): a trace of the ink blue keeps the hand-over into Home's evening sky a dawn rather than a jump, and moving stars do not smear on black OLED pixels. The night plates elsewhere keep `#0a0f1a`. `docs/ui-invariants.md` and the page-width test follow (the Space track is no longer near the entrance's night, so that one assertion became a note).
+- Checks (local): build, PPT export, site check, 698 unit tests, CSS lint (bundle 248,593 B), image audit, `git diff --check`; browser: arrival, arrival-focus, arrival-handover, arrival-performance, arrival-skip-icon, arrival-theme, arrival-veil, contrast, first-paint, page-width and every style-snapshot area pass. `home-opening` fails here and also on a clean `9f5d504` build (one pass, one fail), so it is a timing flake older than this change; `backdrop-contrast` failed twice in the full run on Research and passed alone (6/6 clean). Before/after screenshots of the entrance at three stages: local handoff folder, 2026-12-06.
+- Commit: see the dated line added after the push.
+- Status: published on the owner's "連 Codex 的一起上線" (2026-12-07), together with Codex's mission notebook test (entry below).
+- Next: the owner reviews the entrance on the live site.
+
+## 2026-12-04 — Codex — Mission notebook defaults and rotation
+
+- Did: corrected the observation-workspaces browser test. Since `7c31c92`, the notebook uses the initial viewport width once. The test now checks fresh desktop and phone visits separately from resizing an open notebook or widening one the reader closed. It also checks that the phone model precedes the notes. On Origins the same test now operates the visible Local melting button on a phone.
+- Checks in an independent copy: reproduced the original 1440 to 390 px failure on `9f5d504`; production build, PPT export and site check passed, along with 698 unit tests and all eight observation-workspaces / sample-missions browser tests, including keyboard focus across tablet rotation. The horizontal chapter swipe passed on its isolated rerun.
+- Commit: uncommitted.
+- Status: uncommitted, waiting for the owner.
+- Next: await the owner's release instruction.
+- 2026-12-07 (Claude Code): released by the owner ("連 Codex 的一起上線") and published with the darker entrance as its own commit; the SHA follows in the darker entrance's dated line.
 
 ## 2026-12-04 — Claude Code — The Research Log leaves the site
 
@@ -27,6 +44,7 @@ Until 2026-11-30 the agents kept this record in a local handoff note outside the
 - Commit: see the dated line added after the push.
 - Status: published on the owner's "上線" (2026-12-04).
 - Next: the owner reviews it on the live site.
+- 2026-12-04: commit `9f5d504` Take the Research Log off the site; deployed (run 47287469950). On the live site `research-log.html` and `research-graduation.html` send readers to Research, the encrypted payload and the Mission Log images answer 404, the header has the eight links only at 1440, 1024 and 390 px, the research atlas shows its label styles, no page errors.
 
 ## 2026-12-04 — Claude Code — The big name in thin capitals
 

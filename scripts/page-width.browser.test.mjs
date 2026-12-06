@@ -88,7 +88,7 @@ try {
     if (await fresh.evaluate(() => document.querySelector('#cosmic-arrival')?.open)) {
       const shot = await fresh.screenshot({ clip: { x: width - scrollbar, y: Math.round(height / 2), width: scrollbar, height: 1 }, scale: 'css' });
       const colour = await fresh.evaluate(async png => { const i = new Image(); i.src = 'data:image/png;base64,' + png; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = 1; const g = c.getContext('2d'); g.drawImage(i, 0, 0); return [...g.getImageData(Math.floor(i.width / 2), 0, 1, 1).data.slice(0, 3)]; }, shot.toString('base64'));
-      assert.ok(colour.every((v, k) => Math.abs(v - [10, 15, 26][k]) <= 3), `${label}: the gutter shows the scene's night (rgb ${colour})`);
+      assert.ok(colour.every((v, k) => Math.abs(v - [5, 7, 12][k]) <= 3), `${label}: the gutter shows the entrance's night (rgb ${colour})`);
       await fresh.keyboard.press('Escape');
       await fresh.waitForFunction(() => !document.querySelector('#cosmic-arrival').open, null, { timeout: 5000 });
       assert.ok(await fresh.evaluate(() => document.documentElement.getAnimations().some(a => a.transitionProperty === 'scrollbar-color')), `${label}: the scrollbar fades in from the night after the close`);
@@ -118,7 +118,8 @@ try {
     const thumb = Math.min(...column.map(px => distance(px, rgb(theming.border))));
     assert.ok(distance(track, rgb(theming.paper)) <= 3, `${label}: the scrollbar's track is the ground (rgb ${track} vs ${theming.paper})`);
     assert.ok(thumb <= 6, `${label}: the thumb is drawn in the control border (closest ${thumb} levels away)`);
-    if (theme === 'space') assert.ok(distance(track, [10, 15, 26]) <= 12, `${label}: the track stays near the entrance's night (rgb ${track})`);
+    // (The entrance's night is near-black since 2026-12-06, so the Space track is no longer near it; the scrollbar's
+    // fade from that night is checked above.)
     await fresh.emulateMedia({ forcedColors: 'active' });
     assert.equal(await fresh.evaluate(() => getComputedStyle(document.documentElement).scrollbarColor), 'auto', `${label}: forced colours keep the system's scrollbar`);
     await fresh.emulateMedia({ forcedColors: 'none' });
