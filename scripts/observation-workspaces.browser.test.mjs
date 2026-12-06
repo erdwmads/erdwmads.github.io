@@ -13,12 +13,13 @@ try {
  const page=await browser.newPage({viewport:{width:1440,height:1050},reducedMotion:'reduce'});
  page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>sessionStorage.setItem('mads-cosmic-arrival-v1','done'));
- await page.goto(base+'/ryugu-bennu.html');
- assert.equal(await page.locator('.mission-workspace').count(),1,'mission workspace exists');
  const view=page.locator('[data-mission-viewport]'),notes=page.locator('[data-mission-notebook]');
- await view.scrollIntoViewIfNeeded();
- const ready=()=>page.waitForFunction(()=>window.sampleMissions?.state.ready,null,{timeout:60000});await ready();
+ const ready=()=>page.waitForFunction(()=>window.sampleMissions?.state.ready,null,{timeout:60000});
  for(const mission of ['hayabusa2','osiris-rex']) {
+  await page.goto(base+'/ryugu-bennu.html');
+  assert.equal(await page.locator('.mission-workspace').count(),1,'mission workspace exists');
+  await view.scrollIntoViewIfNeeded();await ready();
+  assert.equal(await notes.evaluate(n=>n.open),true,'a fresh desktop notebook starts open');
   await page.evaluate(id=>sampleMissions.choose(id),mission);await ready();
   for(const stage of [0,2,4,5]) {
    await page.evaluate(stage=>sampleMissions.select(stage,.5),stage);await view.scrollIntoViewIfNeeded();
@@ -43,15 +44,20 @@ try {
   }
   await page.locator('.mission-workspace').screenshot({path:fileURLToPath(new URL(mission+'-desktop.png',evidence))});
   await page.setViewportSize({width:390,height:844});
-  assert.equal(await notes.evaluate(n=>n.open),false);
   const v=await view.boundingBox(),n=await notes.boundingBox();assert(n.y>=v.y+v.height,'mobile visual precedes notes');
+  assert.equal(await notes.evaluate(n=>n.open),true,'narrowing the existing workspace keeps the notebook open');
+  await page.reload();
+  await view.scrollIntoViewIfNeeded();await ready();
+  assert.equal(await page.evaluate(()=>sampleMissions.state.mission),mission);
+  assert.equal(await notes.evaluate(n=>n.open),false,'a fresh phone notebook starts closed');
   await notes.locator(':scope > summary').focus();await page.keyboard.press('Enter');assert(await notes.evaluate(n=>n.open));
   await page.evaluate(()=>sampleMissions.select(2,.5));await page.locator('[data-mission-action=frame-sun]').click();
   assert.equal(await page.evaluate(()=>sampleMissions.state.reference),'sun');
   await notes.locator(':scope > summary').click();await view.scrollIntoViewIfNeeded();
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await view.screenshot({path:fileURLToPath(new URL(mission+'-mobile.png',evidence))});
-  await page.setViewportSize({width:1440,height:1050});assert(await notes.evaluate(n=>n.open));
+  await page.setViewportSize({width:1440,height:1050});
+  assert.equal(await notes.evaluate(n=>n.open),false,'widening the workspace preserves the reader’s closed notebook');
   results.push(mission+' desktop/mobile notes, model, frame controls and both-theme text contrast');
  }
  await page.goto(base+'/origins-study.html#stage=2&progress=0');
@@ -74,7 +80,7 @@ try {
  const before=await box();await page.locator('.theme-toggle').click();const after=await box();assert.deepEqual(after,before,'theme preserves model geometry');
  await page.locator('.observatory').screenshot({path:fileURLToPath(new URL('origins-light.png',evidence))});
  await page.setViewportSize({width:390,height:844});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
- await page.locator('#reaction-sequence button').nth(1).click();assert.equal(await page.evaluate(()=>study.state.progress),.27);
+ await page.getByRole('button',{name:/Local melting/}).click();assert.equal(await page.evaluate(()=>study.state.progress),.27);
  await page.locator('.observatory').screenshot({path:fileURLToPath(new URL('origins-mobile.png',evidence))});
  // Home has its own Explore list, so it carries no Continue exploring block.
  await page.goto(base+'/index.html');assert.equal(await page.locator('.continue-reading').count(),0,'Home does not repeat its Explore list');
