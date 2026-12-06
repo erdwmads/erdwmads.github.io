@@ -9,13 +9,21 @@ Until 2026-11-30 the agents kept this record in a local handoff note outside the
 ## Now
 
 - Updated: 2026-12-07 by Claude Code.
-- Active editor: none. Uncommitted after the push: this file (the SHA and run of the darker entrance and of Codex's mission notebook test). Claude Code keeps `src/data/photography.ts` and the photography images in mind for the photo wall, once the owner sends photographs (no captions); nothing is reserved until then.
+- Active editor: none. Uncommitted after the push: this file (the SHA and run of the CV's school places). Claude Code keeps `src/data/photography.ts` and the photography images in mind for the photo wall, once the owner sends photographs (no captions); nothing is reserved until then.
 - Codex: Home comet tablet fix deployed at `9054a8f` (run 46417035063); three-mission player and header gold trace at `d64f462` (run 46366115344); release batch at 7c31c92 (run 46355733224).
-- Live site: the darker entrance and Codex's mission notebook test (entries below), on top of `9f5d504` (run 47287469950), the Research Log removal.
+- Live site: `e792621` (run 47716422149), the darker entrance, with `30af8a1`, Codex's mission notebook test (entries below), on top of `9f5d504` (run 47287469950), the Research Log removal.
 - Stardust phase 1 (built by Codex) was published at the owner's request so that it can be reviewed on the live site.
 - Codex: the mission notebook regression test was published with the darker entrance on the owner's "連 Codex 的一起上線" (2026-12-07).
 - Waiting for the owner:
   - Deferred ideas, not started: Talks & Posters, a Japanese edition.
+
+## 2026-12-07 — Claude Code — The CV's school places
+
+- Did: on the owner's word, the two schools on the CV no longer say "Shanghai, China" but name the district: East China Model High School, "Jing'an District, Shanghai"; Shanghai Nanyang Model Junior High School, "Xuhui District, Shanghai" (`src/data/cv.ts`). The owner also asked for an English name of the primary school; no official one could be found (the school's site is not reachable from abroad), and the owner decided to leave the primary school off the CV.
+- Checks (local): build, PPT export, site check, 698 unit tests, `git diff --check`; the CV page in the preview shows both lines.
+- Commit: see the dated line added after the push.
+- Status: published on the owner's "上線" (2026-12-07).
+- Next: the owner reviews the CV on the live site.
 
 ## 2026-12-06 — Claude Code — A darker entrance
 
@@ -24,6 +32,7 @@ Until 2026-11-30 the agents kept this record in a local handoff note outside the
 - Commit: see the dated line added after the push.
 - Status: published on the owner's "連 Codex 的一起上線" (2026-12-07), together with Codex's mission notebook test (entry below).
 - Next: the owner reviews the entrance on the live site.
+- 2026-12-07: commits `30af8a1` Check the mission notebook's first visit apart from rotation (Codex's test) and `e792621` Stand the entrance on a near-black night; deployed (run 47716422149, build and deploy succeeded). On the live site the entrance and the page behind it are `rgb(5, 7, 12)` at 1440 and 390 px, no page errors.
 
 ## 2026-12-04 — Codex — Mission notebook defaults and rotation
 

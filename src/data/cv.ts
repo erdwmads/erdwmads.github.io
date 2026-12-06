@@ -43,12 +43,12 @@ export const education: readonly CvEntry[] = [
   {
     date: "2018/09 – 2021/06",
     title: "East China Model High School",
-    details: [{ text: "Shanghai, China", muted: true }]
+    details: [{ text: "Jing'an District, Shanghai", muted: true }]
   },
   {
     date: "2014/09 – 2018/06",
     title: "Shanghai Nanyang Model Junior High School",
-    details: [{ text: "Shanghai, China", muted: true }]
+    details: [{ text: "Xuhui District, Shanghai", muted: true }]
   }
 ];
 
