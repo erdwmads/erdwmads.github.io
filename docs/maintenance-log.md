@@ -9,13 +9,23 @@ Until 2026-11-30 the agents kept this record in a local handoff note outside the
 ## Now
 
 - Updated: 2026-12-07 by Claude Code.
-- Active editor: none. Uncommitted after the push: this file (the SHA and run of the CV's school places). Claude Code keeps `src/data/photography.ts` and the photography images in mind for the photo wall, once the owner sends photographs (no captions); nothing is reserved until then.
+- Active editor: none. Uncommitted after the push: this file (the SHA and run of the Paper Shelf update). Claude Code keeps `src/data/photography.ts` and the photography images in mind for the photo wall, once the owner sends photographs (no captions); nothing is reserved until then.
 - Codex: Home comet tablet fix deployed at `9054a8f` (run 46417035063); three-mission player and header gold trace at `d64f462` (run 46366115344); release batch at 7c31c92 (run 46355733224).
-- Live site: `e792621` (run 47716422149), the darker entrance, with `30af8a1`, Codex's mission notebook test (entries below), on top of `9f5d504` (run 47287469950), the Research Log removal.
+- Live site: `1b2a7ec` (run 47717426955), the CV's school places, on top of `e792621` (run 47716422149), the darker entrance, with `30af8a1`, Codex's mission notebook test (entries below), on top of `9f5d504` (run 47287469950), the Research Log removal.
 - Stardust phase 1 (built by Codex) was published at the owner's request so that it can be reviewed on the live site.
 - Codex: the mission notebook regression test was published with the darker entrance on the owner's "連 Codex 的一起上線" (2026-12-07).
 - Waiting for the owner:
   - Deferred ideas, not started: Talks & Posters, a Japanese edition.
+
+## 2026-12-07 — Claude Code — The Paper Shelf follows the thesis's references
+
+- Did: the owner asked for the Paper Shelf to follow the papers the thesis cites. The thesis session sent its reference list as bibliographic data only (60 journal articles in five groups, state of 2026-12-06; no thesis text or results). Groups A–C (CI and Orgueil, returned samples; carbonates, chronology and fluids; low-temperature dolomite) held 19 papers the shelf lacked; they are added (31 → 50): King 2020, Yokoyama 2023, Miyahara 2026, Nakashima 2024, Wilson 2024, Sugawara 2024, Kita 2024, Libourel 2026, Zolotov 2012, Arvidson & Mackenzie 1999, Kaczmarek & Sibley 2011 and 2014, Kell-Duivestein 2019, Land 1998, Molnár 2021, Müller 2019, Pina 2020, Zhang 2012, Zvir 2021. Chronology now shelves two papers (and its filter shows three).
+- Not added: groups D and E (dolomite crystal-structure papers and crystallographic software). The thesis session cautioned that listing them publicly would let readers infer unpublished methods and results; the editor agrees (the Analytical Pathway still marks single-crystal XRD as planned), so they stay off unless the owner decides otherwise. The seven shelf papers the thesis list does not name stay.
+- How: every field from the publisher's Crossref record (print year, as for Leroux 2024); three noted exceptions follow the printed paper (Arvidson & Mackenzie's second author, two run-together words in Land's title, Sugawara's superscript mass numbers). Summaries were drafted from each abstract and checked by a second, independent reader; relevance lines are general literature context, shown on the site as "My reading". Also checked: the 31 existing entries still match Crossref, none corrected or retracted.
+- Checks (local): build, PPT export (50 papers), site check, 698 unit tests, image audit, `git diff --check`; browser: paper-shelf (its chronology-filter count now comes from the data), paper-shelf-fallback and style-snapshot pass, with the collections baseline re-recorded for the taller shelf groups and wider group counts only.
+- Commit: see the dated line added after the push.
+- Status: published on the owner's "上線" (2026-12-07); groups D and E stay off the shelf.
+- Next: the owner skims the "My reading" lines on the live shelf; the shelf is synced again from the thesis's references when the owner asks.
 
 ## 2026-12-07 — Claude Code — The CV's school places
 
@@ -24,6 +34,7 @@ Until 2026-11-30 the agents kept this record in a local handoff note outside the
 - Commit: see the dated line added after the push.
 - Status: published on the owner's "上線" (2026-12-07).
 - Next: the owner reviews the CV on the live site.
+- 2026-12-07: commit `1b2a7ec` Name the school districts on the CV; deployed (run 47717426955, build and deploy succeeded). The live CV shows both district lines and no "Shanghai, China".
 
 ## 2026-12-06 — Claude Code — A darker entrance
 

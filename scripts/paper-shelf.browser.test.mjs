@@ -11,6 +11,8 @@ const shelf = JSON.parse(papersSource.slice(papersSource.indexOf('[', papersSour
 const shelved = shelf.length;
 // Papers shelved under a group, optionally only those a filter shows.
 const inGroup = (id, filter) => shelf.filter(paper => paper.primaryFilter === id && (!filter || paper.filters.includes(filter))).length;
+// Papers a filter shows, across all groups.
+const shownBy = filter => shelf.filter(paper => paper.filters.includes(filter)).length;
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const base = process.env.SITE_TEST_URL || process.env.TEST_BASE_URL || 'http://127.0.0.1:52523';
@@ -127,9 +129,9 @@ try {
     assert.ok(filterBoxes.every(([width, height]) => width >= 44 && height >= 44), `${theme}: filter targets ${JSON.stringify(filterBoxes)}`);
     await page.locator('[data-paper-filter="chronology"]').click();
     assert.equal(await page.locator('[data-paper-filter="chronology"]').getAttribute('aria-pressed'), 'true');
-    assert.equal(await page.locator('[data-paper-card]:visible').count(), 1);
-    assert.deepEqual(await page.locator('[data-paper-group]:visible').evaluateAll(nodes => nodes.map(node => node.dataset.paperGroup)), ['chronology']);
-    assert.equal(await page.locator('[data-paper-count]').innerText(), `1 of ${shelved} papers`);
+    assert.equal(await page.locator('[data-paper-card]:visible').count(), shownBy('chronology'));
+    assert.deepEqual(await page.locator('[data-paper-group]:visible').evaluateAll(nodes => nodes.map(node => node.dataset.paperGroup)), groupIds.filter(id => inGroup(id, 'chronology') > 0));
+    assert.equal(await page.locator('[data-paper-count]').innerText(), `${shownBy('chronology')} of ${shelved} papers`);
     assert.equal(await page.locator('[data-paper-count]').getAttribute('role'), 'status');
     await page.locator('[data-paper-filter="dolomite"]').click();
     assert.deepEqual(await page.locator('[data-paper-group]:visible').evaluateAll(nodes => nodes.map(node => node.dataset.paperGroup)), groupIds.filter(id => inGroup(id, 'dolomite') > 0));

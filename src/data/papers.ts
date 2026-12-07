@@ -16,6 +16,9 @@
 //   Exception: Crossref drops the ß in Endreß (1996); keep the published spelling.
 //   Also as published (2026-11-30): Crossref cuts Malone (1996)'s title before "50–200°C", and writes
 //   Németh (2021)'s Miller index with a spacing macron; the titles here follow the printed papers.
+//   And (2026-12-07): Crossref names only Arvidson for Arvidson & Mackenzie (1999), which the publisher's page
+//   lists with both authors; Crossref runs "from Dilute" and "after 32" together in Land (1998)'s title; and
+//   Sugawara (2024)'s mass numbers are set as superscripts (⁵³Mn–⁵³Cr), as printed.
 // - summary: what the paper reports. relevance: why it matters for my project, as
 //   literature context, never as my own result.
 export const papers = [
@@ -809,6 +812,486 @@ export const papers = [
       "Extraterrestrial materials",
       "EBSD",
       "In Japanese"
+    ]
+  },
+  {
+    "id": "king-2020",
+    "primaryFilter": "ci-orgueil",
+    "filters": [
+      "ci-orgueil",
+      "methods"
+    ],
+    "title": "Terrestrial modification of the Ivuna meteorite and a reassessment of the chemical composition of the CI type specimen",
+    "authors": [
+      { "family": "King", "initials": "A. J." }
+    ],
+    "authorCount": 5,
+    "year": 2020,
+    "journal": "Geochimica et Cosmochimica Acta",
+    "volume": "268",
+    "pages": "73–89",
+    "doi": "10.1016/j.gca.2019.09.041",
+    "summary": "Two Ivuna stones, kept in nitrogen and in air, are phyllosilicate-rich breccias whose sections showed terrestrial sulfate veins or surface grains; with literature data, they give a new average Ivuna composition agreeing with solar photospheric abundances.",
+    "relevance": "A record of terrestrial sulfate formation in the CI type specimen, useful context when separating Earth-made sulfates from parent-body alteration products in Orgueil.",
+    "tags": [
+      "Ivuna",
+      "CI chondrite",
+      "Terrestrial weathering",
+      "Bulk chemistry"
+    ]
+  },
+  {
+    "id": "yokoyama-2023",
+    "primaryFilter": "ryugu-bennu",
+    "filters": [
+      "ryugu-bennu",
+      "ci-orgueil",
+      "chronology"
+    ],
+    "title": "Samples returned from the asteroid Ryugu are similar to Ivuna-type carbonaceous meteorites",
+    "authors": [
+      { "family": "Yokoyama", "initials": "T." }
+    ],
+    "authorCount": 149,
+    "year": 2023,
+    "journal": "Science",
+    "volume": "379",
+    "articleNumber": "eabn7850",
+    "doi": "10.1126/science.abn7850",
+    "summary": "Ryugu samples consist mainly of CI-like material formed in aqueous fluid on a parent planetesimal; primary minerals were altered by fluids at about 37 °C roughly 5.2 million years after the first Solar System solids.",
+    "relevance": "The benchmark comparison of returned Ryugu samples with CI chondrites, the group that includes Orgueil; its alteration temperature and timing describe Ryugu as a comparison material, not Orgueil itself.",
+    "tags": [
+      "Ryugu",
+      "CI chondrite",
+      "Aqueous alteration",
+      "Alteration age"
+    ]
+  },
+  {
+    "id": "miyahara-2026",
+    "primaryFilter": "ryugu-bennu",
+    "filters": [
+      "ryugu-bennu",
+      "methods"
+    ],
+    "title": "Pyrrhotite-driven early-stage terrestrial alteration in Ryugu grains",
+    "authors": [
+      { "family": "Miyahara", "initials": "M." }
+    ],
+    "authorCount": 9,
+    "year": 2026,
+    "journal": "Nature Communications",
+    "volume": "17",
+    "articleNumber": "6952",
+    "doi": "10.1038/s41467-026-73875-7",
+    "summary": "Controlled air-exposure experiments show Ryugu grains altering within weeks to months: pyrrhotite develops Fe–O-rich amorphous rims, at an estimated ~0.1 nm per day in low humidity, while nearby phyllosilicates amorphise and organic matter is modified.",
+    "relevance": "Shows how quickly sulfide-led terrestrial alteration begins in CI-like returned grains, context for telling Earth-made features from parent-body ones in Orgueil, which has been on Earth since 1864.",
+    "tags": [
+      "Ryugu",
+      "Terrestrial weathering",
+      "Pyrrhotite",
+      "Curation"
+    ]
+  },
+  {
+    "id": "nakashima-2024",
+    "primaryFilter": "methods",
+    "filters": [
+      "methods",
+      "ryugu-bennu"
+    ],
+    "title": "Development of preparation methods of polished sections of returned samples from asteroid Ryugu by the Hayabusa2 spacecraft",
+    "authors": [
+      { "family": "Nakashima", "initials": "D." }
+    ],
+    "authorCount": 8,
+    "year": 2024,
+    "journal": "Meteoritics & Planetary Science",
+    "volume": "59",
+    "pages": "1829–1844",
+    "doi": "10.1111/maps.14036",
+    "summary": "Tests on CI and CM chondrite analogues and Ryugu samples set a four-step polished-section procedure (epoxy coating, embedding, wire-saw cutting, dry hand polishing) relying on low-viscosity epoxy, dry handling and X-ray CT targeting.",
+    "relevance": "Its reported side effects, epoxy-related zoning in SEM images and fractures in anhydrous minerals possibly caused by dry polishing, are preparation artefacts to keep in mind when reading electron images of porous CI chondrites such as Orgueil.",
+    "tags": [
+      "Sample preparation",
+      "Polished sections",
+      "Ryugu"
+    ]
+  },
+  {
+    "id": "wilson-2024",
+    "primaryFilter": "methods",
+    "filters": [
+      "methods"
+    ],
+    "title": "A sample preparation guide for clay-rich carbonaceous chondrites",
+    "authors": [
+      { "family": "Wilson", "initials": "B. J. K." }
+    ],
+    "authorCount": 5,
+    "year": 2024,
+    "journal": "Meteoritics & Planetary Science",
+    "volume": "59",
+    "pages": "560–567",
+    "doi": "10.1111/maps.14140",
+    "summary": "Smectite-rich, C2-ungrouped Tarda slakes in polar polishing liquids; nonpolar hexane and mineral oil did not swell a montmorillonite analogue and were built into a mounting, cutting and polishing procedure suited to microprobe analysis.",
+    "relevance": "Orgueil's matrix also holds smectite (saponite) intergrown with serpentine, so this nonpolar-liquid routine is useful context for preparing clay-rich CI chondrites, though the paper tested only Tarda and a clay analogue.",
+    "tags": [
+      "Sample preparation",
+      "Smectite",
+      "Tarda"
+    ]
+  },
+  {
+    "id": "sugawara-2024",
+    "primaryFilter": "chronology",
+    "filters": [
+      "chronology",
+      "dolomite",
+      "ci-orgueil",
+      "ryugu-bennu",
+      "methods"
+    ],
+    "title": "Update on the ⁵³Mn–⁵³Cr ages of dolomite in the Ivuna CI chondrite and asteroid Ryugu sample",
+    "authors": [
+      { "family": "Sugawara", "initials": "S." }
+    ],
+    "authorCount": 6,
+    "year": 2024,
+    "journal": "Geochimica et Cosmochimica Acta",
+    "volume": "382",
+    "pages": "40–50",
+    "doi": "10.1016/j.gca.2024.08.013",
+    "summary": "Synthetic Mn-, Cr- and Fe-bearing dolomite standards gave SIMS Mn/Cr sensitivity factors of 0.8–0.9, revising the ⁵³Mn–⁵³Cr age of Ivuna dolomite to 4564.0 Ma and of Ryugu sample A0058 dolomite to 4562.8 Ma.",
+    "relevance": "Shows that dolomite ⁵³Mn–⁵³Cr ages hinge on a matrix-matched SIMS standard and gives updated dolomite formation ages for the CI chondrite Ivuna and for Ryugu, context for the timing of carbonate growth in CI material such as Orgueil.",
+    "tags": [
+      "Mn–Cr",
+      "Dolomite standards",
+      "Ivuna",
+      "Ryugu"
+    ]
+  },
+  {
+    "id": "kita-2024",
+    "primaryFilter": "ryugu-bennu",
+    "filters": [
+      "ryugu-bennu",
+      "dolomite",
+      "methods"
+    ],
+    "title": "Disequilibrium oxygen isotope distribution among aqueously altered minerals in Ryugu asteroid returned samples",
+    "authors": [
+      { "family": "Kita", "initials": "N. T." }
+    ],
+    "authorCount": 89,
+    "year": 2024,
+    "journal": "Meteoritics & Planetary Science",
+    "volume": "59",
+    "pages": "2097–2116",
+    "doi": "10.1111/maps.14163",
+    "summary": "SIMS oxygen three-isotope analyses of magnetite, dolomite and breunnerite in two Ryugu sections point to isotopically heterogeneous fluids, with dolomite and breunnerite forming later at higher water/rock ratios near fluid–solid isotopic equilibrium.",
+    "relevance": "A Ryugu comparison for the fluid conditions of dolomite growth, with a caution that, lacking a Mn-bearing dolomite SIMS standard, the paper's magnetite–dolomite temperatures (51 or 78 °C) remain uncertain.",
+    "tags": [
+      "Ryugu",
+      "Oxygen isotopes",
+      "Dolomite",
+      "SIMS"
+    ]
+  },
+  {
+    "id": "libourel-2026",
+    "primaryFilter": "ryugu-bennu",
+    "filters": [
+      "ryugu-bennu",
+      "dolomite",
+      "methods"
+    ],
+    "title": "Low temperature brine formation by serpentinization on asteroid (162,173) Ryugu",
+    "authors": [
+      { "family": "Libourel", "initials": "G." }
+    ],
+    "authorCount": 10,
+    "year": 2026,
+    "journal": "Earth and Planetary Science Letters",
+    "volume": "679",
+    "articleNumber": "119885",
+    "doi": "10.1016/j.epsl.2026.119885",
+    "summary": "Cathodoluminescence of Ryugu dolomite reveals concentric epitaxial overgrowths with varying Mn²⁺-activated luminescence, which the authors read as fluids evolving into saturated brines produced locally by serpentinization, with dolomite an early evaporite-sequence phase.",
+    "relevance": "A Ryugu-based model of brine-driven dolomite growth that the authors suggest may extend to other CI chondrite parent bodies, one hypothesis to weigh for carbonate formation in Orgueil.",
+    "tags": [
+      "Ryugu",
+      "Cathodoluminescence",
+      "Brines",
+      "Serpentinization"
+    ]
+  },
+  {
+    "id": "zolotov-2012",
+    "primaryFilter": "ci-orgueil",
+    "filters": [
+      "ci-orgueil"
+    ],
+    "title": "Aqueous fluid composition in CI chondritic materials: Chemical equilibrium assessments in closed systems",
+    "authors": [
+      { "family": "Zolotov", "initials": "M. Y." }
+    ],
+    "authorCount": 1,
+    "year": 2012,
+    "journal": "Icarus",
+    "volume": "220",
+    "pages": "713–729",
+    "doi": "10.1016/j.icarus.2012.05.036",
+    "summary": "Closed-system equilibrium models of water–rock–gas interaction with CI-type solids (water/rock 0.1–1000, below 350 °C) yield mostly alkaline, typically NaCl-type fluids carrying carbonate species, with little Mg, Ca, Fe or Mn and negligible sulfate.",
+    "relevance": "A modelled, not measured, thermodynamic baseline for fluids in equilibrium with CI-type solids, background on the fluid chemistry in which carbonates such as those in Orgueil may have precipitated.",
+    "tags": [
+      "Fluid chemistry",
+      "Thermodynamic models",
+      "CI chondrites"
+    ]
+  },
+  {
+    "id": "arvidson-mackenzie-1999",
+    "primaryFilter": "dolomite",
+    "filters": [
+      "dolomite"
+    ],
+    "title": "The dolomite problem; control of precipitation kinetics by temperature and saturation state",
+    "authors": [
+      { "family": "Arvidson", "initials": "R. S." },
+      { "family": "Mackenzie", "initials": "F. T." }
+    ],
+    "authorCount": 2,
+    "year": 1999,
+    "journal": "American Journal of Science",
+    "volume": "299",
+    "pages": "257–288",
+    "doi": "10.2475/ajs.299.4.257",
+    "summary": "Seeded flow-reactor experiments at about 100–200 °C fitted dolomite precipitation rates to a saturation-state rate law, confirming a strong temperature dependence (activation energy 31.9 kcal mol⁻¹); products were typically Ca-rich protodolomite overgrowths.",
+    "relevance": "A kinetic framing of the dolomite problem in terms of temperature and saturation state: general background on how these factors govern dolomite precipitation, relevant when considering carbonate formation during aqueous alteration.",
+    "tags": [
+      "Dolomite problem",
+      "Kinetics",
+      "Protodolomite"
+    ]
+  },
+  {
+    "id": "kaczmarek-sibley-2011",
+    "primaryFilter": "dolomite",
+    "filters": [
+      "dolomite"
+    ],
+    "title": "On the evolution of dolomite stoichiometry and cation order during high-temperature synthesis experiments: An alternative model for the geochemical evolution of natural dolomites",
+    "authors": [
+      { "family": "Kaczmarek", "initials": "S. E." },
+      { "family": "Sibley", "initials": "D. F." }
+    ],
+    "authorCount": 2,
+    "year": 2011,
+    "journal": "Sedimentary Geology",
+    "volume": "240",
+    "pages": "30–40",
+    "doi": "10.1016/j.sedgeo.2011.07.003",
+    "summary": "In high-temperature experiments where dolomite replaced calcite, disordered dolomite formed first, its composition dependent on initial solution Mg/Ca and nearly constant until over 95% replacement, while cation order kept rising throughout.",
+    "relevance": "Shows that composition and cation order can evolve independently in dolomite: a caution against inferring formation history from stoichiometry alone when interpreting Ca–Mg carbonates.",
+    "tags": [
+      "Cation ordering",
+      "Stoichiometry",
+      "Experiments"
+    ]
+  },
+  {
+    "id": "kaczmarek-sibley-2014",
+    "primaryFilter": "dolomite",
+    "filters": [
+      "dolomite"
+    ],
+    "title": "Direct physical evidence of dolomite recrystallization",
+    "authors": [
+      { "family": "Kaczmarek", "initials": "S. E." },
+      { "family": "Sibley", "initials": "D. F." }
+    ],
+    "authorCount": 2,
+    "year": 2014,
+    "journal": "Sedimentology",
+    "volume": "61",
+    "pages": "1862–1882",
+    "doi": "10.1111/sed.12119",
+    "summary": "Sixty-five synthesis experiments at 218 °C demonstrate recrystallization changing dolomite stoichiometry, cation ordering and nanometre-scale surface texture (growth mounds giving way to flat layers), supporting a four-phase model of replacement and recrystallization.",
+    "relevance": "Proposes that, if the experiments apply to natural low-temperature dolomite, nanometre-scale surface texture records whether recrystallization occurred: background for judging whether dolomite properties are primary or later overprints.",
+    "tags": [
+      "Recrystallization",
+      "Cation ordering",
+      "Surface texture"
+    ]
+  },
+  {
+    "id": "kell-duivestein-2019",
+    "primaryFilter": "dolomite",
+    "filters": [
+      "dolomite"
+    ],
+    "title": "Controls of temperature, alkalinity and calcium carbonate reactant on the evolution of dolomite and magnesite stoichiometry and dolomite cation ordering degree - An experimental approach",
+    "authors": [
+      { "family": "Kell-Duivestein", "initials": "I. J." }
+    ],
+    "authorCount": 4,
+    "year": 2019,
+    "journal": "Chemical Geology",
+    "volume": "529",
+    "articleNumber": "119292",
+    "doi": "10.1016/j.chemgeo.2019.119292",
+    "summary": "Batch experiments at 150–220 °C indicate that stoichiometric, ordered dolomite forms by ripening through metastable precursors at temperature-controlled rates; extrapolation gives about 1.4 and 6.8 Myr to approach ideal dolomite at 50 and 25 °C.",
+    "relevance": "Rates for dolomite stoichiometric ripening and cation ordering measured at 150–220 °C and extrapolated to 25–50 °C: general context for the degree of cation ordering in carbonates formed at low temperature.",
+    "tags": [
+      "Cation ordering",
+      "Kinetics",
+      "Magnesite"
+    ]
+  },
+  {
+    "id": "land-1998",
+    "primaryFilter": "dolomite",
+    "filters": [
+      "dolomite"
+    ],
+    "title": "Failure to Precipitate Dolomite at 25 °C from Dilute Solution Despite 1000-Fold Oversaturation after 32 Years",
+    "authors": [
+      { "family": "Land", "initials": "L. S." }
+    ],
+    "authorCount": 1,
+    "year": 1998,
+    "journal": "Aquatic Geochemistry",
+    "volume": "4",
+    "pages": "361–368",
+    "doi": "10.1023/A:1009688315854",
+    "summary": "A dilute solution (ionic strength 0.025) held at 25 °C and more than 1000-fold oversaturated with respect to dolomite had still not precipitated dolomite after 32 years.",
+    "relevance": "A 32-year experiment in which strong oversaturation of a dilute solution at 25 °C did not yield dolomite: a reminder that kinetic barriers matter when considering low-temperature dolomite formation.",
+    "tags": [
+      "Dolomite problem",
+      "Low temperature",
+      "Kinetic barrier"
+    ]
+  },
+  {
+    "id": "molnar-2021",
+    "primaryFilter": "dolomite",
+    "filters": [
+      "dolomite"
+    ],
+    "title": "Clay minerals affect calcium (magnesium) carbonate precipitation and aging",
+    "authors": [
+      { "family": "Molnár", "initials": "Z." }
+    ],
+    "authorCount": 4,
+    "year": 2021,
+    "journal": "Earth and Planetary Science Letters",
+    "volume": "567",
+    "articleNumber": "116971",
+    "doi": "10.1016/j.epsl.2021.116971",
+    "summary": "In Mg-free titrations, smectite triggered nucleation at lower supersaturation and gave calcite rather than vaterite; after months of ageing in Mg-bearing solutions, protodolomite and low-Mg calcite formed alongside smectite, whereas clay-free runs kept aragonite.",
+    "relevance": "Experimental evidence that a swelling clay can steer which calcium carbonate nucleates and how Mg-bearing products age, context for carbonates set in the smectite- and serpentine-bearing matrix of CI chondrites such as Orgueil.",
+    "tags": [
+      "Smectite",
+      "Protodolomite",
+      "Experiments"
+    ]
+  },
+  {
+    "id": "muller-2019",
+    "primaryFilter": "methods",
+    "filters": [
+      "dolomite",
+      "methods"
+    ],
+    "title": "Calibration of the oxygen and clumped isotope thermometers for (proto-)dolomite based on synthetic and natural carbonates",
+    "authors": [
+      { "family": "Müller", "initials": "I. A." }
+    ],
+    "authorCount": 8,
+    "year": 2019,
+    "journal": "Chemical Geology",
+    "volume": "525",
+    "pages": "1–17",
+    "doi": "10.1016/j.chemgeo.2019.07.014",
+    "summary": "Synthetic and natural (proto-)dolomites give a dolomite-specific clumped-isotope (Δ47) calibration for 25–1100 °C alongside an oxygen isotope calibration; for dolomites formed at 0–100 °C, a calcite Δ47 calibration returns temperatures 3–16 °C colder.",
+    "relevance": "Isotope thermometry is a common route to carbonate formation temperatures in carbonaceous chondrites; this calibration shows why dolomite needs its own relationships rather than those derived for calcite.",
+    "tags": [
+      "Clumped isotopes",
+      "Thermometry",
+      "Protodolomite"
+    ]
+  },
+  {
+    "id": "pina-2020",
+    "primaryFilter": "dolomite",
+    "filters": [
+      "dolomite"
+    ],
+    "title": "Dolomite cation order in the geological record",
+    "authors": [
+      { "family": "Pina", "initials": "C. M." }
+    ],
+    "authorCount": 3,
+    "year": 2020,
+    "journal": "Chemical Geology",
+    "volume": "547",
+    "articleNumber": "119667",
+    "doi": "10.1016/j.chemgeo.2020.119667",
+    "summary": "A systematic XRD survey of Iberian dolomites from Neoproterozoic to late Holocene finds the lowest cation order mainly in those formed within about the last 30 Myr, suggesting ordering may proceed mainly by slow dissolution–recrystallisation ageing.",
+    "relevance": "A terrestrial benchmark linking dolomite cation order to age and crystal ripening, useful when weighing what a diffraction-based order degree means for Ca–Mg carbonates formed early in Solar System history.",
+    "tags": [
+      "Cation ordering",
+      "Geological record",
+      "XRD"
+    ]
+  },
+  {
+    "id": "zhang-2012",
+    "primaryFilter": "dolomite",
+    "filters": [
+      "dolomite"
+    ],
+    "title": "Dissolved sulfide-catalyzed precipitation of disordered dolomite: Implications for the formation mechanism of sedimentary dolomite",
+    "authors": [
+      { "family": "Zhang", "initials": "F." }
+    ],
+    "authorCount": 6,
+    "year": 2012,
+    "journal": "Geochimica et Cosmochimica Acta",
+    "volume": "97",
+    "pages": "148–165",
+    "doi": "10.1016/j.gca.2012.09.008",
+    "summary": "In precipitation experiments, dissolved sulfide at only several millimolar increased Mg²⁺ incorporation into calcitic structures and promoted high-magnesian calcite and disordered dolomite; the authors suggest sulfide adsorbed on carbonate surfaces eases Mg²⁺ dehydration.",
+    "relevance": "Proposes dissolved sulfide as a catalyst that helps overcome the kinetic barrier to dolomite formation, general context for Ca–Mg carbonate growth in sulfide-bearing settings such as the matrix of CI chondrites.",
+    "tags": [
+      "Disordered dolomite",
+      "Sulfide catalysis",
+      "Experiments"
+    ]
+  },
+  {
+    "id": "zvir-2021",
+    "primaryFilter": "methods",
+    "filters": [
+      "dolomite",
+      "methods"
+    ],
+    "title": "The Effect of Stoichiometry, Mg-Ca Distribution, and Iron, Manganese, and Zinc Impurities on the Dolomite Order Degree: A Theoretical Study",
+    "authors": [
+      { "family": "Zvir", "initials": "Y." }
+    ],
+    "authorCount": 3,
+    "year": 2021,
+    "journal": "Minerals",
+    "volume": "11",
+    "articleNumber": "702",
+    "doi": "10.3390/min11070702",
+    "summary": "Crystal-structure models built in VESTA show that departures from ideal stoichiometry (Mg:Ca 0.5–1.5) and Fe, Mn or Zn substitution (up to 30%) markedly lower the I01.5/I11.0 X-ray intensity ratio used to quantify dolomite cation order.",
+    "relevance": "Shows that impurities and non-ideal stoichiometry depress the diffraction ratio used for cation order, a caution when order degrees of Fe- and Mn-bearing carbonates, such as those reported in CI chondrites, are compared.",
+    "tags": [
+      "Cation ordering",
+      "XRD",
+      "Impurities"
     ]
   }
 ] as const;
