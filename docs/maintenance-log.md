@@ -9,13 +9,21 @@ Until 2026-11-30 the agents kept this record in a local handoff note outside the
 ## Now
 
 - Updated: 2026-12-09 by Claude Code.
-- Active editor: Claude Code, from the reduction's commit (see the live-site line): the four browser tests that already failed before the reduction (entry below). Reserved: the files those tests and their findings touch, named in the entry when they change. Claude Code keeps `src/data/photography.ts` and the photography images in mind for the photo wall, once the owner sends photographs (no captions); nothing is reserved until then.
+- Active editor: none. Claude Code released the work after publishing the four test fixes (entry below); uncommitted: this file's dated line for that commit. Claude Code keeps `src/data/photography.ts` and the photography images in mind for the photo wall, once the owner sends photographs (no captions); nothing is reserved until then.
 - Codex: Home comet tablet fix deployed at `9054a8f` (run 46417035063); three-mission player and header gold trace at `d64f462` (run 46366115344); release batch at 7c31c92 (run 46355733224).
-- Live site: the reduction (entry below; SHA and run in its dated line), on top of `f925f37` (run 47729850753), the Paper Shelf from the thesis's references, on top of `1b2a7ec` (run 47717426955), the CV's school places, on top of `e792621` (run 47716422149), the darker entrance, with `30af8a1`, Codex's mission notebook test (entries below), on top of `9f5d504` (run 47287469950), the Research Log removal.
+- Live site: the four test fixes (entry below; SHA and run in its dated line), on top of `772d92e` (run 48210105873), the reduction, on top of `f925f37` (run 47729850753), the Paper Shelf from the thesis's references, on top of `1b2a7ec` (run 47717426955), the CV's school places, on top of `e792621` (run 47716422149), the darker entrance, with `30af8a1`, Codex's mission notebook test (entries below), on top of `9f5d504` (run 47287469950), the Research Log removal.
 - Stardust phase 1 (built by Codex) was published at the owner's request so that it can be reviewed on the live site.
 - Codex: the mission notebook regression test was published with the darker entrance on the owner's "連 Codex 的一起上線" (2026-12-07).
 - Waiting for the owner:
   - Deferred ideas, not started: Talks & Posters, a Japanese edition.
+
+## 2026-12-09 — Claude Code — The four older browser failures
+
+- Did: the owner agreed to fix the four browser tests that failed the same way before the reduction. Each cause was measured first. `evidence-status`: on phones the Home opening's photo credit was 11 px (since the phone poster, 2026-12-02), under the 12 px floor for any sentence; it now keeps the 12 px of every width (`pages/home-opening.css`). `home-sky-ease`: the comet's fade moved toward its goal by a share that grew with the frame's length, so one slow frame (100 ms) took 0.32 of it at once against the owner's "never more than a tenth"; no painted frame now moves it by more than 0.09 (`home-path.js`; a slow device sees the gentler fade too). `home-scroll-light`: the film hid every self-moving effect but the header's gold orbit trace (2026-12-02), which at 1504 x 900 runs across the name's top rows near scroll 900; with it the passes read 19.2 / 18.1 / 18.1 / 19.2, without it 18.071 each, so the film now hides it too. `interaction-stability`: the Origins scene is ready after about 2 s, but 7 s on a run's first, cold visit (the shaders compile once), past the test's 10 s on a busy machine; it now waits up to 30 s. An independent read-only review (four angles, each finding checked by a sceptic) found no fault in the fixes; on its notes the credit's size lives in one rule, `home-opening` now checks that the orbit trace waits over the opening (its comment promised it), and `docs/ui-invariants.md` and `scripts/README.md` record the frame cap and `home-scroll-light`.
+- Checks (local): build, PPT export (50 papers), site check, 684 unit tests, CSS lint (bundle 232,206 B), `git diff --check`; browser: `evidence-status`, `home-sky-ease`, `home-scroll-light`, `interaction-stability` (all pages), `home-opening`, `home-poster` and `style-snapshot` pass. `home-opening` failed once in a batch on a row's first rise (a busy-machine case, AGENTS.md section 8) and passed three times on its own.
+- Commit: see the dated line added after the push.
+- Status: published on the owner's "上線" (2026-12-09).
+- Next: none for these tests; a full browser run when the computer is idle would confirm the suite as a whole.
 
 ## 2026-12-08 — Claude Code — A much shorter site
 
@@ -27,6 +35,7 @@ Until 2026-11-30 the agents kept this record in a local handoff note outside the
 - Commit: see the dated line added after the push.
 - Status: published on the owner's "上線" (2026-12-09).
 - Next: Claude Code looks at the four older browser failures (owner, 2026-12-09). The owner kept all five choices ("Ok", 2026-12-09): the atlas's steel chosen state going; the closing note under the comparison table going (the two "What it cannot show" cells now say it); "Calibrated edition" leaving the footer; the laboratory emblem now standing alone under the portrait; Research keeping the Bennu backdrop with no comparison note on that page.
+- 2026-12-09: commit `772d92e` Make the site much shorter; deployed (run 48210105873, build and deploy succeeded). The live Research page is 56 KB with no contents bar or atlas, and the comparison table is on Returned samples.
 
 ## 2026-12-07 — Claude Code — The Paper Shelf follows the thesis's references
 

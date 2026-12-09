@@ -74,10 +74,16 @@ try {
       // Desktop: the band, the orbit trace and the running head wait over the opening and come back after it.
       if (viewport.width > 760) {
         const band = () => page.evaluate(() => Number(getComputedStyle(document.body, "::after").opacity));
+        // The orbit trace (components/header.css) runs for fine pointers with FX on, as here; over the opening it is
+        // held hidden by its scroll-linked trace-hold (checked since 2026-12-09).
+        const trace = () => page.evaluate(() => getComputedStyle(document.querySelector(".site-header"), "::after").visibility);
+        assert.ok(await page.evaluate(() => matchMedia("(pointer: fine)").matches && !document.documentElement.classList.contains("ambient-fx-disabled")), `${label}: a fine pointer with FX on, so the trace runs`);
         assert.equal(await band(), 0, `${label}: no band over the opening`);
+        assert.equal(await trace(), "hidden", `${label}: no orbit trace over the opening`);
         await page.evaluate(() => window.scrollTo(0, innerHeight * 1.2));
         await page.waitForTimeout(400);
         assert.ok(await band() > .5, `${label}: the band is back after the opening`);
+        assert.equal(await trace(), "visible", `${label}: the orbit trace runs after the opening`);
       }
       assert.deepEqual(errors, [], `${label}: page errors`);
       await context.close();

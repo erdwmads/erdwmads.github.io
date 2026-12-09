@@ -25,9 +25,10 @@
 //    fade follows it through an easing (owner, 2026-12-02: on a fast scroll the comet vanished, in two or three frames):
 //    the opacity eases toward the scroll's value (full down to 58 % of the opening's height, gone at its height, as the
 //    scroll-linked fade was) with a 200 ms time constant, so a fast scroll lets the comet dissolve over about half a
-//    second while a slow one is followed closely. A jump (one scroll of more than one and a half openings: find-in-page,
-//    a fragment, a restored position) sets it at once. html.home-sky-eased takes the scroll-linked fade off
-//    (pages/home-opening.css), so without this script that fade stands.
+//    second while a slow one is followed closely. No painted frame moves it by more than a tenth, so a slow frame (a
+//    busy machine, a slow device) cannot take a third of it at once (2026-12-09). A jump (one scroll of more than one
+//    and a half openings: find-in-page, a fragment, a restored position) sets it at once. html.home-sky-eased takes
+//    the scroll-linked fade off (pages/home-opening.css), so without this script that fade stands.
 (() => {
   const root = document.documentElement;
   const state = window.madsHomePath || (window.madsHomePath = {});
@@ -162,7 +163,7 @@
   const driven = CSS.supports("animation-timeline: scroll()") && !reduced();
   const opening = sky?.closest(".home-opening");
   if (sky && opening && CSS.supports("animation-timeline: scroll()")) {
-    const TAU = 200;
+    const TAU = 200, STEP = .09; // under a tenth with room for the four-decimal rounding of the painted value
     const wide = matchMedia("(min-width: 761px)");
     let shown = 1, frame = 0, then = 0, lastY = scrollY;
     const eased = () => wide.matches && !reduced();
@@ -174,7 +175,7 @@
       frame = 0;
       const target = goal(), dt = Math.min(100, Math.max(0, time - then));
       then = time;
-      shown += (target - shown) * (1 - Math.exp(-dt / TAU));
+      shown += Math.max(-STEP, Math.min(STEP, (target - shown) * (1 - Math.exp(-dt / TAU))));
       if (Math.abs(target - shown) < .003) shown = target;
       paint();
       if (shown !== target) frame = requestAnimationFrame(tick);

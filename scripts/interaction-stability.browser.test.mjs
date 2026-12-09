@@ -86,7 +86,9 @@ await runGuard('interaction-stability', async (page, { entry, width, base }) => 
     }
   } else if (entry.page === 'origins-study') {
     // Chapters are the study's selection: they and the content origin stay put; every visible control fits.
-    await page.waitForFunction(() => window.study);
+    // The scene is ready once its four chapters are built and their shaders compiled: about 2 s, but 7 s on the first
+    // visit of a run (a cold shader cache, measured 2026-12-09) and past the default 10 s on a busy machine.
+    await page.waitForFunction(() => window.study, null, { timeout: 30000 });
     const chapters = page.locator('.chapters [data-stage]');
     const origin = async () => (await geometry(page.locator('.observatory'))).map(({ x, y }) => ({ x, y }));
     const chaptersBefore = await geometry(chapters), contentBefore = await origin();

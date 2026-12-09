@@ -123,14 +123,16 @@ try {
     const label = `film ${theme} ${width}@${dpr}`;
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: dpr });
     // FX stays on (the hold and the rise need it); what moves on its own is hidden or paused, so nothing moves in the
-    // picture but the scroll and the path: the dust and meteors, the orrery's tracks, the sky's slow breathing.
+    // picture but the scroll and the path: the dust and meteors, the orrery's tracks, the sky's slow breathing, and the
+    // header's gold orbit trace (components/header.css, a 12 s loop along the bar's foot, which at 1504 x 900 crosses
+    // the name's top rows near scroll 900: by itself a 6 % spread between passes, 2026-12-09).
     await context.addInitScript(t => { try { localStorage.setItem('mads-theme', t); sessionStorage.setItem('mads-cosmic-arrival-v1', 'done'); } catch {} }, theme);
     const page = await context.newPage();
     await page.goto(`${base}/index.html`);
     // The plate develops over 1.8 s once the page is idle (html.backdrop-ready): film after that.
     await page.waitForFunction(() => document.documentElement.classList.contains('backdrop-ready'), null, { timeout: 15000 });
     await page.waitForTimeout(2200);
-    await page.addStyleTag({ content: '.ambient-space-layer, .ambient-meteor, .ui2046-system-orbit { visibility: hidden !important; } .home-opening__sky { animation-play-state: paused, running, running !important; }' });
+    await page.addStyleTag({ content: '.ambient-space-layer, .ambient-meteor, .ui2046-system-orbit, .site-header::after { visibility: hidden !important; } .home-opening__sky { animation-play-state: paused, running, running !important; }' });
     // The film measures the path, so the ground under it must depend on the scroll alone: the sky goes back to its
     // scroll-linked fade (the easing that follows it a moment late, home-sky-ease.browser, stops).
     await page.evaluate(() => window.madsHomePath?.skyStop?.());

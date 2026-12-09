@@ -139,7 +139,8 @@
   opacity: .9;
 }
 
-/* The plate's credit, as the lab site's hero carries its own: small, at the foot, on the sea. */
+/* The plate's credit, as the lab site's hero carries its own: small, at the foot, on the sea. 12 px at every width,
+   the floor for any sentence (evidence-status; the phone poster's 11 px lifted on 2026-12-09). */
 .ui-page-home .home-opening__credit {
   grid-area: 3 / 2;
   align-self: end;
@@ -537,7 +538,6 @@ html.cosmic-arrival-active .ui-page-home .home-opening__sky::before {
     right: 0;
     bottom: var(--open-foot);
     margin: 0;
-    font-size: .6875rem;
     line-height: 1.55;
   }
 
