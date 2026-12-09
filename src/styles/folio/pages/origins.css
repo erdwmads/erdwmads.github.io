@@ -1,9 +1,8 @@
 /* @owner WP4 · @budget 3KB · @important 0 · Origins, scoped under .ui-page-origins */
-/* Version 1's intro: eyebrow, title, lead, the evidence line and the context in the text column; Scientific context
-   at the top right from 1200 px, under the context on narrower screens. */
+/* Version 1's intro: eyebrow, title, lead and the evidence line in the text column (the context line after it left
+   on 2026-12-08); Scientific context at the top right from 1200 px, under the evidence line on narrower screens. */
 .ui-page-origins .study-intro { padding-block-end: 0; margin-block-end: var(--ed-space-6); }
 .ui-page-origins .study-intro > .button { place-self: start; }
-.ui-page-origins .study-project-context { max-width: 48rem; font-size: .9375rem; line-height: 1.7; }
 @media (max-width: 760px) {
   .ui-page-origins .study-intro { row-gap: var(--ed-space-3); }
 }
@@ -24,14 +23,14 @@
    context from 1200 px; to 1199 px on Scientific context's row at the column's end, drawing and caption side by side,
    so the plate keeps its place and the intro its height; after the plate on phones. */
 @media (min-width: 761px) and (max-width: 1199px) {
-  .ui-page-origins .study-intro { grid-template-columns: minmax(0, 1fr) 10rem; grid-template-rows: repeat(6, auto) 1fr; }
+  .ui-page-origins .study-intro { grid-template-columns: minmax(0, 1fr) 10rem; grid-template-rows: repeat(5, auto) 1fr; }
   .ui-page-origins .study-intro > * { grid-column: 1; }
-  .ui-page-origins .study-intro > .button { grid-row: 6; }
-  .ui-page-origins .study-disc { grid-column: 2; grid-row: 2 / span 6; grid-template-columns: minmax(0, 1fr); align-self: start; margin: 0; }
-  .ui-page-origins .study-intro > .accretion { grid-row: 6; place-self: center end; grid-template-columns: 7.5rem auto; align-items: center; gap: var(--ed-space-4); width: auto; max-width: calc(100% - 12rem); }
+  .ui-page-origins .study-intro > .button { grid-row: 5; }
+  .ui-page-origins .study-disc { grid-column: 2; grid-row: 2 / span 5; grid-template-columns: minmax(0, 1fr); align-self: start; margin: 0; }
+  .ui-page-origins .study-intro > .accretion { grid-row: 5; place-self: center end; grid-template-columns: 7.5rem auto; align-items: center; gap: var(--ed-space-4); width: auto; max-width: calc(100% - 12rem); }
 }
 @media (min-width: 1200px) {
-  .ui-page-origins .study-intro { grid-template-rows: repeat(5, auto) 1fr; }
-  .ui-page-origins .study-disc { grid-column: notes; grid-row: 3 / span 4; align-self: start; margin: 0; }
+  .ui-page-origins .study-intro { grid-template-rows: repeat(4, auto) 1fr; }
+  .ui-page-origins .study-disc { grid-column: notes; grid-row: 3 / span 3; align-self: start; margin: 0; }
   .ui-page-origins .study-intro > .accretion { grid-column: notes; grid-row: 1 / span 2; justify-self: start; }
 }

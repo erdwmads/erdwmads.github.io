@@ -334,7 +334,7 @@ html.cosmic-arrival-active .ui-page-home .home-opening__sky::before {
 /* Low power: the ambient motion (the sky's drift, wider than 760 px, and the cue's bead) pauses (hidden or idle page,
    low power, the entrance, overlays) and stops with FX off. On phones the sky has no drift and only answers the scroll,
    which never pauses. */
-:where(html.mads-page-hidden, html.mads-power-idle, html.mads-power-low, html.cosmic-arrival-active, html.mission-lightbox-open, html.mineral-atlas-open, html.obs-presenting) .ui-page-home .home-opening__cue::after {
+:where(html.mads-page-hidden, html.mads-power-idle, html.mads-power-low, html.cosmic-arrival-active, html.mission-lightbox-open, html.obs-presenting) .ui-page-home .home-opening__cue::after {
   animation-play-state: paused;
 }
 
@@ -347,7 +347,7 @@ html.cosmic-arrival-active .ui-page-home .home-opening__sky::before {
     animation: open-drift 80s ease-in-out infinite alternate;
   }
 
-  :where(html.mads-page-hidden, html.mads-power-idle, html.mads-power-low, html.cosmic-arrival-active, html.mission-lightbox-open, html.mineral-atlas-open, html.obs-presenting) .ui-page-home .home-opening__sky {
+  :where(html.mads-page-hidden, html.mads-power-idle, html.mads-power-low, html.cosmic-arrival-active, html.mission-lightbox-open, html.obs-presenting) .ui-page-home .home-opening__sky {
     animation-play-state: paused;
   }
 
@@ -397,7 +397,7 @@ html.cosmic-arrival-active .ui-page-home .home-opening__sky::before {
       animation-range: normal, 0 var(--open-h), calc(var(--open-h) * .58) var(--open-h);
     }
 
-    :where(html.mads-page-hidden, html.mads-power-idle, html.mads-power-low, html.cosmic-arrival-active, html.mission-lightbox-open, html.mineral-atlas-open, html.obs-presenting) .ui-page-home .home-opening__sky {
+    :where(html.mads-page-hidden, html.mads-power-idle, html.mads-power-low, html.cosmic-arrival-active, html.mission-lightbox-open, html.obs-presenting) .ui-page-home .home-opening__sky {
       animation-play-state: paused, running, running;
     }
 
@@ -440,7 +440,7 @@ html.cosmic-arrival-active .ui-page-home .home-opening__sky::before {
 }
 
 @media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  html:not(.ambient-fx-disabled) .ui-page-home main .page > :is(.home-title, .current-focus-section, .home-explore, .home-timeline):not([data-path]) {
+  html:not(.ambient-fx-disabled) .ui-page-home main .page > :is(.home-title, .current-focus-section, .home-explore):not([data-path]) {
     opacity: 0;
     animation: path-let-go 1ms 8s both;
   }

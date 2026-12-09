@@ -34,19 +34,20 @@ try {
     await context.close();
   }
 
-  // 2. Paper Shelf -> the Analytical Pathway on Research: the focus is on that section's heading, and Tab goes on from it.
+  // 2. Returned samples -> the research question on Research: the focus is on that section's heading, and Tab goes on
+  //    from it. (Paper Shelf's link to the Analytical Pathway left with the owner's slimming, 2026-12-08.)
   {
     const { context, page } = await open();
-    await page.goto(`${base}/paper-shelf.html`, { waitUntil: 'load' });
-    const link = page.locator('main a[href="research.html#research-methods-title"]').first();
+    await page.goto(`${base}/ryugu-bennu.html`, { waitUntil: 'load' });
+    const link = page.locator('main a[href="research.html#research-focus-title"]').first();
     await link.focus();
     const arrived = softNav(page);
     await page.keyboard.press('Enter');
     await arrived;
     await page.waitForTimeout(300);
-    assert.equal(await page.evaluate(() => document.activeElement?.id), 'research-methods-title', 'the focus is on the linked section heading');
+    assert.equal(await page.evaluate(() => document.activeElement?.id), 'research-focus-title', 'the focus is on the linked section heading');
     await page.keyboard.press('Tab');
-    assert.ok(await page.evaluate(() => { const target = document.getElementById('research-methods-title'), now = document.activeElement; return Boolean(now && now !== document.body && (target.compareDocumentPosition(now) & Node.DOCUMENT_POSITION_FOLLOWING)); }), 'the next Tab follows the section, not the page top');
+    assert.ok(await page.evaluate(() => { const target = document.getElementById('research-focus-title'), now = document.activeElement; return Boolean(now && now !== document.body && (target.compareDocumentPosition(now) & Node.DOCUMENT_POSITION_FOLLOWING)); }), 'the next Tab follows the section, not the page top');
     // A plain arrival still focuses the page's h1.
     const back = softNav(page);
     await page.locator('.site-header a[href="cv.html"]').click();
@@ -133,10 +134,19 @@ try {
     // Back after a soft navigation returns to what was being read, not to the chapter heading again. The mission
     // section settles its height after it re-enters and the browser keeps the visible text in place, so the check is
     // the text at the middle of the screen, not a pixel offset.
-    await page.evaluate(() => window.scrollTo({ top: 3000, behavior: 'instant' }));
+    // The reader stops on the first line of text past 2500 px, set at the middle of the screen (a fixed offset moved
+    // onto a control when the page shortened on 2026-12-08).
+    await page.evaluate(() => {
+      for (const node of document.querySelectorAll('main p')) {
+        const box = node.getBoundingClientRect();
+        if (box.height < 12 || box.top + scrollY <= 2500 || node.textContent.trim().length <= 10) continue;
+        window.scrollTo({ top: box.top + scrollY - innerHeight / 2 + 8, behavior: 'instant' });
+        if (node.contains(document.elementFromPoint(innerWidth / 2, innerHeight / 2))) return;
+      }
+    });
     await page.waitForTimeout(400);
     const reading = await page.evaluate(() => { const node = document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('p, h2, h3, li, figcaption'); return node?.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) || ''; });
-    assert.ok(reading.length > 10, 'some text is being read at 3000 px');
+    assert.ok(reading.length > 10, 'some text is being read below the mission');
     const away = softNav(page); await page.evaluate(() => document.querySelector('.site-header a[href="cv.html"]').click()); await away;
     const back = softNav(page); await page.goBack(); await back;
     await page.waitForTimeout(2000);

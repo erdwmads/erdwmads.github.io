@@ -1,12 +1,9 @@
-// The footer colophon (SiteFooter.astro, spec §3.2): the imprint, the edition and how the site is made. The revision
-// date between "Rev." and the type line is not written here: it is the committer date of the build's HEAD
-// (src/lib/revision.ts), so it moves with every published change and never needs editing by hand.
+// The footer colophon (SiteFooter.astro, spec §3.2): the imprint and the revision label (the edition, type and build
+// notes left on 2026-12-08). The revision date after "Rev." is not written here: it is the committer date of the
+// build's HEAD (src/lib/revision.ts), so it moves with every published change and never needs editing by hand.
 export const colophon = {
   imprint: "Interface 2046",
-  edition: "Calibrated edition",
   revisionLabel: "Rev.",
-  type: "Set in Montserrat and Georgia",
-  build: "Built with Astro, hosted on GitHub Pages",
   // The footer credits the pictures shown on its page (owner, 2026-11-28): the band's montage is on every page; Bennu
   // and each item of imagery name their pages (the page key: SiteShell's pageClass, else current), and soft navigation
   // swaps the credit line with main (legacy-navigation.js). Each picture is credited as its source asks, with its

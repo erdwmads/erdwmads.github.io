@@ -1,6 +1,6 @@
 // Interface 2046 orbital layer: the planets keep the former per-frame path (x = a cos θ, y = b sin θ,
 // θ = angle − t · 360° / period) but move by compositor animations, with no per-frame style writes,
-// and they pause behind the viewer/atlas, while idle, and are absent with FX off or reduced motion.
+// and they pause behind the viewer, while idle, and are absent with FX off or reduced motion.
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
@@ -31,7 +31,7 @@ const deviation=page=>page.evaluate(()=>{
  return {worst,states:[...states]};
 });
 const drawn=page=>page.evaluate(()=>[...document.querySelectorAll('.ui2046-system-orbit .ui2046-planet')].map(node=>{const box=node.getBoundingClientRect();return [box.x,box.y];}));
-// Where each track has placed its planet or label inside the orbit box (the atlas also hides the scrollbar,
+// Where each track has placed its planet or label inside the orbit box (a scroll-locking overlay hides the scrollbar,
 // which moves the whole fixed diagram, so held positions are compared inside the orbit).
 const placed=page=>page.evaluate(()=>[...document.querySelectorAll('.ui2046-orbit-track')].map(track=>getComputedStyle(track).transform));
 // A pause takes effect on the next animation frame, so wait for each track animation's ready promise
@@ -59,7 +59,7 @@ try{
  const moved=await drawn(page);await page.waitForTimeout(150);
  assert.notDeepEqual(await drawn(page),moved,'planets move on screen');
 
- for(const mode of ['mission-lightbox-open','mineral-atlas-open','idle']){
+ for(const mode of ['mission-lightbox-open','idle']){
   await setPause(page,mode,true);
   assert.deepEqual((await deviation(page)).states,['paused'],mode+' pauses the orbits');
   const held=await placed(page);await page.waitForTimeout(200);

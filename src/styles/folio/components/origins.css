@@ -74,7 +74,7 @@ canvas.study-dissolve { z-index: 1; pointer-events: none; }
 }
 :where(.scene-hint, .scene-load-state, .locator-copy, .fragment-guide, .scene-frame-bar, .legend, .view-key > p, .chapters small, .reaction-sequence small, .scene-note p, .mineral-budget-source) { font-size: var(--ed-caption); color: var(--obs-muted); }
 :where(.region-label, .origins-study .eyebrow, .mineral-budget details p, .sources-dialog dd) { color: var(--obs-muted); }
-:where(.study-project-context, .transport-copy > span:last-child, .transport output, .reaction-sequence strong, .chapter-description p, .sources-dialog :is(p, dd, dt), .mineral-budget-note, .mineral-budget details) { font-size: var(--ed-small); }
+:where(.transport-copy > span:last-child, .transport output, .reaction-sequence strong, .chapter-description p, .sources-dialog :is(p, dd, dt), .mineral-budget-note, .mineral-budget details) { font-size: var(--ed-small); }
 
 /* Caption line: version 1's scene bar as a caption above the plate, no strip or face; first in the markup, so it is
    parsed before the scene and the plate never moves down under it. */

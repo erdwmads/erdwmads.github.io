@@ -127,8 +127,8 @@
   --obs-pool-press: rgba(0, 0, 0, .26);
   --obs-pool-shade: rgba(14, 21, 35, .9);
   /* The gold the old faces carried, on the new forms (owner, 2026-11-28): Light's metal and glass sheen had a 5 to 6 %
-     brass stop, now a faint brass pool under a control's or group's words, and on the contents band a flat tint feathered
-     like the band, so the ground under its words stays even (Space's sheen had none); a brass evidence tag's 9 % wash,
+     brass stop, now a faint brass pool under a control's or group's words (Space's sheen had none; the contents band's
+     flat feathered tint, --obs-sheen-band, stays as the record since the band left on 2026-12-08); a brass evidence tag's 9 % wash,
      now a pool behind its gold word. */
   --obs-sheen-pool: none;
   --obs-sheen-tint: transparent;
@@ -452,7 +452,7 @@
   --section-gap: 2.5rem;
   --section-pad: 2rem;
 
-  /* Radii, version 1's shapes: panels 16 px, framed boxes and the contents bar 12 px, cells 8 px, controls 6 px, the
+  /* Radii, version 1's shapes: panels 16 px, framed boxes 12 px, cells 8 px, controls 6 px, the
      Home buttons 10 px, nav links 3 px, chips and pills round; plates and images keep 0, records 2 px. */
   --radius-record: 2px;
   --radius-control: 6px;

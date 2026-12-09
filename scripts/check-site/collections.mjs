@@ -97,8 +97,9 @@ export default async function checkCollections({ root, assetsDir, fail, readDist
   if ((photographyPage.match(/assets\/img\/photography\/w(?:640|960)\/photo-\d\d\.webp (?:640|960)w/g) || []).length !== 42 || !photographyPage.includes("assets/img/photography/w1600/photo-11.webp 1600w")) {
     fail("Photography: srcset must list the 640w and 960w WebP tiers for every photograph and 1600w for the panorama");
   }
-  if (!/<h2 id="[^"]+">Camera<\/h2>/.test(photographyPage) || (photographyPage.match(/<s class="del">Hasselblad X2D<\/s><span class="visually-hidden"> \(crossed out\)<\/span>/g) || []).length !== 2) {
-    fail("Photography: Camera must be an h2 and the crossed-out camera must be announced");
+  // The crossed-out camera is named once, in the Camera section (the masthead stopped repeating it on 2026-12-08).
+  if (!/<h2 id="[^"]+">Camera<\/h2>/.test(photographyPage) || (photographyPage.match(/<s class="del">Hasselblad X2D<\/s><span class="visually-hidden"> \(crossed out\)<\/span>/g) || []).length !== 1) {
+    fail("Photography: Camera must be an h2 and the crossed-out camera must be announced, once");
   }
   // The wall carries its gaps from WALL_BANDS (src/lib/photo-rows.js), the only source the CSS reads them from.
   const wallStyle = WALL_BANDS.map((band) => `--photo-gap-${band.name}: ${band.gap}px`).join("; ");

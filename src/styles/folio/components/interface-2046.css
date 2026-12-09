@@ -301,7 +301,7 @@ html[data-home-opening="in"] .ui-page-home :is(.ui2046-rail, .ui2046-progress) {
 }
 
 /* Like the field's, the settle holds still behind a viewer and on a hidden, idle or low-power page. */
-:where(html.mission-lightbox-open, html.mineral-atlas-open, html.obs-presenting, html.mads-page-hidden, html.mads-power-idle, html.mads-power-low) .ui2046-solar-system {
+:where(html.mission-lightbox-open, html.obs-presenting, html.mads-page-hidden, html.mads-power-idle, html.mads-power-low) .ui2046-solar-system {
   animation-play-state: paused;
 }
 

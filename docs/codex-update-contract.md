@@ -7,9 +7,9 @@ The user supplies research content, notes, papers, images, or presentation goals
 - Site chrome, navigation, page scripts: `src/data/site.ts`
 - Paper Shelf: `src/data/papers.ts`
 - Paper Shelf layout and filters: `src/components/PaperShelf.astro`
-- Research page: `src/pages/research.astro` (research question, sub-questions, Analytical Pathway and the Orgueil vs returned samples card), plus `src/components/EvidenceAtlasData.astro`
-- Project facts (titles, question, methods, Analytical Pathway and its owner-set statuses): `src/data/project.mjs`, rendered by `src/components/CurrentFocus.astro`, `src/components/AnalyticalPathway.astro` and the Research page; see Project Facts in `docs/content-workflow.md`
-- Comparison materials page (sample-return missions, planetary field guide, published microscopy): `src/pages/ryugu-bennu.astro`
+- Research page: `src/pages/research.astro` (research question, sub-questions and the Analytical Pathway; the contents bar, the research atlas and its `EvidenceAtlasData.astro` left on 2026-12-08)
+- Project facts (titles, question, methods, Analytical Pathway and its owner-set statuses): `src/data/project.mjs`, rendered by `src/components/CurrentFocus.astro`, `src/components/AnalyticalPathway.astro`, the Research page and the comparison on Returned samples; see Project Facts in `docs/content-workflow.md`
+- Comparison materials page, Returned samples (sample-return missions, planetary field guide, published microscopy, and since 2026-12-08 the Orgueil vs returned samples comparison table that closes it): `src/pages/ryugu-bennu.astro`
 - Home, CV and colophon text: `src/data/home.ts`, `src/data/cv.ts` and `src/data/colophon.ts`, rendered by `src/pages/index.astro`, `src/pages/cv.astro` and `src/components/SiteFooter.astro`
 - Shared shell (head, header, footer): `src/components/SiteShell.astro`, `src/components/SiteHeader.astro` and `src/components/SiteFooter.astro`
 - Stylesheets: every file lives in `src/styles/folio/`, listed in cascade order in `stylesheets` in `src/data/site.ts` and built into the one `assets/css/site.css`; files, owners and rules are in `src/styles/folio/README.md` (summary in `docs/ui-invariants.md`)

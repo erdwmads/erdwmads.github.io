@@ -2,12 +2,15 @@
 // 14–15 px in the muted colour and is never collapsed or hidden. On Ryugu & Bennu and Origins each scene or figure
 // title has its status line with the expected tag, within 120 px below the title or, on desktop, beside it in the
 // notes column. The calibrated caveats stay at 13 px or more, prose keeps a 12 px floor, and meta descriptions stay
-// within 155 characters. Filters and the per-page report: scripts/lib/guard.mjs.
+// within 155 characters. Since the owner's slimming (2026-12-08) a page or section says each caveat once: the Bennu
+// boundary line, the comparison's closing note and the Origins context line left; the comparison's "What it cannot
+// show" cell for Ryugu and Bennu and the Origins status line carry the parent-body caveat themselves.
+// Filters and the per-page report: scripts/lib/guard.mjs.
 import { gotoGuardPage, runGuard } from './lib/guard.mjs';
 
 const titled = {
-  'ryugu-bennu': { titles: ['#missions-title', '#planetary-title', '#research-scale-title'], tags: ['Illustrative model', 'Illustrative model', 'Literature'], caveats: ['.mission-footnote p', '.planetary-boundary', '.research-scale__boundary'] },
-  'origins-study': { titles: ['.study-intro h1', '#mineral-budget-title'], tags: ['Illustrative model', 'Literature'], caveats: ['.study-project-context', '.scene-note p'], hash: '#stage=2&progress=.92' }
+  'ryugu-bennu': { titles: ['#missions-title', '#planetary-title', '#research-scale-title'], tags: ['Illustrative model', 'Illustrative model', 'Literature'], caveats: ['.mission-footnote p', '.planetary-boundary', '.returned-comparison .comparison-table tbody tr:last-child td:last-child'] },
+  'origins-study': { titles: ['.study-intro h1', '#mineral-budget-title'], tags: ['Illustrative model', 'Literature'], caveats: ['.study-intro .evidence-status__text', '.scene-note p'], hash: '#stage=2&progress=.92' }
 };
 
 await runGuard('evidence-status', async (page, { entry, width, base }) => {
@@ -51,10 +54,10 @@ await runGuard('evidence-status', async (page, { entry, width, base }) => {
         if (size < 13) out.push({ owner: window.__guardPageOwner, message: `caveat ${selector} is ${size}px, under 13px` });
       }
     }
-    // Prose floor: sentences in paragraphs, list items, definitions and captions are at least 12 px. Live readouts and
-    // the shell's onward links are not prose.
+    // Prose floor: sentences in paragraphs, list items, definitions and captions are at least 12 px. Live readouts are
+    // not prose.
     for (const el of document.querySelectorAll('main :is(p,li,dd,figcaption)')) {
-      if (el.closest('[hidden],details:not([open]),[role="status"],.continue-reading,.research-guide') || !el.getClientRects().length) continue;
+      if (el.closest('[hidden],details:not([open]),[role="status"]') || !el.getClientRects().length) continue;
       const text = [...el.childNodes].filter(node => node.nodeType === 3).map(node => node.textContent).join('').trim();
       if (text.split(/\s+/).length >= 3 && parseFloat(getComputedStyle(el).fontSize) < 12) out.push({ owner: window.__guardOwner(el), message: `prose under 12px: ${window.__guardName(el)} ${getComputedStyle(el).fontSize} "${el.textContent.trim().slice(0, 40)}"` });
     }

@@ -1,10 +1,12 @@
 // Project facts for the graduation research "Dolomite in Orgueil CI1".
 //
 // This is the one source for the public project facts. It feeds Home (src/components/CurrentFocus.astro),
-// Research (src/components/AnalyticalPathway.astro and the page source), the public research atlas
-// (src/components/EvidenceAtlasData.astro -> public/assets/js/mineral-interactions.js) and
-// scripts/export-ppt-data.mjs. The Research Log pages that also showed the display title, the laboratories, the
-// period, the status and the project context left the site on 2026-12-04; those facts stay here as the record.
+// Research (src/components/AnalyticalPathway.astro and the page source), Returned samples (the comparison of Orgueil
+// and the returned samples, src/pages/ryugu-bennu.astro) and scripts/export-ppt-data.mjs. The Research Log pages that
+// also showed the display title, the laboratories, the period, the status and the project context left the site on
+// 2026-12-04, the research atlas (the material summary, the short method line and the method entries) on 2026-12-08,
+// and Current Focus's methods line, broader context and full research title the same day (the pathway shows the
+// method statuses; the CV keeps the formal title); those facts stay here as the record.
 //
 // It is a plain ES module with JSDoc types, so Astro pages and Node scripts import it without flags.
 // Public prose is English. Keep the evidence calibrated: Ca–Mg carbonates are "reported as dolomite" or
@@ -14,8 +16,9 @@
 /** @typedef {'In progress' | 'Next' | 'Planned' | 'Interpretation'} PathwayStatus */
 
 /**
- * @typedef {object} Technique Atlas quick-view entry for a method, with an external method reference.
- * @property {string} title Heading in the atlas; starts with the method abbreviation.
+ * @typedef {object} Technique A method entry with an external method reference (shown in the research atlas until
+ * 2026-12-08; kept as the record).
+ * @property {string} title Heading of the entry; starts with the method abbreviation.
  * @property {string} href Method reference.
  * @property {string} linkLabel Link text for the method reference.
  */
@@ -29,7 +32,7 @@
  * @property {string} cannotEstablish What it cannot establish.
  * @property {PathwayStatus} status Set by the owner; see `statusAsOf`.
  * @property {string} [methodLabel] Label used in `methodsSummary`.
- * @property {Technique} [technique] Present when the step has a method entry in the research atlas.
+ * @property {Technique} [technique] Present when the step has a method entry.
  * @property {Illustration} [illustration] Present when the step carries a method illustration on Research.
  */
 
@@ -74,7 +77,7 @@ export const projectContext = Object.freeze([
   'SEM–EDS and EPMA observations are under way. Next, EBSD is planned to select and orient regions for focused ion beam (FIB) preparation; FIB sections will then be examined by TEM, and a FIB-prepared grain by single-grain XRD. Together these methods are intended to connect occurrence, morphology, chemical composition, and crystal structure.'
 ]);
 
-/** Material summary for the research atlas. */
+/** Material summary (shown in the research atlas until 2026-12-08). */
 export const materialSummary = 'A meteorite record of water–rock interaction. This project studies Ca–Mg carbonates reported as dolomite and their relationship to the surrounding clay-rich material.';
 
 /** The three sub-questions under the research question. */
@@ -188,7 +191,7 @@ export const methodsShort = 'SEM–EDS / EPMA · single-grain XRD · FIB–TEM';
 /**
  * What each material can and cannot show. Ryugu and Bennu are comparison materials only.
  *
- * `designation` is the catalogue line under each column head on Research (sources consulted on 2026-11-07):
+ * `designation` is the catalogue line under each column head on Returned samples (sources consulted on 2026-11-07):
  * - Orgueil: the Meteoritical Bulletin Database record (https://www.lpi.usra.edu/meteor/metbull.php?code=18026).
  *   A direct fetch of that page returned HTTP 403. The same facts (CI1; France; 14 May 1864) are recorded from the
  *   Muséum national d'Histoire naturelle's page (https://www.mnhn.fr/fr/meteorite-d-orgueil), cited in
@@ -211,26 +214,6 @@ export const comparisonMaterials = Object.freeze({
     title: 'Ryugu and Bennu returned samples',
     designation: '(162173) Ryugu · (101955) Bennu',
     canShow: 'Material collected directly from two known asteroids and curated to limit terrestrial contamination. Published studies report aqueously altered material with carbonates, an independent reference for the mineral record of water.',
-    cannotShow: 'Similar minerals do not establish that Orgueil came from Ryugu, Bennu or a related body. On this site they appear through published mission data and microscopy.'
+    cannotShow: 'Similar minerals do not establish that Orgueil came from Ryugu, Bennu or a related body.'
   })
 });
-
-/** Plain-object view for the research atlas JSON (EvidenceAtlasData.astro). */
-export function atlasProjectData() {
-  return {
-    question,
-    questionShort,
-    materialSummary,
-    methodsShort,
-    statusAsOf,
-    subQuestions: subQuestions.map(item => ({ ...item })),
-    methods: pathway.filter(step => step.technique).map(step => ({
-      title: step.technique.title,
-      answer: step.canAnswer,
-      limitation: step.cannotEstablish,
-      status: step.status,
-      href: step.technique.href,
-      linkLabel: step.technique.linkLabel
-    }))
-  };
-}

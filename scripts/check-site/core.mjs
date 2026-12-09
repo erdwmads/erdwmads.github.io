@@ -570,6 +570,10 @@ export default async function checkCore({ root, distDir, publicDir, assetsDir, p
       continue;
     }
     if (!/Interface 2046/i.test(visibleText(footer))) fail(`${file}: the footer colophon must name Interface 2046`);
+    // The owner's slimming (2026-12-08): the footer no longer repeats the long-term question or the type and build
+    // notes, and no page ends on "Continue exploring" (the header navigation leads on).
+    if (/footer-question|Set in Montserrat|Built with Astro/.test(footer)) fail(`${file}: the footer's long-term question and type and build notes left on 2026-12-08`);
+    if (/class="continue-reading/.test(html)) fail(`${file}: Continue exploring left every page on 2026-12-08`);
     // The band's credit (owner decision, 2026-11-18) on every page: the montage's author, source and licence.
     const credits = footer.match(/<p class="footer-credits"[^>]*>([\s\S]*?)<\/p>/)?.[1] || "";
     if (!/CactiStaccingCrane/.test(credits) ||

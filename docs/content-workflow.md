@@ -10,12 +10,14 @@ Retired 2026-12-04 (owner: "確定移除"): the Research Log left the site. The 
 
 ## Project Facts
 
-`src/data/project.mjs` holds the project facts: `questionShort`, the canonical question, the display and formal titles, period, laboratories and advisers, target material and phase, the three sub-questions, the methods summary (derived from the pathway statuses), the Orgueil vs returned samples comparison and the seven Analytical Pathway steps, each with its purpose, what it can answer, what it cannot establish and a status. Edit the fact there; it fans out to:
+`src/data/project.mjs` holds the project facts: `questionShort`, the canonical question, the display and formal titles, period, laboratories and advisers, target material and phase, the three sub-questions, the methods summary (derived from the pathway statuses; shown nowhere since 2026-12-08), the Orgueil vs returned samples comparison and the seven Analytical Pathway steps, each with its purpose, what it can answer, what it cannot establish and a status. Edit the fact there; it fans out to:
 
 - `src/components/CurrentFocus.astro`: home Current Focus
-- `src/pages/research.astro` with `src/components/AnalyticalPathway.astro`: research question, sub-questions, Analytical Pathway and comparison card
-- `src/components/EvidenceAtlasData.astro`: the public research atlas data read by `public/assets/js/mineral-interactions.js` (public mode only since 2026-12-04; its Evidence group says the project's laboratory records are unpublished and not on the website)
+- `src/pages/research.astro` with `src/components/AnalyticalPathway.astro`: research question, sub-questions and Analytical Pathway
+- `src/pages/ryugu-bennu.astro`: the Orgueil vs returned samples comparison table that closes Returned samples (moved from Research on 2026-12-08)
 - `scripts/export-ppt-data.mjs`: the formal title in `dist/ppt-data.json`
+
+Some facts stay in `project.mjs` as the record but are shown nowhere since 2026-12-08: the material summary (`materialSummary`), the short method line (`methodsShort`) and the method entries that the research atlas showed (the atlas, `EvidenceAtlasData.astro` read by `mineral-interactions.js`, left Research), and the methods summary (`methodsSummary`) and broader context (`broaderContext`) that left Home's Current Focus. The Analytical Pathway on Research is the one place for method statuses.
 
 Keep `questionShort` ("Dolomite in Orgueil CI1") stable at the project level unless the project scope changes.
 

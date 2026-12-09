@@ -21,7 +21,7 @@ const sharp = require('sharp');
 const base = process.env.SITE_TEST_URL || 'http://127.0.0.1:4322';
 const browser = await chromium.launch({ headless: true, ...(process.env.EDGE_EXECUTABLE ? { executablePath: process.env.EDGE_EXECUTABLE } : {}) });
 
-const PARTS = '.home-title .kicker, .home-title .masthead__meta, .home-lead, .home-interests, .home-keywords, .home-actions, .identity-links, .home-portrait, .home-affiliation, .current-focus-section > :not(dl), .focus-list > div';
+const PARTS = '.home-title .kicker, .home-title .masthead__meta, .home-lead, .home-interests, .home-actions, .identity-links, .home-portrait, .home-affiliation, .current-focus-section > :not(dl), .focus-list > div';
 
 // In the page: the effective opacity of each part (its own, animations included, times its ancestors'), where it lies,
 // the sky's and the lockup's opacity, and the scroll.

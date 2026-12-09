@@ -32,16 +32,6 @@ try {
   await page.waitForTimeout(700);
   assert.ok(await page.evaluate(() => window.traceRan), 'cleavage did not run with FX on');
   assert.equal(await page.locator('.mineral-cleavage').evaluate(el => el.getAnimations({ subtree: true }).length), 0, 'cleavage animation kept running');
-  await page.locator('[data-public-atlas]').click();
-  await page.locator('.evidence-atlas[open]').waitFor();
-  assert.ok(await page.locator('.ambient-space-layer').evaluate(el => el.classList.contains('ambient-paused')), 'background particles did not pause behind atlas');
-  assert.equal(await page.locator('.atlas-step').count(), 4);
-  await page.locator('.atlas-step[data-group="evidence"]').click();
-  assert.ok(await page.locator('.atlas-detail a[href^="paper-shelf.html#paper-"]').count() > 0, 'no real paper links');
-  await page.keyboard.press('Escape');
-  assert.equal(await page.locator('.evidence-atlas[open]').count(), 0);
-  assert.ok(await page.locator('.ambient-space-layer').evaluate(el => !el.classList.contains('ambient-paused')), 'background particles did not resume after atlas');
-  assert.ok(await page.locator('[data-public-atlas]').evaluate(el => el === document.activeElement));
   await toggleFx(page);
   await page.evaluate(() => { window.traceRan = false; });
   await page.locator('.nav a[href="cv.html"]').click();
@@ -49,28 +39,8 @@ try {
   await page.waitForTimeout(650);
   assert.equal(await page.evaluate(() => window.traceRan), false, 'cleavage ran with FX off');
   assert.equal(await page.locator('.mineral-cleavage').count(), 1);
-  assert.equal(await page.locator('.evidence-atlas').count(), 1);
-  for (const theme of ['space', 'light']) {
-    await page.goto(`${base}/research.html`, { waitUntil: 'networkidle' });
-    await page.evaluate(theme => localStorage.setItem('mads-theme', theme), theme);
-    await page.reload({ waitUntil: 'networkidle' });
-    await page.locator('[data-public-atlas]').click();
-    await page.locator('[data-group="evidence"]').click();
-    const source = page.locator('.atlas-detail a[href^="paper-shelf.html#paper-"]').first();
-    const href = await source.getAttribute('href');
-    await source.click();
-    await page.waitForURL(`**/${href}`);
-    assert.equal(await page.locator(new URL(page.url()).hash).count(), 1, 'source anchor is missing');
-  }
-  for (const width of [320, 390, 760, 1024]) {
-    await page.setViewportSize({ width, height: 844 });
-    await page.goto(`${base}/research.html`, { waitUntil: 'networkidle' });
-    await page.locator('[data-public-atlas]').click();
-    await page.locator('[data-group="evidence"]').click();
-    assert.ok(await page.locator('.evidence-atlas').evaluate(el => el.scrollWidth <= el.clientWidth), `${width}: atlas overflow`);
-    assert.ok(await page.locator('.atlas-close').isVisible());
-    await page.keyboard.press('Escape');
-  }
+  // The research atlas, which paused the field and listed public sources, left with the owner's slimming (2026-12-08).
+  assert.equal(await page.locator('.evidence-atlas, [data-public-atlas]').count(), 0, 'the atlas is gone');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(`${base}/index.html`, { waitUntil: 'networkidle' });
@@ -78,5 +48,5 @@ try {
   await page.keyboard.press('ArrowRight');
   assert.equal(await page.locator('html').getAttribute('data-polarising'), null, 'reduced motion enables polarisation');
   assert.deepEqual(errors, []);
-  console.log('Mineral interactions: FX gating, finite animation, public sources, source anchors, responsive atlas and reduced motion pass.');
+  console.log('Mineral interactions: polarisation, FX gating, finite cleavage animation, no atlas and reduced motion pass.');
 } finally { await browser.close(); }

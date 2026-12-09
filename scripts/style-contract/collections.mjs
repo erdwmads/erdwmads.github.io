@@ -161,7 +161,7 @@ export const contract = [
     ]
   },
   {
-    name: "from 1600 px the Photography page's Camera section and Onward keep the wall's 72rem, so its blocks share one right edge; on phones the Paper Shelf frontispiece is a 56 px print beside its label (2026-11-28)",
+    name: "from 1600 px the Photography page's Camera section keeps the wall's 72rem, so its blocks share one right edge; on phones the Paper Shelf frontispiece is a 56 px print beside its label (2026-11-28)",
     has: [
       rule(".ui-page-photography .photo-camera", "max-width: 72rem", { media: "(min-width: 1600px)" }),
       rule(".ui-page-paper-shelf .shelf-frontispiece", "--plate-w: 3.5rem", "align-items: center", { media: "(max-width: 760px)" })

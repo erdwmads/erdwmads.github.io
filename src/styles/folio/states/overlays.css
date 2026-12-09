@@ -1,11 +1,11 @@
-/* @owner WP1 · @budget 1.5KB · @important 0 · Scroll locks while the entrance, presentation or atlas is open */
+/* @owner WP1 · @budget 1.5KB · @important 0 · Scroll locks while the entrance or the presentation is open */
 /* The scripts set these classes while their overlay is open (arrival entry.js, observatory-interactions.js: the
-   presentation sets both obs-presenting and mission-lightbox-open; mineral-interactions.js). Pausing the FX layers meanwhile is components/ambient.css. */
+   presentation sets both obs-presenting and mission-lightbox-open). Pausing the FX layers meanwhile is
+   components/ambient.css. */
 html.cosmic-arrival-active,
 html.mission-lightbox-open,
 body.mission-lightbox-open,
-html.obs-presenting,
-html.mineral-atlas-open {
+html.obs-presenting {
   overflow: hidden;
 }
 

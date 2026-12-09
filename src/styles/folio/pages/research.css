@@ -1,10 +1,9 @@
 /* @owner WP3 · @budget 6.5KB · @important 0 · Research, scoped under .ui-page-research */
-/* Version 1's Research (owner, 2026-11-25): the research question 36 px under the contents bar with no line above it,
-   its copy beside the Project scope panel (1.5 : 1 from 761 px; on phones the panel follows the record note), the
-   sub-questions as ruled rows led by brass Q numbers; the pathway as exhibits (components/pathway.css) and the
-   comparison as a group under its head (components/comparison.css). Since 2026-11-26 (the lab site's language) the
-   panel draws no box: its words stand on the column's edges under the head hairline, and its fact terms take the one
-   label style. h2 boxes reach the section rule, so a contents link lands the kicker below the bar. */
+/* Version 1's Research (owner, 2026-11-25): the research question 36 px under the masthead with no line above it, its
+   copy beside the Orgueil specimen (1.5 : 1 from 761 px; on phones the specimen follows the questions), the
+   sub-questions as ruled rows led by brass Q numbers; the pathway as exhibits (components/pathway.css). The Project
+   scope text, the atlas and the comparison left on 2026-12-08 (the comparison is on Returned samples). h2 boxes reach
+   the section rule, so a jump to a section lands the kicker below the header. */
 .ui-page-research .masthead {
   margin: 0;
   border: 0;
@@ -94,17 +93,6 @@
   line-height: 1.75;
 }
 
-.ui-page-research .research-record-links {
-  margin-top: var(--ed-space-2);
-}
-
-.ui-page-research .research-record-note {
-  max-width: 43em;
-  color: var(--obs-muted);
-  font-size: var(--ed-label);
-  line-height: 1.7;
-}
-
 .ui-page-research .research-methods-reading {
   max-width: 85ch;
   color: var(--obs-muted);
@@ -112,71 +100,12 @@
   line-height: 1.8;
 }
 
-/* Project scope: version 1's research-context card as a panel (components/frames.css): a pool behind it and the head
-   hairline above, no inner inset, so its words keep the column's edges. */
-.ui-page-research .research-scope {
-  padding: 22px 0;
-  color: var(--obs-text);
-  font-size: var(--ed-body);
-}
-
-.ui-page-research .research-scope > .kicker {
-  margin: 0 0 18px;
-}
-
-.ui-page-research .research-scope dl {
-  margin: 0;
-}
-
-.ui-page-research .research-scope dl > div {
-  padding-block: 12px;
-  border-top: 1px solid var(--obs-line);
-}
-
-/* The fact terms in the one label style (as Home's Current Focus), muted as before the de-box pass, without the bead. */
-.ui-page-research .research-scope dt.kicker {
-  margin-bottom: 4px;
-  padding-inline-start: 0;
-  color: var(--obs-muted);
-}
-
-.ui-page-research .research-scope dt.kicker::before {
-  display: none;
-}
-
-.ui-page-research .research-scope dd {
-  margin: 0;
-  font-size: .9375rem;
-  font-weight: 500;
-  line-height: 1.7;
-}
-
-.ui-page-research .research-scope dd span {
-  display: block;
-  margin-top: 2px;
-  color: var(--obs-muted);
-  font-size: var(--ed-label);
-  font-weight: 400;
-}
-
-/* The note under the facts: dl + p, not :last-of-type, which does not match while the page is still streaming in, so a
-   first paint in the middle of the aside drew the note at the body size and then moved it (a layout shift). */
-.ui-page-research .research-scope > dl + p {
-  margin: 0;
-  color: var(--obs-muted);
-  font-size: var(--ed-label);
-  line-height: 1.75;
-}
-
-.ui-page-research .comparison-frame {
-  margin-top: var(--ed-space-3);
-}
-
-/* From 761 px the copy and the panel stand side by side, the panel from the section's top across every row. */
+/* From 761 px the copy and the specimen stand side by side, the specimen from the section's top across every row (the
+   copy's four rows: kicker, heading, context, questions). */
 @media (min-width: 761px) {
   .ui-page-research .research-question {
     grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr);
-    grid-template-rows: repeat(6, auto) 1fr;
+    grid-template-rows: repeat(4, auto) 1fr;
     column-gap: clamp(24px, 4vw, 60px);
   }
 
@@ -184,32 +113,18 @@
     grid-column: 1;
   }
 
-  .ui-page-research .research-question > .research-scope {
+  .ui-page-research .research-question > .research-specimen {
     grid-column: 2;
     grid-row: 1 / -1;
     align-self: start;
+    margin-top: 0;
   }
 }
 
 /* Phones read the small prose at version 1's 14.5 px. */
 @media (max-width: 760px) {
-  .ui-page-research :is(.research-subquestions p, .research-record-note, .research-methods-reading, .research-scope > dl + p) {
+  .ui-page-research :is(.research-subquestions p, .research-methods-reading) {
     font-size: .90625rem;
-  }
-
-  .ui-page-research .research-scope {
-    margin-top: var(--ed-space-2);
-    padding: 18px 0;
-  }
-
-  .ui-page-research .research-scope dl {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 16px;
-  }
-
-  .ui-page-research .research-scope dl > div:last-child {
-    grid-column: 1 / -1;
   }
 }
 
@@ -217,10 +132,15 @@
   .ui-page-research .research-subquestions > li {
     padding-left: 34px;
   }
+
+  /* A kicker can take two lines here, more than the heading's reach: a jump keeps room for the second. */
+  .ui-page-research .folio-section > h2 {
+    scroll-margin-top: 2.75rem;
+  }
 }
 
-/* The Orgueil specimen (a context plate, components/plate.css) closes the Project scope aside; beside the question
-   (761 to 1199 px) the column is narrow, so its label stands under the print. */
+/* The Orgueil specimen (a context plate, components/plate.css) stands beside the question; there (761 to 1199 px) the
+   column is narrow, so its label stands under the print. */
 .ui-page-research .research-specimen {
   --plate-w: 11rem;
 }

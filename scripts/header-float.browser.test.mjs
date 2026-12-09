@@ -1,9 +1,9 @@
 // The floating header (R1, owner 2026-11-18; effects spec §5, §10.3): from 761 x 600 px the header sticks to the top
 // of the window on the solar-system band (body::after), at exactly --header-clearance (109 px from 1200 px, 137 px
 // below); phones, short windows, forced colours and print keep it in the flow with no band. Nothing it floats over is
-// hidden: the contents bar sticks flush under it, anchor targets land below it, the full-window overlays (atlas,
-// presentation) and the Interface 2046 spine stay clear of it, and neither backdrop becomes the LCP element. Both
-// themes; a theme switch changes none of the geometry.
+// hidden: anchor targets land below it, the full-window presentation and the Interface 2046 spine stay clear of it,
+// and neither backdrop becomes the LCP element. Both themes; a theme switch changes none of the geometry. (The
+// Research contents bar and the atlas, which this test also placed, left on 2026-12-08.)
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
@@ -45,10 +45,6 @@ const shell = page => page.evaluate(() => {
   };
 });
 const scrollTo = (page, y) => page.evaluate(y => { document.documentElement.style.scrollBehavior = 'auto'; scrollTo(0, y); }, y);
-const guide = page => page.evaluate(() => {
-  const bar = document.querySelector('[data-research-guide]').getBoundingClientRect();
-  return { top: bar.top, bottom: bar.bottom, height: bar.height, header: document.querySelector('.site-header').getBoundingClientRect().bottom, sticky: getComputedStyle(document.querySelector('[data-research-guide]')).top };
-});
 
 try {
   for (const theme of ['space', 'light']) {
@@ -87,35 +83,23 @@ try {
 
     for (const [width, height] of [[1440, 900], [1024, 768]]) {
       const label = `${theme} ${width}x${height}`;
-      // 3. The contents bar sticks flush under the header, and the chosen section opens below the bar.
+      // 3, 4. A direct anchor load lands the section's rule, number and kicker below the header; 9. a theme switch
+      // changes neither the header's height nor where the section lies.
       {
-        const { context, page } = await open(theme, { width, height });
-        await page.locator('[data-research-guide][data-ready]').waitFor();
-        await page.locator('[data-research-guide] a[href="#research-methods-title"]').click();
-        await page.waitForFunction(() => document.querySelector('[data-research-guide] a[aria-current="location"]')?.hash === '#research-methods-title', null, { timeout: 1000 });
-        const g = await guide(page);
-        assert.ok(Math.abs(g.top - g.header) <= 1, `${label}: the contents bar (${g.top}) is not flush under the header (${g.header})`);
-        const opening = await page.evaluate(() => {
+        const { context, page } = await open(theme, { width, height }, 'research.html#research-methods-title');
+        await page.waitForTimeout(300);
+        const opening = () => page.evaluate(() => {
           const section = document.getElementById('research-methods-title').closest('section');
           return Math.min(section.getBoundingClientRect().top, section.querySelector('.kicker').getBoundingClientRect().top, section.querySelector('.folio-section__number').getBoundingClientRect().top);
         });
-        assert.ok(opening >= g.bottom - 0.5, `${label}: the section's rule, number or kicker (${opening}) lies under the bar (${g.bottom})`);
-        // 9. A theme switch changes neither the header's height nor the bar's sticky top.
-        const before = { header: (await shell(page)).height, sticky: g.sticky };
-        await page.locator('.theme-toggle').click();
+        const s = await shell(page), before = { header: s.height, opening: await opening() };
+        assert.ok(before.opening >= s.bottom - 1, `${label}: research.html#research-methods-title opens at ${before.opening}, under the header (${s.bottom})`);
+        // Clicked in the page: Playwright's own click first scrolls the sticky header's place in the flow into view,
+        // which moves the page by half a window before the theme changes (a pointer click does not).
+        await page.evaluate(() => document.querySelector('.theme-toggle').click());
         await page.waitForFunction(t => document.documentElement.dataset.theme !== t, theme);
-        const after = { header: (await shell(page)).height, sticky: (await guide(page)).sticky };
-        assert.deepEqual(after, before, `${label}: a theme switch moves the header or the bar`);
-        await context.close();
-      }
-      // 4. Direct anchor loads land below the header (and the bar on Research).
-      {
-        const { context, page } = await open(theme, { width, height }, 'research.html#research-methods-title');
-        await page.locator('[data-research-guide][data-ready]').waitFor();
-        await page.waitForTimeout(300);
-        const target = await page.evaluate(() => document.getElementById('research-methods-title').getBoundingClientRect().top);
-        const g = await guide(page);
-        assert.ok(target >= g.bottom - 1, `${label}: research.html#research-methods-title lands at ${target}, under the header and bar (${g.bottom})`);
+        const after = { header: (await shell(page)).height, opening: await opening() };
+        assert.ok(after.header === before.header && Math.abs(after.opening - before.opening) <= 1, `${label}: a theme switch moves the header or the section (${JSON.stringify({ before, after })})`);
         await context.close();
       }
       {
@@ -130,7 +114,7 @@ try {
       }
     }
 
-    // 5. Overlays lie over the header and its band; 6. the Interface 2046 spine starts below the header.
+    // 5. The presentation lies over the header and its band; 6. the Interface 2046 spine starts below the header.
     {
       const label = `${theme} 1440`;
       const onTop = page => page.evaluate(() => Boolean(document.elementsFromPoint(innerWidth / 2, 20)[0]?.closest('dialog[open]')));
@@ -141,11 +125,6 @@ try {
       await page.keyboard.press('Escape');
       await context.close();
       ({ context, page } = await open(theme, { width: 1440, height: 900 }));
-      await page.locator('.atlas-launch').click();
-      await page.locator('dialog[open]').waitFor();
-      assert.equal(await onTop(page), true, `${label}: the atlas lies under the header or its band`);
-      await page.keyboard.press('Escape');
-      await page.locator('dialog[open]').waitFor({ state: 'detached' }).catch(() => {});
       await page.locator('.ui2046-rail').waitFor({ state: 'attached' });
       const rail = await page.evaluate(() => ({ top: document.querySelector('.ui2046-rail').getBoundingClientRect().top, header: document.querySelector('.site-header').getBoundingClientRect().bottom }));
       assert.ok(rail.top >= rail.header, `${label}: the Interface 2046 spine (${rail.top}) starts under the header (${rail.header})`);

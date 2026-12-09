@@ -28,9 +28,11 @@ try {
     // Home has no navigation entry (the brand links home), so no marker shows there.
     await page.reload({ waitUntil: 'networkidle' });
     assert.ok(await page.evaluate(() => document.querySelector('.obs-nav-beam').hidden && !document.querySelector('.nav a[aria-current]')), `${theme}: Home shows no navigation marker`);
-    // Glide from Research to a page reached through an in-page link, so the pointer never previews the target.
-    for (const route of ['ryugu-bennu', 'paper-shelf']) {
-      await page.goto(`${base}/research.html`, { waitUntil: 'networkidle' });
+    // Glide between pages through a link in main, so the pointer never previews the target: Research's methods link to
+    // the Paper Shelf, and Returned samples' masthead link to Research (Continue exploring, the old route, left on
+    // 2026-12-08).
+    for (const [from, link, route] of [['research', 'main a[href="paper-shelf.html?filter=methods"]', 'paper-shelf'], ['ryugu-bennu', 'main .masthead__lead a[href="research.html#research-focus-title"]', 'research']]) {
+      await page.goto(`${base}/${from}.html`, { waitUntil: 'networkidle' });
       await page.waitForTimeout(1500);
       assert.ok(await page.evaluate(() => window.beamFrames.every(frame => Math.abs(frame.y - frame.expected) < 3)), `${theme}: initial marker travelled vertically`);
       // The marker and the current link's resting rule are brass: the --obs-accent token of the theme.
@@ -62,8 +64,8 @@ try {
         }
         requestAnimationFrame(sample);
       });
-      await page.locator(`main .continue-reading a[href="${route}.html"]`).click();
-      await page.waitForURL(`**/${route}.html`);
+      await page.locator(link).click();
+      await page.waitForURL(`**/${route}.html*`);
       await page.waitForFunction(() => !document.documentElement.classList.contains('mads-soft-nav-active'));
       await page.waitForTimeout(800);
       await page.evaluate(() => { window.beamSampling = false; });
@@ -79,7 +81,7 @@ try {
       assert.ok(frames.some(frame => Math.abs(frame.x - startX) > 2 && Math.abs(frame.x - endX) > 2), `${theme}/${route}: marker jumped instead of gliding`);
       assert.ok(frames.some(frame => frame.active === `${route}.html` && frame.opacity > 0 && frame.opacity < 1), `${theme}/${route}: selected background did not crossfade`);
       await page.goBack();
-      await page.waitForFunction(() => document.querySelector('.nav a[aria-current="page"]')?.getAttribute('href') === 'research.html');
+      await page.waitForFunction(from => document.querySelector('.nav a[aria-current="page"]')?.getAttribute('href') === `${from}.html`, from);
       await page.goForward();
       await page.waitForFunction(route => document.querySelector('.nav a[aria-current="page"]')?.getAttribute('href') === `${route}.html`, route);
       await page.waitForTimeout(400);

@@ -2,7 +2,8 @@
 // moving or answering effect is checked where it runs and where it must not: the header's orbit trace (fine pointer,
 // FX on, motion allowed; paused with a hidden page; off with FX off, reduced motion, phones and forced colours), the
 // navigation's lit pool and 1 px lift (box unchanged), the pressed beam and
-// pool (the old inner shadow, on the text controls of 2026-11-26), the Onward arrow nudge, the FX switch's gold dot
+// pool (the old inner shadow, on the text controls of 2026-11-26) and the arrow nudge, on Home's Research control
+// since the Onward links and Research's last button left on 2026-12-08, the FX switch's gold dot
 // and the panel glow, and the backdrops: the page's picture (Bennu on Research) loads after the page and fades in, the
 // graticule lies over it, and forced colours show neither; without JavaScript every page draws its own picture at once
 // (one per page since 2026-11-28). Both themes.
@@ -80,36 +81,31 @@ try {
       assert.equal((await style(page, link, '', 'transform')).transform, 'matrix(1, 0, 0, 1, 0, -1)', `${label}: a hovered link rises 1 px`);
       assert.equal(await box(page, link), before, `${label}: the lift changes the link's box`);
 
-      // Pressing a button holds its 2 px brass beam over the press pool without moving it.
-      const button = 'main .button';
-      if (await page.locator(button).count()) {
-        await page.evaluate(selector => { document.documentElement.style.scrollBehavior = 'auto'; document.querySelector(selector).scrollIntoView({ block: 'center' }); }, button);
-        await page.waitForTimeout(300);
-        const rest = await box(page, button);
-        await page.hover(button);
-        await page.mouse.down();
-        await page.waitForTimeout(300);
-        const pressed = await style(page, button, '', 'box-shadow', 'background-image', 'border-bottom-color');
-        const accent = await page.evaluate(() => { const probe = document.createElement('i'); probe.style.color = 'var(--obs-accent)'; document.querySelector('main').append(probe); const value = getComputedStyle(probe).color; probe.remove(); return value; });
-        assert.equal(pressed['box-shadow'], `${accent} 0px -1px 0px 0px inset`, `${label}: a pressed button holds the inner line of its 2 px beam (${pressed['box-shadow']})`);
-        assert.equal(pressed['border-bottom-color'], accent, `${label}: over its brass border`);
-        assert.match(pressed['background-image'], /^radial-gradient/, `${label}: on the press pool`);
-        assert.equal(await box(page, button), rest, `${label}: pressing moves the button`);
-        // Release without acting: on Research the first button now opens the research atlas (the Research Log link
-        // that came first left on 2026-12-04), and an open dialog would cover the steps below.
-        await page.evaluate(() => addEventListener('click', event => { event.preventDefault(); event.stopImmediatePropagation(); }, { capture: true, once: true }));
-        await page.mouse.up();
-      }
-
-      // The Onward arrow nudges up and right; the row stays put.
-      await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; document.querySelector('.continue-reading a').scrollIntoView({ block: 'center' }); });
+      // On Home's Research control (Research's main has no button since the atlas left, 2026-12-08), once the who block
+      // has set in (home-path.js): the arrow nudges up and right, and pressing holds the 2 px brass beam over the press
+      // pool; neither moves the control.
+      await page.goto(`${base}/index.html`, { waitUntil: 'load' });
+      const button = 'main .home-actions .button:not(.secondary)';
+      await page.evaluate(selector => { document.documentElement.style.scrollBehavior = 'auto'; document.querySelector(selector).scrollIntoView({ block: 'center' }); }, button);
+      await page.locator('.home-actions').evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 300)))));
+      await page.locator('.home-actions').evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished.catch(() => {}))));
+      const rest = await box(page, button);
+      await page.hover(button);
+      await page.waitForFunction(selector => getComputedStyle(document.querySelector(selector), '::after').transform === 'matrix(1, 0, 0, 1, 3, -3)', button, { timeout: 3000 });
+      assert.equal((await style(page, button, '::after', 'transform')).transform, 'matrix(1, 0, 0, 1, 3, -3)', `${label}: the Research arrow nudges`);
+      assert.equal(await box(page, button), rest, `${label}: the nudge moves the control`);
+      await page.mouse.down();
       await page.waitForTimeout(300);
-      const row = await box(page, '.continue-reading a');
-      await page.hover('.continue-reading a');
-      await page.waitForTimeout(400);
-      await settled(page, '.continue-reading a .continue-reading-arrow', 'transform', 'matrix(1, 0, 0, 1, 3, -3)');
-      assert.equal((await style(page, '.continue-reading a .continue-reading-arrow', '', 'transform')).transform, 'matrix(1, 0, 0, 1, 3, -3)', `${label}: the Onward arrow nudges`);
-      assert.equal(await box(page, '.continue-reading a'), row, `${label}: the nudge moves the row`);
+      const pressed = await style(page, button, '', 'box-shadow', 'background-image', 'border-bottom-color');
+      const accent = await page.evaluate(() => { const probe = document.createElement('i'); probe.style.color = 'var(--obs-accent)'; document.querySelector('main').append(probe); const value = getComputedStyle(probe).color; probe.remove(); return value; });
+      assert.equal(pressed['box-shadow'], `${accent} 0px -1px 0px 0px inset`, `${label}: a pressed button holds the inner line of its 2 px beam (${pressed['box-shadow']})`);
+      assert.equal(pressed['border-bottom-color'], accent, `${label}: over its brass border`);
+      assert.match(pressed['background-image'], /^radial-gradient/, `${label}: on the press pool`);
+      assert.equal(await box(page, button), rest, `${label}: pressing moves the button`);
+      // Release without following the link, then back to Research for the rest.
+      await page.evaluate(() => addEventListener('click', event => { event.preventDefault(); event.stopImmediatePropagation(); }, { capture: true, once: true }));
+      await page.mouse.up();
+      await page.goto(`${base}/research.html`, { waitUntil: 'load' });
 
       // The FX switch glows gold while on; the open panel glows.
       await page.click('.obs-fx-settings');
@@ -175,7 +171,7 @@ try {
     await context.close();
   }
   assert.deepEqual(errors, []);
-  console.log('Shell light: orbit trace, lit navigation pool and lift, pressed beam and pool, Onward nudge, FX switch glow, backdrops and graticule, with FX off, reduced motion, phones, forced colours and no-JS (every page with its own picture) passed.');
+  console.log('Shell light: orbit trace, lit navigation pool and lift, pressed beam and pool, the Research arrow nudge, FX switch glow, backdrops and graticule, with FX off, reduced motion, phones, forced colours and no-JS (every page with its own picture) passed.');
 } finally {
   await browser.close();
 }

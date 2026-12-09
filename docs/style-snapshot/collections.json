@@ -195,7 +195,7 @@
     "space@1440": {
      "display": "grid",
      "position": "relative",
-     "size": "1200x198",
+     "size": "1200x167",
      "gap": "16px 48px",
      "grid-template-columns": "[full-start wide-start margin-start text-start] 56px 56px 56px 56px 56px 56px 56px 56px [margin-end text-end notes-start] 56px 56px 56px 56px [notes-end wide-end full-end]",
      "font-family": "Montserrat, \"Sans Fallback\", \"Avenir Next\", \"Helvetica Neue\", Arial, sans-serif",
@@ -204,18 +204,18 @@
      "line-height": "27.2px",
      "color": "rgb(238, 233, 224)"
     },
-    "space@900": {"size": "820x169", "gap": "16px 20px", "grid-template-columns": "85px 85px 85px 85px 85px 85px 85px 85px"},
-    "space@390": {"size": "350x170", "gap": "16px", "grid-template-columns": "75.5px 75.5px 75.5px 75.5px", "font-size": "15.5px", "line-height": "26.35px"},
+    "space@900": {"size": "820x137", "gap": "16px 20px", "grid-template-columns": "85px 85px 85px 85px 85px 85px 85px 85px"},
+    "space@390": {"size": "350x145", "gap": "16px", "grid-template-columns": "75.5px 75.5px 75.5px 75.5px", "font-size": "15.5px", "line-height": "26.35px"},
     "light@1440": {"color": "rgb(29, 36, 52)"},
-    "light@900": {"size": "820x169", "gap": "16px 20px", "grid-template-columns": "85px 85px 85px 85px 85px 85px 85px 85px", "color": "rgb(29, 36, 52)"},
-    "light@390": {"size": "350x170", "gap": "16px", "grid-template-columns": "75.5px 75.5px 75.5px 75.5px", "font-size": "15.5px", "line-height": "26.35px", "color": "rgb(29, 36, 52)"}
+    "light@900": {"size": "820x137", "gap": "16px 20px", "grid-template-columns": "85px 85px 85px 85px 85px 85px 85px 85px", "color": "rgb(29, 36, 52)"},
+    "light@390": {"size": "350x145", "gap": "16px", "grid-template-columns": "75.5px 75.5px 75.5px 75.5px", "font-size": "15.5px", "line-height": "26.35px", "color": "rgb(29, 36, 52)"}
    },
    ".masthead__lead": {
-    "space@1440": {"display": "block", "size": "720x63", "margin": "2px 0px 0px", "font-family": "Montserrat, \"Sans Fallback\", \"Avenir Next\", \"Helvetica Neue\", Arial, sans-serif", "font-size": "18px", "font-weight": "400", "line-height": "31.5px", "color": "rgb(175, 182, 194)"},
-    "space@390": {"size": "350x77", "font-size": "15px", "line-height": "25.5px"},
+    "space@1440": {"display": "block", "size": "720x32", "margin": "2px 0px 0px", "font-family": "Montserrat, \"Sans Fallback\", \"Avenir Next\", \"Helvetica Neue\", Arial, sans-serif", "font-size": "18px", "font-weight": "400", "line-height": "31.5px", "color": "rgb(175, 182, 194)"},
+    "space@390": {"size": "350x51", "font-size": "15px", "line-height": "25.5px"},
     "light@1440": {"color": "rgb(85, 92, 106)"},
     "light@900": {"color": "rgb(85, 92, 106)"},
-    "light@390": {"size": "350x77", "font-size": "15px", "line-height": "25.5px", "color": "rgb(85, 92, 106)"}
+    "light@390": {"size": "350x51", "font-size": "15px", "line-height": "25.5px", "color": "rgb(85, 92, 106)"}
    },
    ".obs-photo-tools": {
     "space@1440": {"display": "flex", "position": "relative", "size": "1152x44", "margin": "0px 0px 16px", "gap": "12px", "font-family": "Montserrat, \"Sans Fallback\", \"Avenir Next\", \"Helvetica Neue\", Arial, sans-serif", "font-size": "16px", "font-weight": "400", "line-height": "27.2px", "color": "rgb(238, 233, 224)"},

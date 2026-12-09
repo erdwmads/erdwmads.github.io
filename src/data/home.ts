@@ -1,11 +1,10 @@
 // Home page source data (src/pages/index.astro). The research question and Current Focus come from
 // src/data/project.mjs; this file holds the rest of the page's text.
 //
-// - keywords: the words of the interest pills, unchanged and in their order. Home sets them as the old site's pills
-//   (owner, 2026-11-18); scripts/check-site/research.mjs holds the built pills to this list.
+// - affiliations: the lead under the name, the one place Home writes them (2026-12-08; the interest keywords left
+//   the same day, the interests line says it).
 // - explore: the onward routes, numbered in the hanging margin. A detail is text, with { struck } for a word set
 //   crossed out (Photography keeps its struck-through camera).
-// - timeline: the academic timeline, newest last; the full record is on the CV.
 
 export const affiliations = [
   "Department of Earth Sciences, School of Education, Waseda University",
@@ -14,15 +13,6 @@ export const affiliations = [
 
 export const interests =
   "My main research interests are Astromineralogy and Planetology, with a focus on primitive Solar System materials, meteorites, and mineralogical records preserved in asteroid-returned samples.";
-
-export const keywords = [
-  "Astromineralogy",
-  "Planetology",
-  "CI Chondrite",
-  "Ryugu / Bennu",
-  "Astromaterials Science",
-  "SEM–EDS / EPMA · XRD · FIB–TEM"
-] as const;
 
 export type DetailPart = string | { struck: string };
 
@@ -51,11 +41,4 @@ export const explore: readonly { number: string; title: string; href: string; de
     href: "photography.html",
     detail: ["Film-inspired photographs and visual notes made with ", { struck: "Hasselblad X2D" }, " Pentax 6×7."]
   }
-];
-
-export const timeline: readonly { date: string; title: string }[] = [
-  { date: "2023/04", title: "Entered Waseda University, Department of Earth Sciences." },
-  { date: "2025/04", title: "Joined the Mineralogy Laboratory at Waseda University as a third-year undergraduate student. Adviser: Taiga Okumura." },
-  { date: "2025/09", title: "Joined the Mikouchi Laboratory at The University Museum, The University of Tokyo, as a third-year undergraduate student. Adviser: Takashi Mikouchi." },
-  { date: "2026/04", title: "Started graduation research jointly at the Mineralogy Laboratory and the Mikouchi Laboratory as a fourth-year undergraduate student." }
 ];

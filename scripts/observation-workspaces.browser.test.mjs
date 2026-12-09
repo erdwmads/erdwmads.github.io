@@ -82,26 +82,21 @@ try {
  await page.setViewportSize({width:390,height:844});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  await page.getByRole('button',{name:/Local melting/}).click();assert.equal(await page.evaluate(()=>study.state.progress),.27);
  await page.locator('.observatory').screenshot({path:fileURLToPath(new URL('origins-mobile.png',evidence))});
- // Home has its own Explore list, so it carries no Continue exploring block.
- await page.goto(base+'/index.html');assert.equal(await page.locator('.continue-reading').count(),0,'Home does not repeat its Explore list');
- for(const route of ['research','origins-study','paper-shelf','cv','photography','contact']) {
-  await page.goto(base+'/'+route+'.html');const links=page.locator('.continue-reading a');assert.equal(await links.count(),2);
+ // No page ends on Continue exploring since the owner's slimming (2026-12-08): the header navigation leads on, so each
+ // page closes on its own content, then the footer, and keeps to the phone's width.
+ for(const route of ['index','research','ryugu-bennu','origins-study','paper-shelf','cv','photography','contact']) {
+  await page.goto(base+'/'+route+'.html');assert.equal(await page.locator('main nav').count(),route==='origins-study'?1:0,route+': no onward block or section guide in main');
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route+' no mobile overflow');
-  // Onward links are quiet rows (spec §6.3): each is rendered and fits the page; their grid and padding are the
-  // shell's to set, so they are not pinned here.
-  for(const link of await links.all()) {
-   const box=await link.boundingBox();assert(box&&box.width>0&&box.height>0&&box.x>=0&&box.x+box.width<=await page.evaluate(()=>innerWidth)+1,route+' onward link fits');
-  }
-  results.push(route+' contextual onward links and mobile bounds');
+  results.push(route+' mobile bounds without onward links');
  }
  await page.setViewportSize({width:1440,height:1050});await page.goto(base+'/cv.html');
  await page.waitForFunction(()=>window.__madsLegacyNavigationReady);
  await page.locator('.cv-photo img').evaluate(img=>img.decode());
  assert(await page.locator('.cv-photo img').evaluate(img=>img.naturalWidth>0),'CV photo remains available');
- await page.locator('.continue-reading a[href="research.html"]').click();await page.waitForURL('**/research.html');
+ await page.locator('.site-header .nav a[href="research.html"]').click();await page.waitForURL('**/research.html');
  await page.waitForFunction(()=>!document.documentElement.classList.contains('mads-soft-nav-active'));
- assert.equal(await page.locator('.continue-reading a[href="ryugu-bennu.html"]').count(),1);
- results.push('CV photo and contextual link through continuous navigation');
+ assert.equal(await page.locator('#research-methods-title').count(),1);
+ results.push('CV photo and the header link to Research through continuous navigation');
  assert.deepEqual(errors,[]);console.log(JSON.stringify({results,errors},null,2));
  await writeFile(new URL('results.json',evidence),JSON.stringify({results,errors},null,2));
 } finally {await browser.close();}

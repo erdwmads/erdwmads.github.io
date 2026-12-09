@@ -2,7 +2,6 @@
 import { homeStructuredData, siteMetadata } from "../data/site";
 import shareCards from "../data/share-cards.json";
 import CosmicArrival from './CosmicArrival.astro';
-import ContinueReading from './ContinueReading.astro';
 import SiteHeader from './SiteHeader.astro';
 import SiteFooter from './SiteFooter.astro';
 import { stylesheetBundle } from "../lib/stylesheet-bundle";
@@ -96,9 +95,8 @@ const { version: stylesheetVersion } = await stylesheetBundle();
   <link rel="preload" href={rooted("assets/fonts/montserrat-latin.woff2", root)} as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href={rooted(`assets/css/site.css?v=${stylesheetVersion}`, root)}>
     <script>
-      // Small enhancers that shape the first paint (the sticky research guide, the photograph layout) and the
-      // scroll offset of a soft navigation to a #section stay in this module, so they run as early as before.
-      import '../scripts/research-guide.js';
+      // A small enhancer that shapes the first paint (the photograph layout) stays in this module, so it runs as early
+      // as before.
       import '../scripts/photo-layout.js';
       // The planetary explorer, Origins, sample missions and image inspector load only on pages that contain them.
       import '../scripts/feature-loader.js';
@@ -116,7 +114,6 @@ const { version: stylesheetVersion } = await stylesheetBundle();
 <script is:inline data-site-header set:html={siteHeaderSource}></script>
 <main id="main-content" class={mainClass} tabindex="-1">
   <slot />
-  <ContinueReading current={current} />
 </main>
 <SiteFooter page={pageClass ?? current} root={root} />
 <Fragment set:html={rootedScripts(scriptHtml, root)} />

@@ -5,11 +5,12 @@
    3's light stays on the new forms: the glass band becomes a pool of the same top light and the glint a head hairline
    (E097); under a hovering pointer the pool warms to the record glow and the head lights brass to steel (E105).
    Nothing moves or resizes on hover. Forced colours and print keep each head as a plain rule.
-   Markup: .panel (an aside: Project scope, a callout), .card-grid > .card-grid__cell (exhibits side by side, each under
-   its own head hairline; --card-columns sets the count from 1200 px, --card-columns-tablet from 761 px), .framed (a
-   group under a head; .framed--split divides two columns with a vertical fading line; a table inside takes rows on
-   fading hairlines), .two-col (version 1's label column beside the content; .two-col--eyebrow sets its heading as the
-   label with the kicker's bead) and .section-label (the label over a fading start line). */
+   Markup: .panel (an aside or a callout; no page uses one since 2026-12-08), .card-grid > .card-grid__cell
+   (exhibits side by side, each under its own head hairline; --card-columns sets the count from 1200 px,
+   --card-columns-tablet from 761 px), .framed (a group under a head; .framed--split divides two columns with a
+   vertical fading line; a table inside takes rows on fading hairlines), .two-col (version 1's label column beside the
+   content; .two-col--eyebrow sets its heading as the label with the kicker's bead) and .section-label (the label over
+   a fading start line). */
 .panel,
 .card-grid,
 .framed {
@@ -255,7 +256,7 @@
     border-top: 1px solid var(--obs-line);
   }
 
-  .framed :is(tbody, tfoot) :is(th, td) {
+  .framed tbody :is(th, td) {
     border-top: 1px solid var(--obs-line);
   }
 }

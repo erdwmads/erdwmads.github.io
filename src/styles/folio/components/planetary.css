@@ -550,6 +550,12 @@ span.planetary-label {
   content: " \2197" / "";
 }
 
+/* The orbit view adds nothing to the model line under the heading, so its interpretation is empty (2026-12-08) and
+   takes no row. */
+.planetary-summary > p:empty {
+  display: none;
+}
+
 /* The answer is a ledger under one rule. */
 .planetary-questions {
   max-width: none;

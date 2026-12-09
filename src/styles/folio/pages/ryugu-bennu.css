@@ -1,6 +1,6 @@
 /* @owner WP4 · @budget 2.5KB · @important 0 · Ryugu & Bennu, scoped under .ui-page-ryugu-bennu */
 /* The asteroid plates keep their image ratios (1:1 and 1024:968) at every width.
-   They sit beside the lead on desktop, below it on tablets and after the contents on phones. */
+   They sit beside the lead on desktop and below it on tablets and phones. */
 .ui-page-ryugu-bennu .plate-pair {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.0579fr);
@@ -47,7 +47,8 @@
   }
 }
 
-/* Keep the text guide sticky against the whole page. On phones its source order is also the visual order. */
+/* From 761 px the page is a grid, so the plates can take their row beside or under the lead. On phones the source
+   order is also the visual order. */
 @media (min-width: 761px) {
   .ui-page-ryugu-bennu .returned-samples-page {
     display: grid;
@@ -78,7 +79,13 @@
   }
 }
 
-/* A contents-bar jump lands on the h2; the kicker stands about 40 px above it, so it clears the bar too. */
+/* The comparison of Orgueil and the returned samples (components/comparison.css), moved from Research on 2026-12-08:
+   its table stands a step below the heading. */
+.ui-page-ryugu-bennu .comparison-frame {
+  margin-top: var(--ed-space-3);
+}
+
+/* A jump to a section lands on its h2; the kicker stands about 40 px above it, so it stays in view too. */
 .ui-page-ryugu-bennu :is(.folio > h2, .planetary-heading > h2) {
-  scroll-margin-top: calc(var(--research-guide-offset, 1rem) + 3rem);
+  scroll-margin-top: 4rem;
 }

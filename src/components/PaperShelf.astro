@@ -1,6 +1,5 @@
 ---
 import Masthead from "./Masthead.astro";
-import Section from "./Section.astro";
 import Figure from "./Figure.astro";
 import { papers, paperAuthorLabel, paperCategories, paperGroups, paperHref, paperIssue, paperReference } from "../data/papers";
 
@@ -95,9 +94,4 @@ const unbroken = (text: string) => text.split(/(\p{L}+–\p{L}+)/u);
       </section>
     ))}
   </section>
-
-  <Section id="reading-context-title" kicker="Reading in context" title="How the references connect" class="research-reading-context">
-    <p>Dolomite-growth studies frame the formation question; CI and Orgueil mineralogy provides the material context. Ryugu and Bennu offer returned-sample comparisons for aqueous alteration.</p>
-    <p>Nakamura et al.’s proposed Ryugu history is illustrated in <a href="origins-study.html">Origins</a>. Together, these references inform the <a href="research.html#research-methods-title">analytical pathway of my Orgueil research</a>.</p>
-  </Section>
 </div>

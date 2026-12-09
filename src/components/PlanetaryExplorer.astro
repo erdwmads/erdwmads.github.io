@@ -3,8 +3,9 @@
 // scene on a night plate, then its orbital time controls) sits beside its reading (the summary, in the notes column
 // on desktop). The shape and camera tools keep their box while hidden (data-reserve-space), so choosing Orgueil,
 // which has no measured shape, moves nothing; on a coarse pointer the interaction bar does the same, so every plate
-// starts at one height. The figure wraps the scene and its reference image. Styles:
-// src/styles/folio/components/planetary.css.
+// starts at one height. The figure wraps the scene and its reference image. The model line under the heading is the
+// orbit view's one caveat (2026-12-08); the boundary line under the plate keeps only what each view adds to it.
+// Styles: src/styles/folio/components/planetary.css.
 import ResearchQuestions from './ResearchQuestions.astro';
 import EvidenceStatus from './EvidenceStatus.astro';
 import Kicker from './Kicker.astro';
@@ -109,7 +110,7 @@ import ScenePoster from './ScenePoster.astro';
         <a data-mindat hidden target="_blank" rel="noopener">Specimen photographs on Mindat</a>
       </aside>
     </div>
-    <p class="planetary-boundary" data-boundary>Positions at the stated epoch. Trajectory traces span approximately one revolution per body. Body models are enlarged independently, not to scale; present orbits are not formation locations.</p>
+    <p class="planetary-boundary" data-boundary>Orbit guides span about one revolution from September 2026.</p>
     <details class="planetary-sources">
       <summary>Sources &amp; model conventions</summary>
       <div class="planetary__sources-body">

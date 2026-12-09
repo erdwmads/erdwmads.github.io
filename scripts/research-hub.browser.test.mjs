@@ -1,4 +1,5 @@
-// Research hub: the project facts from src/data/project.mjs on Research.
+// Research hub: the project facts from src/data/project.mjs on Research, and the comparison that closes Returned
+// samples (it moved there from Research with the owner's slimming, 2026-12-08).
 // Covers the Analytical Pathway (status chips as text, keyboard disclosure, version 1's columns as exhibits whose
 // marker shapes repeat the status), the sub-questions, the key to the marks (a caption set apart from the steps), the comparison
 // table (version 1's two framed columns on desktop with the row heads read but taking no width, labelled stacked cells
@@ -45,7 +46,7 @@ try {
   assert.equal(await pathway.locator('> li').count(), 7);
   assert.deepEqual(await chipText(pathway.locator('.pathway-chip')), statuses, 'chips show the status as visible text');
   assert.deepEqual(await pathway.locator('.pathway-chip .visually-hidden').allTextContents(), statuses.map(() => 'Status: '));
-  assert.match(await page.locator('.research-pathway .pathway-status-note').innerText(), /Status as of October 2026 · not a checklist of completed results/i);
+  assert.match(await page.locator('.research-pathway .pathway-status-note').innerText(), /Status as of October 2026 · a plan under discussion, not a checklist of completed results/i);
   assert.doesNotMatch(await page.locator('main').innerText(), /\bCompleted\b/);
   // Keyboard disclosure: Tab reaches the summary, Enter opens it, and the scope text is readable.
   const sem = pathway.locator('[data-step="sem-bse"]');
@@ -76,12 +77,15 @@ try {
   assert.ok(apart.gap >= 40 && apart.size <= 12 && apart.steps === 0, `the key reads as a caption set apart from the steps: ${JSON.stringify(apart)}`);
   assert.equal(await key.locator('dl > div').count(), 5);
   assert.ok(await key.locator('.marks-key__mark').evaluateAll(marks => marks.every(mark => mark.querySelector('.marker[aria-hidden="true"]') && mark.textContent.trim().length > 2)));
-  // Comparison table: a caption, the two materials as column heads with their designations, two row heads.
+  assert.equal(await page.locator('main table.comparison-table, main #comparison-title').count(), 0, 'the comparison lives on Returned samples');
+  assert.equal(await page.locator('a[href="ryugu-bennu.html"]').count() > 0, true);
+  // Comparison table (Returned samples): a caption, the two materials as column heads with their designations, two row heads.
+  await page.goto(`${base}/ryugu-bennu.html`, { waitUntil: 'networkidle' });
   const table = page.locator('table.comparison-table');
   assert.equal(await page.locator('#comparison-title').innerText(), 'Orgueil vs returned samples');
   assert.match(await table.locator('caption').innerText(), /What each material can and cannot show/i);
   assert.deepEqual(await table.locator('thead .comparison-table__designation').allInnerTexts(), [project.comparisonMaterials.orgueil.designation, project.comparisonMaterials.returned.designation]);
-  assert.match(await table.innerText(), /Ryugu and Bennu returned samples[\s\S]*do not establish that Orgueil came from Ryugu, Bennu[\s\S]*do not establish Orgueil’s parent body/);
+  assert.match(await table.innerText(), /Ryugu and Bennu returned samples[\s\S]*parent body is unknown[\s\S]*do not establish that Orgueil came from Ryugu, Bennu/);
   const cells = await table.locator('tbody tr').first().evaluate(row => [...row.children].map(cell => cell.getBoundingClientRect()).map(box => ({ left: Math.round(box.left), top: Math.round(box.top), width: Math.round(box.width) })));
   assert.equal(cells.length, 3);
   // Version 1's two framed columns: the row head stays in the table (read by assistive technology) but takes no width;
@@ -90,8 +94,7 @@ try {
   assert.ok(Math.abs(cells[1].width - cells[2].width) <= 2, 'the two materials share the width equally');
   assert.deepEqual(await table.locator('tbody tr').first().locator('.comparison-table__row-label').allInnerTexts(), ['WHAT IT CAN SHOW', 'WHAT IT CAN SHOW'], 'each cell shows its row label');
   assert.equal(await table.locator('.comparison-table__cell-label:visible').count(), 0, 'cell labels only on phones');
-  assert.equal(await page.locator('a[href="ryugu-bennu.html"]').count() > 0, true);
-  console.log('PASS Research: canonical question, sub-questions, seven status chips, keyboard disclosure, exhibits with status marker shapes, key, two-column comparison table');
+  console.log('PASS Research: canonical question, sub-questions, seven status chips, keyboard disclosure, exhibits with status marker shapes, key; Returned samples: two-column comparison table');
 
   for (const theme of ['space', 'light']) {
     for (const width of [390, 820, 1024, 1440]) {
@@ -100,7 +103,8 @@ try {
       await narrow.addInitScript(t => { sessionStorage.setItem('mads-cosmic-arrival-v1', 'done'); localStorage.setItem('mads-theme', t); }, theme);
       const view = await narrow.newPage();
       view.on('pageerror', error => errors.push(error.message));
-      for (const file of ['research.html']) {
+      for (const file of ['research.html', 'ryugu-bennu.html']) {
+        const comparison = file === 'ryugu-bennu.html';
         await view.goto(`${base}/${file}`, { waitUntil: 'networkidle' });
         await view.evaluate(() => document.querySelectorAll('.pathway-detail').forEach(details => { details.open = true; }));
         const issues = await view.evaluate(() => {
@@ -124,14 +128,15 @@ try {
           return found;
         });
         assert.deepEqual(issues, [], `${theme} ${width} ${file}`);
-        // The table model is the same at every width: the empty corner cell stays (hidden with display: none it would
-        // shift the column headers one column left), so each cell keeps its own material's header.
-        assert.match(await view.locator('table.comparison-table').ariaSnapshot(), /- row "[^"\n]*":\n\s*- cell\n\s*- columnheader "Research material[^\n]*\n\s*- columnheader "Comparison materials/, `${theme} ${width}: the comparison header row keeps its corner cell before the two material headers`);
+        if (comparison) {
+          // The table model is the same at every width: the empty corner cell stays (hidden with display: none it would
+          // shift the column headers one column left), so each cell keeps its own material's header.
+          assert.match(await view.locator('table.comparison-table').ariaSnapshot(), /- row "[^"\n]*":\n\s*- cell\n\s*- columnheader "Research material[^\n]*\n\s*- columnheader "Comparison materials/, `${theme} ${width}: the comparison header row keeps its corner cell before the two material headers`);
+        } else if (width > 760 && width < 1200) {
         // Tablets: the section kickers start at the column's edge, the number inside them as version 1's eyebrows set
         // it (2026-11-25); the questions hang after their Q labels, and the step titles stand on the exhibit's edge
         // under its start line (no card inset since 2026-11-26). Phones: the labels hang in a narrow 40 px column, so
-        // the text keeps a reading measure.
-        if (width > 760 && width < 1200) {
+        // the text keeps a reading measure. Both on Research.
           const lines = await view.evaluate(() => ['.research-question > .kicker', '.research-pathway > .kicker', '.research-subquestions', '.research-subquestions h3', '.analytical-pathway--full > li', '.analytical-pathway--full h3'].map(selector => Math.round(document.querySelector(selector).getBoundingClientRect().left)));
           assert.ok(Math.abs(lines[0] - lines[1]) <= 1 && lines[3] - lines[2] >= 32 && lines[3] - lines[2] <= 48 && Math.abs(lines[5] - lines[4]) <= 1 && lines[0] <= lines[2], `${theme} ${width}: kickers start at the column's edge, questions hang after their labels, step titles stand on the exhibit's edge (${lines.join(', ')})`);
         } else if (width <= 760) {

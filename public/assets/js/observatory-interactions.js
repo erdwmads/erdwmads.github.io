@@ -82,11 +82,11 @@
   // [data-edge-active] and --edge-angle, the pointer's direction from its centre, and components/surface-light.css
   // lights its border on that side. One pointermove handler and at most one style write per frame; the control's box
   // is read once, when the pointer enters it, never per move. Off with FX off, reduced motion, low power, a hidden
-  // page, and while the entrance, lightbox, atlas or presentation is open. The old site also lit the planetary
+  // page, and while the entrance, lightbox or presentation is open. The old site also lit the planetary
   // explorer's buttons (owner, 2026-11-18: "all of my previous effects").
   const edgeMedia = matchMedia('(min-width: 761px) and (hover: hover) and (pointer: fine)');
   const edgeSelector = '.button, .icon-button, .theme-toggle, .obs-fx-settings, .planetary-materials button, .planetary-toolbar button, .planetary-mineral-tabs button, .paper-filter';
-  const edgeOff = '.ambient-fx-disabled, .mads-power-low, .mads-page-hidden, .cosmic-arrival-active, .mission-lightbox-open, .mineral-atlas-open, .obs-presenting';
+  const edgeOff = '.ambient-fx-disabled, .mads-power-low, .mads-page-hidden, .cosmic-arrival-active, .mission-lightbox-open, .obs-presenting';
   let edgeTarget = null, edgeCentre = null, edgeFrame = 0, edgeX = 0, edgeY = 0;
   function clearEdge() {
     cancelAnimationFrame(edgeFrame);

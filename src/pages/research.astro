@@ -4,18 +4,13 @@ import Masthead from "../components/Masthead.astro";
 import Section from "../components/Section.astro";
 import Marker from "../components/Marker.astro";
 import Figure from "../components/Figure.astro";
-import ResearchGuide from "../components/ResearchGuide.astro";
 import AnalyticalPathway from "../components/AnalyticalPathway.astro";
-import EvidenceAtlasData from "../components/EvidenceAtlasData.astro";
 import { evidenceKinds } from "../components/evidence-status.js";
 import { getPageScripts } from "../data/site";
 import { inlineScripts } from "../lib/inline-scripts";
-import { question, subQuestions, comparisonMaterials } from "../data/project.mjs";
+import { question, subQuestions } from "../data/project.mjs";
 
 const scriptHtml = getPageScripts("research");
-const { orgueil, returned } = comparisonMaterials;
-const materials = [orgueil, returned];
-const rows: [string, "canShow" | "cannotShow"][] = [["What it can show", "canShow"], ["What it cannot show", "cannotShow"]];
 // The one key to the site's calibration marks: circles for a pathway step's status, squares for the kind of evidence
 // beside a figure or scene, corner brackets for an illustrative model. Every mark on the site also carries its word.
 const marks = [
@@ -27,13 +22,13 @@ const marks = [
 ] as const;
 ---
 
-<SiteShell title='Research | I. Mads Lieu' description='Astromineralogy research on Ca–Mg carbonates reported as dolomite in Orgueil CI1: the question, the Analytical Pathway and the Ryugu and Bennu comparison.' current='research' mainClass='main' path="research.html" scriptHtml={scriptHtml}>
-  {/* Forwards shared views and section links made before the September 2026 move to ryugu-bennu.html.
-      data-page-script: soft navigation runs it again, so an in-site link to an old section forwards too. */}
+<SiteShell title='Research | I. Mads Lieu' description='Astromineralogy research on Ca–Mg carbonates reported as dolomite in Orgueil CI1: the question and the Analytical Pathway.' current='research' mainClass='main' path="research.html" scriptHtml={scriptHtml}>
+  {/* Forwards shared views and section links made before the moves to ryugu-bennu.html (the workspaces in September
+      2026, the comparison of Orgueil and the returned samples on 2026-12-08). data-page-script: soft navigation runs
+      it again, so an in-site link to an old section forwards too. */}
   <script is:inline data-page-script set:html={inlineScripts.researchForward}></script>
   <div class="page">
-    <Masthead kicker="Research" title="Astromineralogy">I study the mineral record preserved in primitive Solar System materials, with a focus on Ca–Mg carbonates reported as dolomite in the Orgueil CI1 chondrite.</Masthead>
-    <ResearchGuide />
+    <Masthead kicker="Research" title="Astromineralogy">Ca–Mg carbonates reported as dolomite in the Orgueil CI1 chondrite: the question and the Analytical Pathway.</Masthead>
 
     <Section id="research-focus-title" number="01" kicker="The research question" title={question} class="research-question">
       <p class="research-question__context">My graduation research connects mineral textures, chemistry and crystal structure to investigate aqueous alteration and material evolution within a primitive parent body.</p>
@@ -42,27 +37,15 @@ const marks = [
           <li><span class="research-subquestions__key tabular">Q{index + 1}</span><h3>{item.title}</h3><p>{item.text}</p></li>
         ))}
       </ol>
-      <div class="research-record-links cluster"><button class="button secondary atlas-launch" type="button" data-public-atlas><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98m-.01-10.98-6.82 3.98"/></svg>Research atlas</button></div>
-      <p class="research-record-note">The research atlas is a short quick view of the material, the questions, the methods and the public sources. This project's laboratory records are unpublished and are not part of this website.</p>
-      {/* Version 1's framed Project scope panel: beside the question from 761 px (pages/research.css), after the record
-          note on phones, as version 1 read. */}
-      <aside class="research-scope panel in-notes" aria-label="Project scope">
-        <p class="kicker">Project scope</p>
-        <dl>
-          <div><dt class="kicker">Research target</dt><dd>Orgueil <span>CI1 chondrite</span></dd></div>
-          <div><dt class="kicker">Mineral record</dt><dd>Ca–Mg carbonate <span>Reported as dolomite</span></dd></div>
-          <div><dt class="kicker">Comparison materials</dt><dd>Ryugu &amp; Bennu <span>Returned asteroid samples</span></dd></div>
-        </dl>
-        <p>These returned samples provide independent comparisons for the mineral record of water. They do not establish Orgueil’s parent body.</p>
-        {/* A context plate (components/plate.css): a museum photograph of the stone, not my sample and not evidence. */}
-        <Figure class="figure--context research-specimen" caption="The Orgueil meteorite, a hand specimen on display at the Muséum national d’Histoire naturelle, Paris." credit="Photograph: Eunostos, Wikimedia Commons, CC BY-SA 4.0, cropped">
-          <img src="assets/img/plates/orgueil-mnhn-320.webp" srcset="assets/img/plates/orgueil-mnhn-320.webp 320w, assets/img/plates/orgueil-mnhn-640.webp 640w" sizes="(max-width: 760px) 7.5rem, (max-width: 1199px) 9rem, 11rem" width="640" height="777" loading="lazy" decoding="async" alt="A dark, fractured stone with a cracked crust, resting on a pale display plate.">
-        </Figure>
-      </aside>
+      {/* A context plate (components/plate.css): a museum photograph of the stone, not my sample and not evidence.
+          Beside the question from 761 px (pages/research.css), after the questions on phones. */}
+      <Figure class="figure--context research-specimen" caption="The Orgueil meteorite, a hand specimen on display at the Muséum national d’Histoire naturelle, Paris." credit="Photograph: Eunostos, Wikimedia Commons, CC BY-SA 4.0, cropped">
+        <img src="assets/img/plates/orgueil-mnhn-320.webp" srcset="assets/img/plates/orgueil-mnhn-320.webp 320w, assets/img/plates/orgueil-mnhn-640.webp 640w" sizes="(max-width: 760px) 7.5rem, (max-width: 1199px) 9rem, 11rem" width="640" height="777" loading="lazy" decoding="async" alt="A dark, fractured stone with a cracked crust, resting on a pale display plate.">
+      </Figure>
     </Section>
 
     <Section id="research-methods-title" number="02" kicker="The Analytical Pathway" title="From observation to interpretation" class="research-pathway">
-      <p>The project connects texture, chemistry and crystal structure. Each step contributes a different part of the mineral record; open a step to see what it can answer and what it cannot establish.</p>
+      <p>Each step adds a different part of the mineral record; open one to see what it can answer and what it cannot establish.</p>
       <AnalyticalPathway />
       <div class="marks-key framed" role="group" aria-labelledby="marks-key-title">
         <p class="kicker" id="marks-key-title">How to read the marks</p>
@@ -79,39 +62,9 @@ const marks = [
           ))}
         </dl>
       </div>
-      <p class="research-methods-reading">The Analytical Pathway guides the investigation; the plan is still under discussion, and I update the statuses as it develops. <a href="paper-shelf.html?filter=methods">Read the methodological references →</a></p>
-    </Section>
-
-    <Section id="comparison-title" number="03" kicker="Comparison materials" title="Orgueil vs returned samples" class="research-comparison">
-      {/* Version 1's framed two-column comparison box around the table (components/frames.css,
-          components/comparison.css). From 761 px each cell repeats its row's label (hidden from assistive technology,
-          which reads the row head) above its text, as version 1's columns did. */}
-      <div class="framed comparison-frame span-full">
-      <table class="data-table comparison-table">
-        <caption>What each material can and cannot show</caption>
-        <thead>
-          <tr>
-            <td></td>
-            {materials.map((material) => (
-              <th scope="col"><span class="kicker">{material.label}</span><span class="comparison-table__title">{material.title}</span><span class="comparison-table__designation">{material.designation}</span></th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map(([label, key]) => (
-            <tr>
-              <th scope="row"><span class="kicker">{label}</span></th>
-              {materials.map((material) => <td><span class="comparison-table__cell-label kicker" aria-hidden="true">{material.title}</span><span class="comparison-table__row-label" aria-hidden="true">{label}</span>{material[key]}</td>)}
-            </tr>
-          ))}
-        </tbody>
-        <tfoot>
-          <tr><td colspan="3"><p>Orgueil is the research material. Samples returned from asteroids Ryugu and Bennu are comparison materials for the mineral record of water; they do not establish Orgueil’s parent body.</p></td></tr>
-        </tfoot>
-      </table>
-      </div>
-      <p class="research-methods-reading">Follow the sample-return missions and compare the asteroid materials with Orgueil. <a href="ryugu-bennu.html">Explore returned samples →</a></p>
+      {/* The pathway's status line ("Status as of … · a plan under discussion, not a checklist of completed results") says what the closing
+          sentence here used to (2026-12-08); only the onward link to the methods on the Paper Shelf stays. */}
+      <p class="research-methods-reading"><a href="paper-shelf.html?filter=methods">Read the methodological references →</a></p>
     </Section>
   </div>
-  <EvidenceAtlasData />
 </SiteShell>

@@ -85,11 +85,13 @@ try {
     await page.mouse.move(cx + 500, cy + 300, { steps: 3 }); await page.waitForTimeout(700);
     assert.notDeepEqual((await drawing(page)).paint, left, `${theme}: the light on the edges follows the pointer`);
 
-    // Keyboard focus inside Current Focus parts it too.
-    await page.locator('.research-title-detail > summary').focus();
+    // Keyboard focus inside Current Focus parts it too: Tab from the laboratory emblem, the last control before the
+    // section, reaches its link to Research (its one focusable element since the title disclosure left, 2026-12-08).
+    await page.locator('.affiliation-emblem').focus();
     await page.waitForTimeout(1800);
     await page.keyboard.press('Tab');
     await page.waitForTimeout(80);
+    assert.ok(await page.locator('.current-focus-section .focus-next a').evaluate(el => el === document.activeElement), `${theme}: Tab reaches the link to Research`);
     assert.equal((await state(page)).twin, 'open', `${theme}: keyboard focus in Current Focus parts it`);
     assert.deepEqual(errors, [], `${theme}: page errors`);
     await context.close();

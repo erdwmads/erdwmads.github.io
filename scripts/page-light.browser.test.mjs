@@ -1,7 +1,7 @@
 // The old site's light on the pages, restored (second effects pass, owner 2026-11-18: "all of my previous effects"):
 // the photo wall's steel outline and glow; the layout switch's brass bar; the presentation's full-screen label; the CV
-// portrait shadow and frosted dates; the Home control's arrow (a steel glyph since 2026-11-26) and the keywords (small
-// words); the 404 card; the Paper Shelf filters, lit by the edge light elsewhere (edge-light.browser), and the brass
+// portrait shadow and frosted dates; the Home control's arrow (a steel glyph since 2026-11-26; the keywords beside it
+// left Home on 2026-12-08); the 404 card; the Paper Shelf filters, lit by the edge light elsewhere (edge-light.browser), and the brass
 // search ring. Since 2026-11-26 (the lab site's language) these carry the light on their new forms: the layout switch
 // and the filters are text controls whose chosen state is a 2 px brass beam on a warm pool, the photographs and the CV
 // portrait mounted prints, the frosted dates a frosted pool, the 404 card a light pool under a glint hairline that
@@ -117,13 +117,9 @@ try {
     // E053: the Home button's chip; E055: the 404 card; E056: the Paper Shelf. Desktop, phone and forced colours.
     for (const [width, height] of [[1440, 900], [390, 844]]) {
       const { context, page } = await open(theme, 'index.html', { width, height });
-      // Since 2026-11-26 the chip is a steel arrow glyph and the pills are small words, no capsule.
+      // Since 2026-11-26 the chip is a steel arrow glyph, no capsule.
       const chip = await style(page, '.home-actions .button', ['content', 'color', 'border-top-width', 'background-color'], '::after');
       assert.deepEqual(chip, { content: '"→" / ""', color: await resolve(page, 'var(--obs-edge-cool)', 'color'), 'border-top-width': '0px', 'background-color': 'rgba(0, 0, 0, 0)' }, t(`${width}: the Research control carries the arrow as a steel glyph (${JSON.stringify(chip)})`));
-      const pills = await page.locator('.home-keywords > li.pill').evaluateAll(nodes => nodes.map(el => { const s = getComputedStyle(el); return [el.textContent, s.borderTopLeftRadius, s.borderTopWidth, s.backgroundColor, s.fontSize].join('|'); }));
-      assert.equal(pills.length, 6, t(`${width}: six keywords`));
-      assert.ok(pills.every(pill => pill.endsWith('|0px|0px|rgba(0, 0, 0, 0)|12px')), t(`${width}: the keywords are words at 12 px, no capsule ${pills.join(', ')}`));
-      assert.equal(await page.locator('.home-keywords').getAttribute('aria-label'), 'Keywords', t(`${width}: the keywords are a named list`));
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, t(`${width}: the chip widens nothing past the window`));
       await page.goto(`${base}/404.html`, { waitUntil: 'load' });
       const card = await style(page, '.archive-index', ['background-image', 'box-shadow', 'border-top-width', 'border-top-left-radius', 'top', 'left', 'z-index'], '::before');

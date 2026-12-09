@@ -1,6 +1,6 @@
 /* @owner WP2 · @budget 6KB · @important 0 · Site footer: version 1's row, the colophon and credit lines, the Replay entrance button */
-/* Version 1's footer (owner, 2026-11-25): one 12 px row under a fading line: the owner and ORCID iD, the long-term
-   question with its label, Back to top; version 3's imprint and credit lines follow beneath it in the same small type.
+/* Version 1's footer (owner, 2026-11-25): one 12 px row under a fading line: the owner and ORCID iD, Back to top (the
+   long-term question left on 2026-12-08); the imprint and credit lines follow beneath it in the same small type.
    It ends the lifted sheet rather than starting a slab (2026-11-28): the sheet's column and its feathered sides run on
    under the footer's words (the geometry of main's sheet, 03-base.css), and the desk with its grid patches shows in
    the margins down to the page's end; phones keep the flat sheet. Replay entrance lives here at every width
@@ -60,23 +60,6 @@
   flex-wrap: wrap;
   align-items: center;
   column-gap: var(--ed-space-3);
-}
-
-.footer-question {
-  margin: 0;
-}
-
-/* The question's label in the accent, as in version 1 (owner, 2026-11-28). */
-.footer-question__label {
-  color: var(--obs-accent);
-  font-size: var(--label-size);
-  font-weight: var(--label-weight);
-  letter-spacing: var(--label-track);
-  text-transform: uppercase;
-}
-
-.footer-question__text {
-  color: var(--obs-muted);
 }
 
 .orcid-link--compact,
@@ -160,8 +143,8 @@
   }
 }
 
-/* Phones: as in version 1, the owner with the ORCID iD and the long-term question stand centred; Back to top, Replay
-   entrance and the colophon keep to the left edge. */
+/* Phones: as in version 1, the owner with the ORCID iD stands centred; Back to top, Replay entrance and the colophon
+   keep to the left edge. */
 @media (max-width: 760px) {
   .footer-meta {
     flex-direction: column;
@@ -171,12 +154,6 @@
   .footer-identity {
     align-self: stretch;
     justify-content: center;
-  }
-
-  .footer-question {
-    align-self: stretch;
-    padding-block: var(--ed-space-2);
-    text-align: center;
   }
 
   .footer-credits {

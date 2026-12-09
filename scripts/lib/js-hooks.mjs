@@ -11,8 +11,7 @@
 export const scripts = {
   "public/assets/js/ambient-space.js": {
     queried: [
-      ".ambient-dust", ".ambient-fx-toggle", ".ambient-space-layer", ".is-gold-dust", ".mineral-atlas-open",
-      ".mission-lightbox-open"
+      ".ambient-dust", ".ambient-fx-toggle", ".ambient-space-layer", ".is-gold-dust", ".mission-lightbox-open"
     ],
     created: [
       "#ambient-fx-description", ".ambient-dust", ".ambient-fx-disabled", ".ambient-fx-toggle",
@@ -47,7 +46,7 @@ export const scripts = {
   "public/assets/js/home-path.js": {
     queried: [
       "#home-name", ".ambient-fx-disabled", ".current-focus-section", ".folio-section__number", ".home-explore", ".home-opening",
-      ".home-opening__sky", ".home-timeline", ".home-title", ".kicker", ".mads-power-low", ".ui-page-home", "[data-path]",
+      ".home-opening__sky", ".home-title", ".kicker", ".mads-power-low", ".ui-page-home", "[data-path]",
       "[data-path-part]"
     ],
     created: [
@@ -57,7 +56,7 @@ export const scripts = {
   "public/assets/js/interface-2046.js": {
     queried: [
       ".ambient-fx-disabled", ".entry-gate, .ui2046-layer, .ui2046-progress", ".is-edge-teardown",
-      ".mineral-atlas-open", ".mission-lightbox-open", ".ui2046-layer, .ui2046-progress, .entry-gate",
+      ".mission-lightbox-open", ".ui2046-layer, .ui2046-progress, .entry-gate",
       ".ui2046-planet-label", ".ui2046-solar-system", ".ui2046-system-orbit .ui2046-planet", "[data-angle]",
       "[data-index]", "[data-interface2046]", "[data-label-index]", "[data-period]", "[data-ui2046-route]",
       "main h1, .hero h1, .page-title"
@@ -82,17 +81,10 @@ export const scripts = {
   },
   "public/assets/js/mineral-interactions.js": {
     queried: [
-      ".ambient-fx-disabled", ".atlas-close", ".atlas-detail", ".atlas-map", ".mineral-atlas-open",
-      ".site-header [aria-current=\"page\"]", "[data-group]",
-      "[data-polarisation]", "[data-public-atlas-data]", "[data-public-atlas]"
+      ".ambient-fx-disabled", ".site-header [aria-current=\"page\"]", "[data-polarisation]"
     ],
     created: [
-      "#atlas-title", "#atlas-workflow-detail", ".atlas-close", ".atlas-description", ".atlas-detail",
-      ".atlas-footer", ".atlas-header", ".atlas-kicker", ".atlas-layout", ".atlas-map",
-      ".atlas-public", ".atlas-source", ".atlas-source-button", ".atlas-status",
-      ".atlas-step", ".atlas-step-label", ".atlas-step-number", ".evidence-atlas",
-      ".is-running", ".mineral-atlas-open", ".mineral-cleavage", "[data-group]",
-      "[data-polarising]"
+      ".is-running", ".mineral-cleavage", "[data-polarising]"
     ]
   },
   "public/assets/js/observatory-interactions.js": {
@@ -106,7 +98,7 @@ export const scripts = {
       "[data-photo-index]", "[data-present-photos]",
       "[data-present-photos], [data-photo-index]",
       ".button, .icon-button, .theme-toggle, .obs-fx-settings, .planetary-materials button, .planetary-toolbar button, .planetary-mineral-tabs button, .paper-filter",
-      ".ambient-fx-disabled, .mads-power-low, .mads-page-hidden, .cosmic-arrival-active, .mission-lightbox-open, .mineral-atlas-open, .obs-presenting"
+      ".ambient-fx-disabled, .mads-power-low, .mads-page-hidden, .cosmic-arrival-active, .mission-lightbox-open, .obs-presenting"
     ],
     created: [
       "#obs-fx-panel", ".backdrop-ready", ".is-route-active", ".mission-lightbox-open",
@@ -287,15 +279,6 @@ export const scripts = {
     created: [
       ".planetary-label", ".planetary-leaders", "[data-model-ready]", "[data-object]", "[data-render-state]",
       "[data-scene-poster]", "[data-zoom]"
-    ]
-  },
-  "src/scripts/research-guide.js": {
-    queried: [
-      "[data-open]", "[data-ready]", "[data-research-guide-current]", "[data-research-guide-toggle]",
-      "[data-research-guide]", "[data-section-label]"
-    ],
-    created: [
-      "[data-open]", "[data-ready]", "[data-research-reading]"
     ]
   },
   "src/scripts/research-questions.js": {

@@ -282,9 +282,9 @@ body {
   color: var(--obs-text);
 }
 
-/* Targets of in-page links stay clear of the sticky contents bar (research-guide.js writes the offset). */
+/* Targets of in-page links keep a little room above them (below the floating header's scroll padding). */
 :where(main *) {
-  scroll-margin-top: var(--research-guide-offset, 1rem);
+  scroll-margin-top: 1rem;
 }
 
 /* The skip link waits above the viewport and drops in on focus, above every layer: the one box kept in the shell,

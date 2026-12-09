@@ -17,8 +17,10 @@ const phaseColors=['#6c9b85','#b0915e','#6088b1','#d6ba80','#ab89b1','#273638'];
 ---
 <SiteShell title="Origins | I. Mads Lieu" description="An illustrative four-chapter model of Solar System origins and the Ryugu parent-body evolution proposed by Nakamura et al. (2023)." current="origins" path="origins-study.html" scriptHtml={getPageScripts('origins')}>
 <div class="origins-study page">
+  {/* The intro's one caveat is the model line (2026-12-08: the comparison sentence after it left); the sources dialog
+      behind Scientific context and each chapter's scene note in the player carry the detail. */}
   <header class="study-intro masthead folio">
-    <Kicker rule>Origins</Kicker><h1>Formation &amp; evolution</h1><p class="masthead__lead lead">From a disk of dust and ice to the mineral record of a smaller world.</p><EvidenceStatus kind="model">Conceptual 3D illustration of the parent-body evolution proposed by Nakamura et al. (2023); geometry, colors and timing are not a measured reconstruction.</EvidenceStatus><p class="study-project-context">This Ryugu-based model provides comparison context for the water–rock processes investigated in my <a href="research.html#research-focus-title">Orgueil research</a>. Orgueil’s parent body is unknown.</p>
+    <Kicker rule>Origins</Kicker><h1>Formation &amp; evolution</h1><p class="masthead__lead lead">From a disk of dust and ice to the mineral record of a smaller world.</p><EvidenceStatus kind="model">Conceptual 3D illustration of the Ryugu parent-body evolution proposed by Nakamura et al. (2023), not a measured reconstruction; Orgueil’s parent body is unknown.</EvidenceStatus>
     <button id="evidence" class="button secondary" type="button"><i data-lucide="book-open"></i><span>Scientific context</span></button>
     {/* A context plate (components/plate.css): an analogue of a young planet-forming disc, not the early Solar System. */}
     <Figure class="figure--context study-disc" caption="The disc around the young star HL Tauri, imaged by ALMA: an analogue of a young planet-forming disc." credit="Image: ALMA (ESO/NAOJ/NRAO), CC BY 4.0, cropped">

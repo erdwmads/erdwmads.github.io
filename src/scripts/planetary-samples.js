@@ -27,6 +27,6 @@ export const samplePhotos = {
     title:'A CI1 meteorite specimen',
     description:'This public Orgueil specimen introduces the research material. Its visible surface alone cannot identify dolomite or establish an alteration sequence.',
     context:'Smithsonian collection · USNM 388',
-    boundary:'Museum specimen, not the author\'s experimental sample or a 3D scan. No known parent-body orbit is asserted. The mineral model is an independent illustration.'
+    boundary:'Museum specimen, not the author\'s experimental sample or a 3D scan. The mineral model is an independent illustration.'
   }
 };

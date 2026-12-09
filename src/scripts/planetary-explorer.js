@@ -156,12 +156,15 @@ function init() {
       el('evidence').textContent = 'JPL ephemeris · selected UTC time';
       el('scale-note').textContent = 'Heliocentric · distances in AU';
       el('source').href = 'https://ssd.jpl.nasa.gov/horizons/';
-      el('boundary').textContent = 'Models follow the selected UTC date using interpolated daily ephemerides. Orbit guides span about one revolution from September 2026. Body models are enlarged independently, not to scale; current orbits are not formation locations.';
-      if (state.material === 'orgueil') el('boundary').textContent += ' Orgueil has no established parent-body orbit; none is drawn.';
+      // The model line under the heading already says ephemerides, not to scale and not formation locations
+      // (2026-12-08): the orbit view adds only the guides' span and, for Orgueil, why no orbit is drawn, said once:
+      // in the description while Orgueil is inspected, in the boundary while another body is.
+      el('boundary').textContent = 'Orbit guides span about one revolution from September 2026.';
+      if (state.material === 'orgueil' && state.inspected !== 'orgueil') el('boundary').textContent += ' Orgueil has no established parent-body orbit; none is drawn.';
       if (state.inspected === 'orgueil') {
-        el('description').textContent = 'Orgueil\'s specific parent body and pre-atmospheric orbit are not established. No CI orbit is drawn.';
+        el('description').textContent = 'No orbit is drawn for Orgueil: its parent body and pre-atmospheric orbit are not established.';
         facts([['Material', 'CI1 carbonaceous chondrite'], ['Earth arrival', 'Orgueil, France · 1864']]);
-        el('interpretation').textContent = 'Bennu and Ryugu provide comparison contexts. Similar composition is not proof of direct parentage.';
+        el('interpretation').textContent = '';
       } else {
         const body = data?.bodies.find(b => b.id === state.inspected);
         const title = state.inspected[0].toUpperCase() + state.inspected.slice(1);
@@ -171,7 +174,7 @@ function init() {
         // A failed scene has no positions to wait for: the readouts say so instead of loading.
         const missing = root.dataset.renderState === 'error' ? 'Unavailable' : 'Loading...';
         facts([['Distance from Sun', point ? `${Math.hypot(...point).toFixed(3)} AU` : missing], ['Distance from Earth', point && earth ? `${Math.hypot(...point.map((v,i) => v-earth[i])).toFixed(3)} AU` : missing]]);
-        el('interpretation').textContent = 'Orbital proximity does not imply that these bodies formed together. Their mineral records provide an independent line of evidence.';
+        el('interpretation').textContent = '';
       }
     } else if (state.view === 'shape') {
       el('evidence').textContent = state.material === 'orgueil' ? 'No measured specimen model' : 'Public shape model · neutral lighting';

@@ -1,9 +1,9 @@
 // The owner's late decisions on the old site's light (2026-11-18, stage c5): the headings in main and the site name
-// glow (E116), with body text never glowing; the Home keywords (a glint hairline and a pool each since 2026-11-26), the
-// 404 card (a pool under a glint hairline since 2026-11-26) and the docked effects panel carry the old glass band and
-// glint without blur (E097); CV, Paper Shelf and Home timeline records glow under a hovering pointer and never move
-// (E105; on the CV and the Paper Shelf since 2026-11-26 the record's rule lights brass to steel over a glow pool on a
-// layer behind the text, easing in over 180 ms); the effects button keeps the shadow its
+// glow (E116), with body text never glowing; the 404 card (a pool under a glint hairline since 2026-11-26) and the
+// docked effects panel carry the old glass band and glint without blur (E097); CV and Paper Shelf records glow under a
+// hovering pointer and never move (E105; since 2026-11-26 the record's rule lights brass to steel over a glow pool on a
+// layer behind the text, easing in over 180 ms). The Home keywords and the Home timeline, which carried them on Home
+// too, left in the owner's slimming of 2026-12-08. The effects button keeps the shadow its
 // browser drew on the old site as a shade pool under its borderless icon (E139, E130); phones run the lite field
 // and reach the FX switch in the menu (E103, E136; reading-ui and ambient-resize check the switch and the resize). Each
 // is checked where it must not show: forced colours, print, reduced motion, touch. Both themes.
@@ -34,7 +34,7 @@ const style = (page, selector, props, pseudo = null) => page.locator(selector).f
 try {
   for (const theme of ['space', 'light']) {
     const t = label => `${theme}: ${label}`;
-    // E116 and E097 on Home, with the timeline record of E105.
+    // E116 on Home.
     const home = await open(theme, 'index.html');
     const h1 = (await style(home.page, 'main h1', ['text-shadow']))['text-shadow'];
     const h2 = (await style(home.page, 'main h2', ['text-shadow']))['text-shadow'];
@@ -51,24 +51,6 @@ try {
       const glow = (await style(home.page, selector, ['text-shadow']))['text-shadow'];
       assert.equal(glow, 'none', t(`${selector} never glows (${glow})`));
     }
-    // The keywords (no capsules since 2026-11-26): the glint as a hairline above each word, the band as a pool behind it.
-    const pill = await style(home.page, '.pill', ['background-image', 'box-shadow', 'backdrop-filter', 'border-top-width', 'border-radius']);
-    assert.match(pill['background-image'], /^linear-gradient\(90deg, rgba\(255, 255, 255, 0\), rgba\(255, 255, 255, 0\.4\), rgba\(255, 255, 255, 0\)\), radial-gradient\(/, t(`the keywords carry the glint hairline and the pool: ${pill['background-image']}`));
-    assert.equal(pill['box-shadow'], 'none', t('no capsule glint'));
-    assert.deepEqual([pill['border-top-width'], pill['border-radius']], ['0px', '0px'], t('and no capsule'));
-    assert.equal(pill['backdrop-filter'], 'none', t('without blur'));
-    const row = home.page.locator('.home-timeline-list > li').first();
-    await row.scrollIntoViewIfNeeded();
-    // Reaching the timeline sets it in once (home-path.js, the Home opening of 2026-11-28); measure once it has settled.
-    // The set-in starts from an IntersectionObserver callback after the scroll, so let it run first (two frames and
-    // 100 ms, as in mission-experience), then wait for the animations it started.
-    await row.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 100)))));
-    await row.evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(animation => animation.finished)));
-    const before = await row.boundingBox();
-    await row.hover();
-    await home.page.waitForTimeout(250);
-    assert.match(await row.evaluate(el => getComputedStyle(el).boxShadow), /0px 4px 14px/, t('a hovered timeline record glows'));
-    assert.deepEqual(await row.boundingBox(), before, t('and does not move'));
     // E139, E130: the effects button keeps its browser's old shadow, as a shade pool under the borderless icon (a
     // box-shadow would draw the old disc again): the same offset, reach and alpha.
     const edge = await home.page.evaluate(() => document.documentElement.classList.contains('is-edge-browser'));
@@ -137,6 +119,10 @@ try {
     });
     assert.ok(Math.abs(onRule.glint - onRule.rule) <= 1, t(`the 404 glint lies on the section's line (${JSON.stringify(onRule)})`));
     await notFound.close();
+    // Forced colours: no glint or pool on the 404 card (the Home keywords carried this check until 2026-12-08).
+    const forcedNotFound = await open(theme, '404.html', { forcedColors: 'active' });
+    assert.equal((await style(forcedNotFound.page, '.archive-index', ['background-image'], '::before'))['background-image'], 'none', t('forced colours: no glint or pool on the 404 card'));
+    await forcedNotFound.close();
 
     // Forced colours and print: no heading glow, no band, no record glow.
     for (const media of [{ forcedColors: 'active' }, { media: 'print' }]) {
@@ -147,7 +133,6 @@ try {
       assert.equal((await style(page, 'main h1', ['text-shadow']))['text-shadow'], 'none', t(`${label}: no heading glow`));
       assert.equal((await style(page, '.brand > strong', ['text-shadow']))['text-shadow'], 'none', t(`${label}: no site-name glow`));
       if (label === 'forced colours') {
-        assert.equal((await style(page, '.pill', ['background-image']))['background-image'], 'none', t(`${label}: no glint or pool on the keywords`));
         assert.equal(await page.locator('.ambient-space-layer').evaluate(el => getComputedStyle(el).display).catch(() => 'none'), 'none', t(`${label}: no ambient field`));
       }
       await close();

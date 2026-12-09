@@ -1,58 +1,47 @@
+// Returned samples reading (rewritten 2026-12-08, when the owner's slimming took out the page's section guide and moved
+// the comparison of Orgueil and the returned samples here): the chapters in order with the comparison closing the page,
+// the plates after the introduction on phones and beside it from 1200 px, the asteroid captions, and the comparison
+// as the page's one statement that Ryugu and Bennu do not establish Orgueil's parent body.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const base = process.env.SITE_TEST_URL || 'http://127.0.0.1:52523';
 const browser = await chromium.launch({ headless: true, executablePath: process.env.EDGE_EXECUTABLE });
-const destinations = ['#missions-title', '#planetary-title', '#research-scale-title'];
+const chapters = ['missions-title', 'planetary-title', 'research-scale-title', 'comparison-title'];
 
 try {
   for (const [width, theme, javascript] of [[320, 'space', true], [390, 'light', true], [390, 'space', false], [820, 'light', true], [1440, 'space', true]]) {
     const page = await browser.newPage({ viewport: { width, height: 844 }, javaScriptEnabled: javascript, reducedMotion: 'reduce' });
     await page.addInitScript(theme => localStorage.setItem('mads-theme', theme), theme);
     await page.goto(base + '/ryugu-bennu.html');
-    const guide = page.getByRole('navigation', { name: 'Returned samples sections' });
+    assert.deepEqual(await page.locator('main h2[id]').evaluateAll(headings => headings.map(h => h.id)), chapters, `${width}: the chapters in order, the comparison last`);
+    assert.equal(await page.locator('main nav').count(), 0, `${width}: no in-page section guide`);
     const plates = page.locator('.plate-pair');
     const lead = page.locator('.masthead__lead');
-    if (javascript) await page.waitForSelector('[data-research-guide][data-ready]');
-    assert.equal(await guide.count(), 1);
-    assert.deepEqual(await guide.locator('li a').evaluateAll(links => links.map(a => a.hash)), destinations);
     const bounds = async locator => locator.evaluate(el => el.getBoundingClientRect().toJSON());
-    const nav = await bounds(guide), pair = await bounds(plates), intro = await bounds(lead);
+    const pair = await bounds(plates), intro = await bounds(lead);
     if (width <= 760) {
-      assert.ok(nav.bottom <= pair.top + 1, 'phone contents must appear before both photographs');
-      assert.ok(intro.bottom <= nav.top + 1, 'phone introduction must precede contents');
-      assert.ok(await guide.evaluate(el => !!(el.compareDocumentPosition(document.querySelector('.plate-pair')) & Node.DOCUMENT_POSITION_FOLLOWING)), 'source and visual order agree');
-      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-      if (javascript) {
-        await lead.getByRole('link').focus();
-        await page.keyboard.press('Tab');
-        assert.ok(await guide.getByRole('button').evaluate(el => document.activeElement === el));
-        await page.keyboard.press('Enter');
-      }
-      for (const hash of destinations) {
-        const link = guide.locator('a[href="' + hash + '"]');
-        assert.equal(await link.isVisible(), true);
-        if (javascript) {
-          await page.keyboard.press('Tab');
-          assert.ok(await link.evaluate(el => document.activeElement === el), 'Tab follows the text list');
-        }
-      }
-      if (javascript) {
-        await page.keyboard.press('Enter');
-        await page.waitForFunction(() => document.activeElement.id === 'research-scale-title');
-        const sticky = await bounds(guide);
-        assert.ok(sticky.top >= -1 && sticky.top < 140, 'contents remains available beyond the photographs');
-      }
-    } else {
-      assert.ok(pair.bottom <= nav.top + 1, 'wide layouts keep the guide below the introduction and photographs');
-      if (width >= 1200) assert.ok(pair.left >= intro.right && pair.top < intro.bottom, 'desktop plates stay beside the introduction');
+      assert.ok(intro.bottom <= pair.top + 1, `${width}: on phones the introduction precedes both photographs`);
+      assert.ok(await lead.evaluate(el => !!(el.compareDocumentPosition(document.querySelector('.plate-pair')) & Node.DOCUMENT_POSITION_FOLLOWING)), 'source and visual order agree');
+    } else if (width >= 1200) {
+      assert.ok(pair.left >= intro.right && pair.top < intro.bottom, 'desktop plates stay beside the introduction');
     }
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}: no sideways scroll`);
     const titles = await plates.locator('.plate__title').allTextContents();
     assert.equal(titles.length, 2);
     assert.match(titles[0], /asteroid.*Ryugu/i);
     assert.match(titles[1], /asteroid.*Bennu/i);
+    // The plates keep their LITERATURE tag and credit, but not a parent-body note of their own: the comparison says it once.
+    assert.equal(await plates.locator('[data-evidence-status]').count(), 2);
+    assert.doesNotMatch(await plates.innerText(), /comparison body|not my sample/i);
+    const statements = await page.locator('main').evaluate(main => (main.innerText.match(/parent body/gi) || []).length);
+    assert.match(await page.locator('.comparison-table tbody tr:last-child').innerText(), /parent body is unknown[\s\S]*do not establish that Orgueil came from Ryugu, Bennu/);
+    assert.equal(await page.locator('.comparison-table tfoot').count(), 0, `${width}: the comparison says it once, without a closing note`);
+    assert.ok(statements <= 3, `${width}: the parent-body statement stays in the comparison (found ${statements} mentions)`);
+    const table = await bounds(page.locator('.comparison-table'));
+    assert.ok(table.right <= width + 1, `${width}: the comparison table fits the window`);
     await page.close();
   }
-  console.log('Returned Samples: chapter order, keyboard, sticky guide, no-JS links, wide layout and asteroid captions passed.');
+  console.log('Returned samples: chapter order with the comparison last, plates beside or after the introduction, asteroid captions and one parent-body statement passed.');
 } finally { await browser.close(); }

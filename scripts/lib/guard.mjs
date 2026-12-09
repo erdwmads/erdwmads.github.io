@@ -33,7 +33,8 @@ export const guardPages = [
   { page: "contact", owner: "WP5", area: "collections" },
   { page: "404", owner: "WP5", area: "collections" }
 ];
-// The archive area (WP6's protected Research Log) left with that page on 2026-12-04; WP6 still owns the atlas.
+// The archive area (WP6's protected Research Log) left with that page on 2026-12-04, and WP6's research atlas left
+// Research on 2026-12-08.
 export const areaOwners = { core: "WP1", shell: "WP2", research: "WP3", features: "WP4", collections: "WP5" };
 
 const args = process.argv.slice(2);
@@ -63,18 +64,17 @@ export function guardOptions({ widths = [1440, 390], themes = ["space", "light"]
 
 // Runs in the page (installed by newGuardContext): window.__guardOwner(element) names the package that owns the
 // element. The nearest match wins, walking up from the element: the skip link is WP1's shell markup; WP1's primitives
-// and stand-in fixtures; components with an owner other than their page's (the contents bar and pathway are WP3's
-// wherever they appear, the scenes WP4's, the shelf and photographs WP5's, the atlas WP6's); the shell (header,
-// footer, entrance, FX layers, dock, spine and the onward links) is WP2's. Anything else belongs to the page's owner.
+// and stand-in fixtures; components with an owner other than their page's (the pathway and the comparison table are
+// WP3's wherever they appear, the scenes WP4's, the shelf and photographs WP5's); the shell (header, footer,
+// entrance, FX layers, dock and spine) is WP2's. Anything else belongs to the page's owner.
 export function ownerScript() {
   const rules = [
     [".site-skip-link", "WP1"],
     [".button, .icon-button, .quiet-link, .evidence-status, .marker, .chip, .pathway-chip, .kicker, .masthead, .folio-section, .plate, .figure, .ledger, .data-table, [data-guard-fixture]", "WP1"],
-    [".research-guide, [data-research-guide], .analytical-pathway, [data-analytical-pathway], .pathway-item, .comparison-table", "WP3"],
+    [".analytical-pathway, [data-analytical-pathway], .pathway-item, .comparison-table", "WP3"],
     ["[data-planetary-explorer], .sample-missions, .origins-study, .image-inspector, [data-image-inspector], .research-scale", "WP4"],
     [".paper-shelf, [data-paper-shelf], .paper-card, .paper-filter, .photo-wall, .obs-presentation", "WP5"],
-    [".evidence-atlas", "WP6"],
-    [".site-header, .site-footer, #cosmic-arrival, #arrival-replay, .obs-fx-dock, .obs-fx-panel, .ui2046-layer, .ui2046-rail, .ui2046-progress, .ambient-space-layer, .continue-reading, .research-coordinates", "WP2"]
+    [".site-header, .site-footer, #cosmic-arrival, #arrival-replay, .obs-fx-dock, .obs-fx-panel, .ui2046-layer, .ui2046-rail, .ui2046-progress, .ambient-space-layer, .research-coordinates", "WP2"]
   ];
   window.__guardOwner = (element) => {
     for (let node = element?.nodeType === 1 ? element : element?.parentElement; node && node !== document.documentElement; node = node.parentElement) {

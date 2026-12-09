@@ -1,7 +1,7 @@
-/* @owner WP4 · @budget 5KB · @important 0 · Published microscopy figure: caption, facts and boundary */
+/* @owner WP4 · @budget 5KB · @important 0 · Published microscopy figure: caption, facts and credit */
 /* Version 1's caption (owner, 2026-11-25): the plate's label, title, description and link at the left, the facts and
-   credit beside them from 1200 px (1.3 : 1). The boundary line closes the section. Lines fade at their ends
-   (2026-11-26); forced colours and print keep plain rules. */
+   credit beside them from 1200 px (1.3 : 1); the figure closes the section (its boundary line left on 2026-12-08).
+   Lines fade at their ends (2026-11-26); forced colours and print keep plain rules. */
 .research-scale {
   margin-block-start: var(--section-gap);
   padding-block-start: var(--section-pad);
@@ -45,12 +45,6 @@
 .research-scale__credit {
   color: var(--obs-muted);
   font-size: .8125rem;
-}
-
-.research-scale__boundary {
-  padding-block-start: var(--ed-space-3);
-  background: var(--obs-fade-start) 0 0 / 100% 1px no-repeat;
-  font-size: var(--ed-small);
 }
 
 @media (min-width: 1200px) {
@@ -134,8 +128,7 @@
 
 @media (forced-colors: active), print {
   .research-scale,
-  .research-scale__facts div,
-  .research-scale__boundary {
+  .research-scale__facts div {
     border-top: 1px solid var(--obs-line);
     background: none;
   }

@@ -34,8 +34,8 @@ try {
   assert.equal(Math.floor(Number(await root.getAttribute('data-day'))), today.day, 'today is pinned');
   assert.ok(await root.locator('canvas').isVisible());
   async function pixels(container, model = false) {
-    // Fixed site controls and the sticky section guide are outside the scene and must not enter its pixel bounds.
-    const overlayStyle = await container.page().addStyleTag({content:'.obs-fx-settings,astro-dev-toolbar,[data-research-guide] { visibility:hidden !important; }'});
+    // Fixed site controls are outside the scene and must not enter its pixel bounds.
+    const overlayStyle = await container.page().addStyleTag({content:'.obs-fx-settings,astro-dev-toolbar { visibility:hidden !important; }'});
     const labels = container.locator('[data-labels]');
     // The stage's rounded clip shows the page colour at the canvas corners; square it so only scene pixels are measured.
     const stage = container.locator('[data-stage]');

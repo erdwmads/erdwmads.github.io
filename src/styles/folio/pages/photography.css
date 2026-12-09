@@ -18,15 +18,10 @@
 }
 
 /* From 1600 px the column is wider than the wall may grow (72rem keeps every tile at or under its file's size), so
-   the Camera section and Onward keep the wall's width too: the page's blocks share one right edge, left-aligned in the
-   column. */
+   the Camera section keeps the wall's width too: the page's blocks share one right edge, left-aligned in the column. */
 @media (min-width: 1600px) {
   .ui-page-photography .photo-camera {
     max-width: 72rem;
-  }
-
-  .ui-page-photography .continue-reading {
-    padding-inline-end: calc(var(--page-pad) + var(--page-max) - 72rem);
   }
 }
 

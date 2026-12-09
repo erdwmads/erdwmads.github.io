@@ -2,14 +2,14 @@
 import SiteShell from "../components/SiteShell.astro";
 import Figure from "../components/Figure.astro";
 import Section from "../components/Section.astro";
-import Ledger from "../components/Ledger.astro";
 import CurrentFocus from "../components/CurrentFocus.astro";
 import { footerItems, getPageScripts, homeTitle } from "../data/site";
-import { affiliations, interests, keywords, explore, timeline } from "../data/home";
+import { affiliations, interests, explore } from "../data/home";
 import { questionShort } from "../data/project.mjs";
 
 const scriptHtml = getPageScripts("home");
-// The opening's line is the footer's long-term question (footerItems), so the two never drift apart.
+// The opening's line is the long-term question (footerItems in site.ts; the footer itself no longer repeats it,
+// 2026-12-08).
 const longTermQuestion = footerItems[1].slice(footerItems[1].indexOf(": ") + 2);
 ---
 
@@ -34,12 +34,12 @@ const longTermQuestion = footerItems[1].slice(footerItems[1].indexOf(": ") + 2);
       <p class="home-opening__credit">Comet McNaught, January 2007<span> · </span>S. Deiries/ESO, CC BY 4.0</p>
     </section>
 
-    {/* The title page in version 1's hero (owner, 2026-11-25), its kicker the first of the four museum captions (01 to
-        04; the h1 stands in the opening above): the full name and its pronunciation, version 1's lead (the
-        department and the affiliation, restored 2026-11-26; the research question opens the Current Focus facts
-        below), the interests, the keywords, the two ways onward and the ORCID iD; beside them the square portrait over
-        the affiliation card (the emblem and the two affiliations). The portrait column follows the text, so the
-        reading order is the order on screen. */}
+    {/* The title page in version 1's hero (owner, 2026-11-25), its kicker the first of the three museum captions (01 to
+        03; the h1 stands in the opening above): the full name and its pronunciation, version 1's lead (the
+        department and the affiliation, restored 2026-11-26, and the one place the affiliations are written since
+        2026-12-08; the research question opens the Current Focus facts below), the interests, the two ways onward and
+        the ORCID iD; beside them the square portrait over the laboratory's emblem. The portrait column follows the
+        text, so the reading order is the order on screen. */}
     <div class="home-title">
       <div class="home-title__main">
         <header class="masthead folio masthead--name">
@@ -48,10 +48,9 @@ const longTermQuestion = footerItems[1].slice(footerItems[1].indexOf(": ") + 2);
         </header>
         <p class="home-lead">{affiliations.map((line, index) => <Fragment>{index > 0 && <br />}{line}</Fragment>)}</p>
         {/* What is studied now, right under the name and affiliations (owner, 2026-11-30), so a first visit learns it
-            before the interests and keywords; the opening above stays as it is. */}
+            before the interests; the opening above stays as it is. */}
         <p class="home-now"><a href="#current-focus-title">Now: {questionShort} →</a></p>
         <p class="home-interests">{interests}</p>
-        <ul class="home-keywords" aria-label="Keywords">{keywords.map((word) => <li class="pill">{word}</li>)}</ul>
         <div class="home-actions">
           <a class="button" href="research.html">Research</a>
           <a class="button secondary" href="cv.html">CV</a>
@@ -67,12 +66,11 @@ const longTermQuestion = footerItems[1].slice(footerItems[1].indexOf(": ") + 2);
             <img src="assets/img/profile.jpg" alt="I. Mads Lieu" width="960" height="960" fetchpriority="high">
           </picture>
         </Figure>
-        <p class="home-affiliation">
+        <div class="home-affiliation">
           <button class="affiliation-emblem" type="button" data-polarisation aria-label="Mineralogy Laboratory: polarisation" title="Polarisation: hold and drag, or use arrow keys with FX on">
             <img src="assets/img/affiliation/mineralogy-laboratory-logo.png" width="40" height="40" alt="">
           </button>
-          <span>{affiliations.map((line, index) => <Fragment>{index > 0 && <br />}{line}</Fragment>)}</span>
-        </p>
+        </div>
       </div>
     </div>
 
@@ -89,12 +87,6 @@ const longTermQuestion = footerItems[1].slice(footerItems[1].indexOf(": ") + 2);
           </li>
         ))}
       </ol>
-    </Section>
-
-    {/* Version 1's two columns: the label column (kicker, heading, Full CV) beside the compact timeline table. */}
-    <Section id="home-timeline-title" number="04" kicker="Education" title="Academic timeline" class="home-timeline two-col">
-      <p class="home-timeline-more two-col__head"><a class="quiet-link" href="cv.html">Full CV <span aria-hidden="true">→</span></a></p>
-      <Ledger items={timeline} class="home-timeline-list two-col__body" />
     </Section>
   </div>
 </SiteShell>

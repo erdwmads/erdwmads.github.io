@@ -7,7 +7,7 @@ Made by `npm run images:imagery -- plates --originals <folder>` (`scripts/derive
 ## orgueil-mnhn-640.webp, orgueil-mnhn-320.webp
 
 - Subject: Météorite Orgueil, exposition Météorites, Muséum national d’Histoire naturelle, Paris (candidate A05).
-- Used on: Research (research.html): context plate at the foot of the Project scope aside.
+- Used on: Research (research.html): context plate beside the research question (after the questions on phones).
 - Source page: https://commons.wikimedia.org/wiki/File:M%C3%A9t%C3%A9orite_Orgueil,_exposition_M%C3%A9t%C3%A9orites,_Mus%C3%A9um_national_d%27histoire_naturelle_de_Paris.jpg
 - Download: https://upload.wikimedia.org/wikipedia/commons/c/c7/M%C3%A9t%C3%A9orite_Orgueil%2C_exposition_M%C3%A9t%C3%A9orites%2C_Mus%C3%A9um_national_d%27histoire_naturelle_de_Paris.jpg
 - Credit: Eunostos, via Wikimedia Commons.

@@ -1,6 +1,7 @@
 ---
 // Published microscopy on the monograph grid: the image inspector on a specimen plate, its caption set as plate
-// anatomy (label, title, description, facts and credit), then the boundary line. Nothing is laid over the licensed
+// anatomy (label, title, description, facts and credit); the literature line under the title is its one caveat
+// (2026-12-08: the boundary line after it left). Nothing is laid over the licensed
 // figure: the hint sits in the line above it. The hint and the controls appear once the figure has loaded;
 // data-reserve-space keeps their boxes from the first paint, so revealing them shifts nothing (a failed figure
 // releases them). The section number leads the kicker, as on Research.
@@ -38,7 +39,7 @@ import EvidenceStatus from './EvidenceStatus.astro';
     <figcaption class="research-scale__caption">
       <p class="research-scale__eyebrow"><span class="plate__label">Plate III</span> Bennu · grain and microstructure</p>
       <h3>Minerals in context</h3>
-      <p>A published Bennu particle and SEM views of its fragment reveal phosphate-bearing textures. This is a comparison of observation scales, not evidence for dolomite in Orgueil.</p>
+      <p>A published Bennu particle and SEM views of its fragment reveal phosphate-bearing textures.</p>
       <dl class="research-scale__facts">
         <div><dt class="kicker">Observation</dt><dd>Optical microscopy + SEM</dd></div>
         <div><dt class="kicker">Research question</dt><dd>How do texture, chemistry and crystal structure connect?</dd></div>
@@ -47,5 +48,4 @@ import EvidenceStatus from './EvidenceStatus.astro';
       <p class="research-scale__credit">Figure: Lauretta &amp; Connolly et al. (2024), unchanged NASA rendition.<br /><a href="https://www.nasa.gov/missions/osiris-rex/surprising-phosphate-finding-in-nasas-osiris-rex-asteroid-sample/">NASA source</a> &middot; <a href="https://doi.org/10.1111/maps.14227">Paper</a> &middot; <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
     </figcaption>
   </figure>
-  <p class="research-scale__boundary">This figure is a separate observation, not a magnification of the sample photographs above.</p>
 </section>

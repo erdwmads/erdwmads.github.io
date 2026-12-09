@@ -5,8 +5,8 @@
 // keep a visible border, status chips (small text after their marker since 2026-11-26, no capsule) keep their marker
 // in the text colour, section rules and hairlines stay drawn, and keyboard focus
 // draws a solid outline in a system colour, and pressed or current states stay distinct from their siblings; since
-// 2026-11-28 a sticky contents band keeps an opaque ground while page text scrolls under it, and the FX switch keeps a
-// visible border; under prefers-contrast: more the decorative hairline token becomes 60%
+// 2026-11-28 the FX switch keeps a visible border (the sticky contents band, also checked here then, left on
+// 2026-12-08); under prefers-contrast: more the decorative hairline token becomes 60%
 // of the text colour. Markers, chips and rules on the page are checked where a page has them (pathway chips, evidence
 // tags) and on WP1's stand-in fixture everywhere (scripts/lib/guard.mjs). Filters and the per-page report as there.
 import { gotoGuardPage, insertFixture, runGuard } from './lib/guard.mjs';
@@ -102,30 +102,6 @@ await runGuard('forced-colors', async (page, { entry, base }) => {
   await target.focus();
   const ring = await target.evaluate(el => { const s = getComputedStyle(el); return { style: s.outlineStyle, width: parseFloat(s.outlineWidth), color: s.outlineColor, canvas: getComputedStyle(document.body).backgroundColor }; });
   if (ring.style !== 'solid' || ring.width < 2 || ring.color === ring.canvas) findings.push({ owner: 'WP1', message: `focus under forced colours: ${ring.style} ${ring.width}px ${ring.color} on ${ring.canvas}` });
-  // Since 2026-11-28: a sticky contents band keeps an opaque ground while the page scrolls under it, so no text of the
-  // page shows through its links (checked 1,200 and 2,200 px down).
-  if (await page.locator('.research-guide[data-ready]').count()) {
-    for (const y of [1200, 2200]) {
-      const band = await page.evaluate((top) => {
-        document.documentElement.style.scrollBehavior = 'auto';
-        window.scrollTo(0, Math.min(top, document.documentElement.scrollHeight - innerHeight));
-        const el = document.querySelector('.research-guide[data-ready]');
-        const r = el.getBoundingClientRect(), s = getComputedStyle(el);
-        if (s.position !== 'sticky' || r.bottom <= 0 || r.top >= innerHeight || !el.getClientRects().length) return null;
-        const alpha = ((s.backgroundColor.match(/[\d.]+/g) || []).map(Number))[3] ?? 1;
-        const under = new Set();
-        for (const fx of [.1, .3, .5, .7, .9]) for (const fy of [.3, .7]) {
-          const stack = document.elementsFromPoint(r.left + r.width * fx, r.top + r.height * fy);
-          const i = stack.findIndex((node) => node === el || el.contains(node));
-          if (i < 0) continue;
-          for (const node of stack.slice(i + 1)) if (!el.contains(node) && !node.contains(el) && [...node.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())) under.add(window.__guardName(node));
-        }
-        return { alpha, under: [...under].slice(0, 3) };
-      }, y);
-      if (band && band.alpha < 1 && band.under.length) findings.push({ owner: 'WP3', message: `forced colours, ${y} px down: the sticky contents band has no opaque ground (alpha ${band.alpha}) and page text shows under it: ${band.under.join(', ')}` });
-    }
-    await page.evaluate(() => window.scrollTo(0, 0));
-  }
   // Since 2026-11-28: the FX switch, a text control, keeps a visible border under forced colours (where the dock shows).
   const settings = page.locator('.obs-fx-dock .obs-fx-settings');
   if (await settings.count() && await settings.isVisible()) {

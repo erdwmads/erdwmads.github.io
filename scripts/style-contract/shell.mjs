@@ -159,13 +159,13 @@ export const contract = [
     ]
   },
   {
-    name: "the atlas and the presentation (with the image viewer's mission-lightbox-open) pause or hide the FX layers",
+    name: "the presentation (with the image viewer's mission-lightbox-open) pauses or hides the FX layers (the research atlas, which also did, left on 2026-12-08)",
     has: [
       rule(/mission-lightbox-open\b.*\.ambient-space-layer > \*$/, "animation: none"),
       rule(/mission-lightbox-open\b.*\.ambient-space-layer\b/, "visibility: hidden"),
-      rule(/mineral-atlas-open\b.*\.ambient-space-layer\b/, "visibility: hidden"),
       rule(/obs-presenting\b.*\.ambient-space-layer\b/, "visibility: hidden")
-    ]
+    ],
+    lacks: [rule(/mineral-atlas-open/, "visibility: hidden")]
   },
   {
     name: "phones show no HUD or effects dock; no width shows the fixed Replay, which the footer's Replay entrance takes over at every width (one persistent control, 2026-11-26); the spine shows from 901 px and the reading beam from 761 px, as on the old site (E134, E029, E077)",
@@ -310,7 +310,7 @@ export const contract = [
     check(_source, { read }) {
       // In the instruments, text carries a shadow only where the old site's did: orrery planet labels and the entrance.
       const allowed = [".ui2046-planet-label", ".arrival-signature", ".celestial-labels span"];
-      for (const file of ["ambient", "interface-2046", "mineral-fx", "atlas", "arrival"]) {
+      for (const file of ["ambient", "interface-2046", "mineral-fx", "arrival"]) {
         const shadowed = cssRules(read(`src/styles/folio/components/${file}.css`)).filter((entry) => entry.declarations.some((declaration) => declaration.property === "text-shadow" && declaration.value !== "none"));
         for (const entry of shadowed) assert.ok(entry.selectors.every((selector) => allowed.includes(selector)), `${file}.css: ${entry.selectors.join(", ")} gives text a shadow`);
       }
@@ -396,7 +396,7 @@ export const contract = [
       rule(".site-header::after", "position: absolute", "width: 160px", "height: 2px", "opacity: 0", "pointer-events: none", { media: null }),
       rule(/html:not\(\.ambient-fx-disabled\).*\.site-header::after$/, "animation: orbit-trace 12s linear infinite", { media: "(min-width: 761px) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)" }),
       rule(".site-header", "overflow-x: clip", { media: "(min-width: 761px) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)" }),
-      rule(/mads-page-hidden.*mads-power-idle.*mads-power-low.*mission-lightbox-open.*mineral-atlas-open.*obs-presenting.*\.site-header::after$/, "animation-play-state: paused"),
+      rule(/mads-page-hidden.*mads-power-idle.*mads-power-low.*mission-lightbox-open.*obs-presenting.*\.site-header::after$/, "animation-play-state: paused"),
       text("@keyframes orbit-trace")
     ],
     lacks: [rule(".site-header::after", "animation", { media: null })],
@@ -464,7 +464,7 @@ export const contract = [
     check(_source, { read }) {
       // Nowhere else in the shell: body text, links and controls never glow.
       const allowed = [".brand > strong + span", ".brand > strong", ":where(main) :where(h1)", ":where(main) :where(h2, h3)", ".footer-inner", ".kicker"];
-      for (const file of ["03-base.css", "components/header.css", "components/footer.css", "components/masthead.css", "components/button.css", "components/form.css", "components/continue-reading.css", "components/fx-dock.css", "components/surface-light.css", "components/backdrop.css"]) {
+      for (const file of ["03-base.css", "components/header.css", "components/footer.css", "components/masthead.css", "components/button.css", "components/form.css", "components/fx-dock.css", "components/surface-light.css", "components/backdrop.css"]) {
         const glowing = cssRules(read(`src/styles/folio/${file}`)).filter((entry) => entry.declarations.some((declaration) => declaration.property === "text-shadow" && declaration.value !== "none"));
         for (const entry of glowing) assert.ok(entry.selectors.every((selector) => allowed.includes(selector)), `${file}: ${entry.selectors.join(", ")} gives text a glow`);
       }
@@ -552,9 +552,10 @@ export const contract = [
     }
   },
   {
-    name: "Onward arrows nudge, selections are brass, sliders brass, a pressed control holds a 2 px brass beam over a press pool without moving (E014, E016, E017, E018; the old inner shadow, 2026-11-26)",
+    // The Onward arrows (E014) left with Continue exploring on 2026-12-08; the Home Research arrow keeps the nudge
+    // (style-contract/research.mjs).
+    name: "selections are brass, sliders brass, a pressed control holds a 2 px brass beam over a press pool without moving (E016, E017, E018; the old inner shadow, 2026-11-26)",
     has: [
-      rule(".continue-reading a:hover .continue-reading-arrow", "transform: translate(3px, -3px)", "color: var(--obs-accent)"),
       rule("::selection", "background: var(--obs-selection)"),
       rule(/:where\(input\[type="range"\]\)$/, "accent-color: var(--obs-accent)"),
       rule('.button:active:not(:disabled, [aria-disabled="true"])', "border-bottom-color: var(--obs-accent)", "background: radial-gradient(closest-side, var(--obs-pool-press), transparent)", "box-shadow: inset 0 -1px var(--obs-accent)", { media: "(forced-colors: none)" })
@@ -605,7 +606,7 @@ export const contract = [
       text("@keyframes orrery-settle"),
       rule(".ui2046-solar-system", "animation: orrery-settle linear both", "animation-timeline: scroll(root)", "animation-range: 35vh 95vh", "mask-image: linear-gradient(90deg, rgb(0 0 0 / var(--orrery-settle)) var(--orrery-column), #000 calc(var(--orrery-column) + 64px))", { media: "(animation-timeline: scroll())" }),
       rule(".ui2046-solar-system", "animation: none", { media: "(prefers-reduced-motion: reduce)" }),
-      rule(/html\.mission-lightbox-open, html\.mineral-atlas-open, html\.obs-presenting, html\.mads-page-hidden, html\.mads-power-idle, html\.mads-power-low\) \.ui2046-solar-system$/, "animation-play-state: paused")
+      rule(/html\.mission-lightbox-open, html\.obs-presenting, html\.mads-page-hidden, html\.mads-power-idle, html\.mads-power-low\) \.ui2046-solar-system$/, "animation-play-state: paused")
     ]
   },
   {
@@ -643,10 +644,6 @@ export const contract = [
       rule(".planetary-stage", "box-shadow: var(--obs-print-drop)", { media: null }),
       rule(".scene-viewport", "box-shadow: var(--obs-print-drop)", { media: null })
     ]
-  },
-  {
-    name: "the footer's question label is in the accent again, as in version 1 (owner, 2026-11-28)",
-    has: [rule(".footer-question__label", "color: var(--obs-accent)", "font-size: var(--label-size)", { media: null })]
   },
   {
     name: "the backdrop cross-fade (2026-11-28): one fixed layer that takes no input, in the page picture's ink and mask mode, Home's plate layer just under main; while it holds the page's own picture waits hidden and nothing eases on its own",

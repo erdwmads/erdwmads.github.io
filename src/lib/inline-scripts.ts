@@ -14,7 +14,7 @@ export const inlineScripts = {
   themePreload: normalizeInlineScript(themePreloadSource),
   // after the entrance dialog on every page (CosmicArrival.astro)
   arrivalGate: normalizeInlineScript(arrivalGateSource),
-  // research.html only: forwards links from before the September 2026 move (research.astro)
+  // research.html only: forwards links from before the moves to ryugu-bennu.html (research.astro)
   researchForward: normalizeInlineScript(researchForwardSource),
   // directly after </header> (SiteShell.astro)
   siteHeader: normalizeInlineScript(siteHeaderSource)

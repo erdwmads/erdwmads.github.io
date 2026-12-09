@@ -135,7 +135,8 @@ test('each tile carries its row properties for the justified rows and sizes neve
 test('the crossed-out camera is announced and Camera is a section heading', () => {
   const gallery = fs.readFileSync(new URL('../src/components/PhotographyGallery.astro', import.meta.url), 'utf8');
   const struck = '<s class="del">Hasselblad X2D</s><span class="visually-hidden"> (crossed out)</span>';
-  assert.equal(gallery.split(struck).length - 1, 2);
+  // Named once, in the Camera section; the masthead stopped repeating it on 2026-12-08.
+  assert.equal(gallery.split(struck).length - 1, 1);
   assert.doesNotMatch(gallery, /<span class="del">/);
   // The masthead's h1, then Camera as a Section heading (h2, version 1's brass label of a two-column section) with the
   // setup as its h3 beside it.

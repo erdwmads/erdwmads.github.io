@@ -1,6 +1,6 @@
 // Home's path below the opening (owner, 2026-11-28: the Home opening, direction A). A page script (data-page-script,
 // getPageScripts("home") in src/data/site.ts), so soft navigation runs it again whenever it opens Home.
-// 1. Set-ins: the path's words and pictures (who, Current Focus, Explore, the timeline) come out of the dark once, part
+// 1. Set-ins: the path's words and pictures (who, Current Focus, Explore) come out of the dark once, part
 //    by part, as they are first reached (owner, 2026-11-29: "no pre-appearance at all"; the name and the portrait had
 //    shown bright at the foot of the window, then dimmed and brightened again). With a script, motion and FX,
 //    pages/home-opening.css holds each block at 0 from the first paint; this script then holds each part of every block
@@ -73,10 +73,9 @@
   const fades = () => motion.matches && !root.classList.contains("mads-power-low") && !root.classList.contains("ambient-fx-disabled");
   const ease = "cubic-bezier(.2, .7, .2, 1)";
   const blocks = new Map([
-    [".home-title", ".home-title .kicker, .home-title .masthead__meta, .home-lead, .home-interests, .home-keywords, .home-actions, .identity-links, .home-portrait, .home-affiliation"],
+    [".home-title", ".home-title .kicker, .home-title .masthead__meta, .home-lead, .home-interests, .home-actions, .identity-links, .home-portrait, .home-affiliation"],
     [".current-focus-section", ".current-focus-section > :not(dl), .focus-list > div"],
-    [".home-explore", ".home-explore > :not(ol), .home-explore-list > li"],
-    [".home-timeline", ".home-timeline > :not(ul), .home-timeline-list > li"]
+    [".home-explore", ".home-explore > :not(ol), .home-explore-list > li"]
   ]);
   const partsOf = new Map();
 

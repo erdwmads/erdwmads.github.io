@@ -10,8 +10,8 @@ try{
   const section=page.locator('.research-scale');await section.scrollIntoViewIfNeeded();await section.locator('img').evaluate(img=>img.decode());
   for(const theme of ['space','light']){
    await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);
-   const layout=await section.evaluate(el=>{const image=el.querySelector('img'),figure=el.querySelector('figure'),caption=el.querySelector('figcaption');return {overflow:document.documentElement.scrollWidth>innerWidth,stacked:image.getBoundingClientRect().bottom<=caption.getBoundingClientRect().top+1,fit:getComputedStyle(image).objectFit,gap:el.querySelector('.research-scale__boundary').getBoundingClientRect().top-figure.getBoundingClientRect().bottom};});
-   assert.equal(layout.overflow,false);assert.equal(layout.stacked,true);assert.equal(layout.fit,'contain');assert(layout.gap>=0&&layout.gap<=24);
+   const layout=await section.evaluate(el=>{const image=el.querySelector('img'),figure=el.querySelector('figure'),caption=el.querySelector('figcaption');return {overflow:document.documentElement.scrollWidth>innerWidth,stacked:image.getBoundingClientRect().bottom<=caption.getBoundingClientRect().top+1,fit:getComputedStyle(image).objectFit,last:el.lastElementChild===figure};});
+   assert.equal(layout.overflow,false);assert.equal(layout.stacked,true);assert.equal(layout.fit,'contain');assert.equal(layout.last,true,'the figure closes the section (its boundary note left on 2026-12-08)');
    if(width===390)await section.screenshot({path:process.env.TEMP+'/research-evidence-mobile-'+theme+'.png'});
   }
   await page.close();

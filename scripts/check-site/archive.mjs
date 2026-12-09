@@ -2,7 +2,8 @@
 // records and their original images live offline with the thesis work), so the protected page, the public front door,
 // the encrypted payload, the public Mission Log images, the lock, passkey, index and viewer scripts and the publisher
 // must not come back. The two old addresses remain as noindex stubs that send readers on to Research. The research
-// atlas, the other WP6 piece, is held by the style contract and the browser tests.
+// atlas, the other WP6 piece, left Research on 2026-12-08: the style contract keeps its rules out and
+// check-site/research.mjs its markup.
 import fs from "node:fs";
 import path from "node:path";
 

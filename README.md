@@ -47,7 +47,7 @@ npm run test:browser
 
 ## Structure
 
-- `src/pages/` - Astro routes that generate public pages. `research.astro` renders the research question and the Analytical Pathway from `src/data/project.mjs`; `ryugu-bennu.astro` holds the comparison materials (sample-return missions, planetary field guide, published microscopy). `sample-cabinet.astro`, `research-log.astro` and `research-graduation.astro` are only noindex redirect stubs to `research.html` for old links to retired pages (the Sample Cabinet; the Research Log and its protected Mission Log page, retired 2026-12-04).
+- `src/pages/` - Astro routes that generate public pages. `research.astro` renders the research question and the Analytical Pathway from `src/data/project.mjs`; `ryugu-bennu.astro` holds the comparison materials (sample-return missions, planetary field guide, published microscopy) and closes on the Orgueil vs returned samples comparison table, which moved there from Research on 2026-12-08. `sample-cabinet.astro`, `research-log.astro` and `research-graduation.astro` are only noindex redirect stubs to `research.html` for old links to retired pages (the Sample Cabinet; the Research Log and its protected Mission Log page, retired 2026-12-04).
 - `src/pages/assets/css/site.css.ts` and `src/lib/stylesheet-bundle.ts` - build-time stylesheet bundle; see CSS Maintenance.
 - `src/components/SiteShell.astro` - shared head, SEO metadata, Content Security Policy and script shell; it renders `SiteHeader.astro` (navigation) and `SiteFooter.astro` (colophon).
 - `src/data/share-cards.json` - each page's share card (`og:image`, `twitter:image` and their alt text), drawn by `npm run images:imagery -- share` into `public/assets/img/share/`; a new page needs an entry, or the build stops.
@@ -56,7 +56,7 @@ npm run test:browser
 - `src/data/site.ts` - site metadata, navigation, footer, script registry, stylesheet order, sitemap page list.
 - `src/data/papers.ts` - Paper Shelf source data.
 - `src/data/home.ts`, `src/data/cv.ts`, `src/data/colophon.ts` - Home, CV and footer colophon text.
-- `src/data/project.mjs` - project facts (question, titles, methods, Analytical Pathway and statuses) for Home, Research, the research atlas and `export-ppt-data`.
+- `src/data/project.mjs` - project facts (question, titles, methods, Analytical Pathway and statuses) for Home, Research, the comparison on Returned samples and `export-ppt-data`.
 - `src/styles/folio/` - every stylesheet, in cascade order; its `README.md` records the architecture and ownership.
 - `public/assets/js/` - theme, ambient effects, soft navigation, Paper Shelf filters and the other classic page scripts.
 - `src/scripts/` - bundled modules, among them the home arrival and the planetary explorer, Origins, sample missions and image inspector (loaded only where needed by `feature-loader.js`), plus the inline scripts in `src/scripts/inline/`.

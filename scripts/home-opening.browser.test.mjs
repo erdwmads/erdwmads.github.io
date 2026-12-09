@@ -9,6 +9,7 @@
 //   reached and never dimming afterwards; a block already in view, a jump or focus shows at once; reduced motion, FX
 //   off, forced colours and no script hold nothing.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || "playwright");
@@ -16,6 +17,9 @@ const browser = await chromium.launch({ headless: true, executablePath: process.
 const base = process.env.SITE_TEST_URL || "http://127.0.0.1:52523";
 const sizes = [{ width: 1440, height: 900 }, { width: 390, height: 844 }];
 const plate = /comet-mcnaught-(opening|ink)/;
+// The opening's line: the long-term question of src/data/site.ts (footerItems[1], after its label; the footer stopped
+// repeating it on 2026-12-08).
+const longTermQuestion = readFileSync(new URL("../src/data/site.ts", import.meta.url), "utf8").match(/"Long-term question: ([^"]+)"/)[1];
 
 async function open({ viewport, theme, reducedMotion = "no-preference" }) {
   const phone = viewport.width <= 760;
@@ -49,7 +53,7 @@ try {
       const state = await page.evaluate(() => {
         const box = (selector) => { const rect = document.querySelector(selector)?.getBoundingClientRect(); return rect && { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right, height: rect.height }; };
         const print = getComputedStyle(document.querySelector(".home-opening__sky"), "::before").backgroundImage;
-        return { opening: box(".home-opening"), sky: box(".home-opening__sky"), h1: box("#home-name"), imprint: box(".home-opening__imprint"), line: box(".home-opening__line"), cue: box(".home-opening__cue"), credit: box(".home-opening__credit"), title: box(".home-title"), print, imprintText: document.querySelector(".home-opening__imprint")?.textContent.replace(/\s+/g, " ").trim(), lineText: document.querySelector(".home-opening__line")?.textContent.trim(), footerQuestion: document.querySelector(".footer-question__text")?.textContent.trim(), h1Text: document.querySelector("h1")?.textContent.trim(), h1Count: document.querySelectorAll("main h1").length, inOpening: document.querySelector("#home-name")?.closest(".home-opening") !== null, labelledBy: document.querySelector(".home-opening")?.getAttribute("aria-labelledby"), lcp: window.__lcp, vw: innerWidth, vh: innerHeight };
+        return { opening: box(".home-opening"), sky: box(".home-opening__sky"), h1: box("#home-name"), imprint: box(".home-opening__imprint"), line: box(".home-opening__line"), cue: box(".home-opening__cue"), credit: box(".home-opening__credit"), title: box(".home-title"), print, imprintText: document.querySelector(".home-opening__imprint")?.textContent.replace(/\s+/g, " ").trim(), lineText: document.querySelector(".home-opening__line")?.textContent.trim(), h1Text: document.querySelector("h1")?.textContent.trim(), h1Count: document.querySelectorAll("main h1").length, inOpening: document.querySelector("#home-name")?.closest(".home-opening") !== null, labelledBy: document.querySelector(".home-opening")?.getAttribute("aria-labelledby"), lcp: window.__lcp, vw: innerWidth, vh: innerHeight };
       });
       // The opening fills the first window; the sky covers it entirely (so its picture is a background, never the LCP).
       assert.ok(Math.abs(state.opening.bottom - state.vh) <= 1, `${label}: the opening ends at the window's foot (${state.opening.bottom} of ${state.vh})`);
@@ -60,7 +64,7 @@ try {
       assert.equal(state.h1Count, 1, `${label}: one h1`);
       assert.ok(state.inOpening && state.labelledBy === "home-name", `${label}: the h1 names the opening`);
       assert.equal(state.imprintText, "Astromineralogy research archive · Interface 2046", `${label}: the entrance's imprint`);
-      assert.equal(state.lineText, state.footerQuestion, `${label}: the opening's line is the footer's long-term question`);
+      assert.equal(state.lineText, longTermQuestion, `${label}: the opening's line is the long-term question`);
       for (const part of ["h1", "imprint", "line", "cue", "credit"]) assert.ok(state[part].top >= 0 && state[part].bottom <= state.vh, `${label}: ${part} lies in the first window`);
       assert.ok(state.title.top >= state.vh - 1, `${label}: the who block starts below the first window`);
       // The h1 is the LCP; no LCP candidate is ever the plate.
@@ -115,13 +119,13 @@ try {
     await page.waitForTimeout(600);
     const driven = await page.evaluate(() => document.getAnimations().filter((animation) => animation.timeline && !(animation.timeline instanceof DocumentTimeline)).length);
     assert.ok(driven >= 4, `the opening answers the scroll (${driven} scroll-driven animations)`);
-    const blocks = () => page.evaluate(() => [...document.querySelectorAll(".home-title, .current-focus-section, .home-explore, .home-timeline")].map((block) => ({ path: block.dataset.path, opacity: Number(getComputedStyle(block).opacity) })));
+    const blocks = () => page.evaluate(() => [...document.querySelectorAll(".home-title, .current-focus-section, .home-explore")].map((block) => ({ path: block.dataset.path, opacity: Number(getComputedStyle(block).opacity) })));
     // Each row: moving (a set-in running), its opacity times its block's, where its top lies (in windows), waiting.
     const rows = (selector) => page.evaluate((selector) => [...document.querySelectorAll(selector)].map((row) => { const block = row.closest("[data-path]"); return { moving: row.getAnimations().length > 0, opacity: +(Number(getComputedStyle(row).opacity) * Number(getComputedStyle(block).opacity)).toFixed(3), top: +(row.getBoundingClientRect().top / innerHeight).toFixed(3), waiting: row.dataset.pathPart === "wait" }; }), selector);
     const explore = ".home-explore > :not(ol), .home-explore-list > li";
     const atRest = await blocks();
     assert.ok(atRest.every((block) => block.path === "ready" && block.opacity === 1), `at the top every block of the path is ready, its ground showing (${JSON.stringify(atRest)})`);
-    const parts = await rows(`.home-title .kicker, .home-title .masthead__meta, .home-lead, .home-portrait, .current-focus-section > :not(dl), .focus-list > div, ${explore}, .home-timeline > :not(ul), .home-timeline-list > li`);
+    const parts = await rows(`.home-title .kicker, .home-title .masthead__meta, .home-lead, .home-portrait, .current-focus-section > :not(dl), .focus-list > div, ${explore}`);
     assert.ok(parts.every((part) => part.waiting && part.opacity === 0), `and every word and picture in it waits in the dark (${JSON.stringify(parts)})`);
     // Explore just below the window (what lies above was passed at a jump), then approached in 60 px steps until its top
     // is at 80 % of the window: each row is first seen dark, rising from 0, never bright; rows below the line wait at 0.
@@ -156,12 +160,14 @@ try {
     await page.evaluate(() => new Promise((resolve) => { const script = document.createElement("script"); script.src = document.querySelector("script[src*=\"home-path.js\"]").src; script.onload = resolve; document.body.append(script); }));
     await page.waitForTimeout(500);
     assert.ok((await rows(".home-explore-list > li")).every((row) => !row.moving && row.opacity === 1), "a block already in view shows at once");
-    // The timeline, brought into view at one jump from the top of the page (as find-in-page does): shown at once.
+    // Current Focus, brought into view at one jump from the top of the page opened again (as find-in-page does): shown
+    // at once. (The academic timeline, the jump's old target, left Home on 2026-12-08.)
     await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
-    await page.waitForTimeout(200);
-    await page.evaluate(() => document.querySelector(".home-timeline").scrollIntoView({ block: "center", behavior: "instant" }));
+    await page.reload({ waitUntil: "load" });
+    await page.waitForTimeout(600);
+    await page.evaluate(() => document.querySelector(".current-focus-section").scrollIntoView({ block: "center", behavior: "instant" }));
     await page.waitForTimeout(80);
-    const jumped = (await rows(".home-timeline > :not(ul), .home-timeline-list > li")).filter((row) => row.top >= 0 && row.top < .88);
+    const jumped = (await rows(".current-focus-section > :not(dl), .focus-list > div")).filter((row) => row.top >= 0 && row.top < .88);
     assert.ok(jumped.length && jumped.every((row) => !row.moving && row.opacity === 1), `rows reached at a jump show at once (${JSON.stringify(jumped)})`);
     // Opened again at the top, the who block waits; when it takes focus it shows at once.
     await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
@@ -183,7 +189,7 @@ try {
     const page = await context.newPage();
     await page.goto(`${base}/index.html`, { waitUntil: "load" });
     await page.waitForTimeout(400);
-    const shown = await page.evaluate(() => [...document.querySelectorAll(".home-title, .current-focus-section, .home-explore, .home-timeline")].map((block) => Number(getComputedStyle(block).opacity)));
+    const shown = await page.evaluate(() => [...document.querySelectorAll(".home-title, .current-focus-section, .home-explore")].map((block) => Number(getComputedStyle(block).opacity)));
     assert.ok(shown.every((opacity) => opacity === 1), `${label}: every block of the path is simply there (${shown})`);
     await context.close();
   }

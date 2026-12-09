@@ -2,39 +2,70 @@
 import SiteShell from "../components/SiteShell.astro";
 import Masthead from "../components/Masthead.astro";
 import Plate from "../components/Plate.astro";
-import ResearchGuide from "../components/ResearchGuide.astro";
+import Section from "../components/Section.astro";
 import ResearchScaleJourney from "../components/ResearchScaleJourney.astro";
 import PlanetaryExplorer from "../components/PlanetaryExplorer.astro";
 import SampleMissions from "../components/SampleMissions.astro";
 import { getPageScripts } from "../data/site";
+import { comparisonMaterials } from "../data/project.mjs";
 
 const scriptHtml = getPageScripts("ryugu-bennu");
-const sections: [string, string][] = [
-  ["missions-title", "Sample-return missions"],
-  ["planetary-title", "Ryugu, Bennu & Orgueil"],
-  ["research-scale-title", "Bennu microscopy"]
-];
 // Plates I and II: capture dates, credits and reuse terms as recorded in public/assets/img/research-scale/PROVENANCE.md.
 // Both images are shown whole, at their own aspect ratio (no crop or colour change); no-break spaces keep each date
-// on one line.
+// on one line. Their status lines name the source only: the comparison in section 04 is the page's one statement that
+// Ryugu and Bennu are comparison materials (2026-12-08).
+// Section 04 compares Orgueil with the returned samples from the project facts (src/data/project.mjs).
+const { orgueil, returned } = comparisonMaterials;
+const materials = [orgueil, returned];
+const rows: [string, "canShow" | "cannotShow"][] = [["What it can show", "canShow"], ["What it cannot show", "cannotShow"]];
 ---
 
 <SiteShell title='Returned samples | I. Mads Lieu' description='How Hayabusa2, OSIRIS-REx and Stardust collected samples from Ryugu, Bennu and comet Wild 2, with asteroid comparisons for my Orgueil CI1 research.' current='ryugu-bennu' mainClass='main' path="ryugu-bennu.html" scriptHtml={scriptHtml}>
   <div class="page returned-samples-page">
     <Masthead kicker="Comparison materials" title="Returned samples">
-      Hayabusa2 and OSIRIS-REx collected grains from the surfaces of Ryugu and Bennu. Comet Wild 2 shed dust into the cloud around its nucleus, so Stardust could catch grains in flight. The asteroid samples help me compare the mineral record of water in <a href="research.html#research-focus-title">Orgueil</a>. Its parent body remains unknown.
+      Hayabusa2 and OSIRIS-REx collected grains from the surfaces of Ryugu and Bennu. Comet Wild 2 shed dust into the cloud around its nucleus, so Stardust could catch grains in flight. The asteroid samples help me compare the mineral record of water in <a href="research.html#research-focus-title">Orgueil</a>.
     </Masthead>
-    <ResearchGuide label="On this page" ariaLabel="Returned samples sections" sections={sections} />
     <div class="plate-pair in-notes">
-      <Plate label="Plate I" caption={"Asteroid (162173) Ryugu · Hayabusa2 ONC-T, 26 June 2018"} credit="Image: JAXA, University of Tokyo and collaborators" evidence="literature" evidenceText="Published JAXA mission image. Ryugu is a comparison body, not my sample." ground="night">
+      <Plate label="Plate I" caption={"Asteroid (162173) Ryugu · Hayabusa2 ONC-T, 26 June 2018"} credit="Image: JAXA, University of Tokyo and collaborators" evidence="literature" evidenceText="Published JAXA mission image." ground="night">
         <img src="/assets/img/research-scale/ryugu-jaxa.jpg" width="512" height="512" fetchpriority="high" decoding="async" alt="Asteroid Ryugu seen by Hayabusa2: a dark, top-shaped body with a ridge around its equator." />
       </Plate>
-      <Plate label="Plate II" caption={"Asteroid (101955) Bennu · OSIRIS-REx PolyCam mosaic, 2 December 2018"} credit="Image: NASA/Goddard/University of Arizona" evidence="literature" evidenceText="Published NASA mission image. Bennu is a comparison body, not my sample." ground="night">
+      <Plate label="Plate II" caption={"Asteroid (101955) Bennu · OSIRIS-REx PolyCam mosaic, 2 December 2018"} credit="Image: NASA/Goddard/University of Arizona" evidence="literature" evidenceText="Published NASA mission image." ground="night">
         <img src="/assets/img/research-scale/bennu-whole.webp" width="1024" height="968" decoding="async" alt="Asteroid Bennu in a mosaic of OSIRIS-REx PolyCam images: a top-shaped body with an equatorial bulge and a boulder-strewn surface." />
       </Plate>
     </div>
     <SampleMissions />
     <PlanetaryExplorer />
     <ResearchScaleJourney />
+
+    <Section id="comparison-title" number="04" kicker="Research material and comparisons" title="Orgueil vs returned samples" class="returned-comparison">
+      {/* Moved from Research on 2026-12-08: this page's one statement that Ryugu and Bennu are comparison materials
+          and do not establish Orgueil's parent body, said once in the two "What it cannot show" cells (the closing
+          note under the table, which said it again, left the same day). The id stays comparison-title, so Research
+          forwards its old #comparison-title links here (src/scripts/inline/research-forward.js). Version 1's framed two-column
+          comparison box around the table (components/frames.css, components/comparison.css). From 761 px each cell
+          repeats its row's label (hidden from assistive technology, which reads the row head) above its text, as
+          version 1's columns did. */}
+      <div class="framed comparison-frame span-full">
+      <table class="data-table comparison-table">
+        <caption>What each material can and cannot show</caption>
+        <thead>
+          <tr>
+            <td></td>
+            {materials.map((material) => (
+              <th scope="col"><span class="kicker">{material.label}</span><span class="comparison-table__title">{material.title}</span><span class="comparison-table__designation">{material.designation}</span></th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([label, key]) => (
+            <tr>
+              <th scope="row"><span class="kicker">{label}</span></th>
+              {materials.map((material) => <td><span class="comparison-table__cell-label kicker" aria-hidden="true">{material.title}</span><span class="comparison-table__row-label" aria-hidden="true">{label}</span>{material[key]}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      </div>
+    </Section>
   </div>
 </SiteShell>

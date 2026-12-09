@@ -92,9 +92,9 @@ The main research question is "What controlled dolomite formation in the Orgueil
 
 | File | Page |
 |---|---|
-| `index.astro` | Home: comet opening, who, Current Focus, Explore, timeline |
-| `research.astro` | Research question, sub-questions, Analytical Pathway, comparison table |
-| `ryugu-bennu.astro` | Comparison materials: sample-return missions, planetary field guide, published microscopy |
+| `index.astro` | Home: comet opening, who, Current Focus, Explore |
+| `research.astro` | Research question, sub-questions, Analytical Pathway |
+| `ryugu-bennu.astro` | Returned samples (comparison materials): sample-return missions, planetary field guide, published microscopy, the Orgueil vs returned samples comparison table |
 | `origins-study.astro` | Origins study (four chapters, 3-D) |
 | `paper-shelf.astro`, `photography.astro`, `cv.astro`, `contact.astro`, `404.astro` | Collections and archive pages |
 | `sample-cabinet.astro`, `research-log.astro`, `research-graduation.astro` | noindex redirect stubs to Research for old links (the Research Log pages since 2026-12-04) |
@@ -117,7 +117,7 @@ The main research question is "What controlled dolomite formation in the Orgueil
 
 - Shell: `SiteShell.astro` (head, SEO, Content Security Policy, scripts) with `SiteHeader.astro` and `SiteFooter.astro`; `CosmicArrival.astro` (the entrance dialog).
 - Primitives, each with a validator module beside it: `Masthead`, `Section`, `Kicker`, `Marker`, `Plate`, `Figure`, `Ledger`, `EvidenceStatus`.
-- Research: `CurrentFocus` (with `LivingCrystal`, the drawn twin crystal), `AnalyticalPathway` (with `MethodFigure`, the Kikuchi and reciprocal-lattice illustrations), `ResearchQuestions`, `ResearchGuide`, `EvidenceAtlasData`, `ContinueReading`.
+- Research: `CurrentFocus` (with `LivingCrystal`, the drawn twin crystal), `AnalyticalPathway` (with `MethodFigure`, the Kikuchi and reciprocal-lattice illustrations), `ResearchQuestions` (inside the planetary explorer). The contents bar (`ResearchGuide`), the research atlas (`EvidenceAtlasData`) and Continue exploring (`ContinueReading`) left on 2026-12-08.
 - Workspaces: `SampleMissions`, `PlanetaryExplorer`, `ResearchScaleJourney`, `ScenePoster`.
 - Collections: `PaperShelf`, `PhotographyGallery`.
 
@@ -130,7 +130,7 @@ The main research question is "What controlled dolomite formation in the Orgueil
 ### Styles (`src/styles/folio/`)
 
 - Cascade: `00-tokens.css` (every colour; the only file that may name a theme) → `01-fonts` → `02-reset` → `03-base` → `04-layout` → `05-utilities` → `components/` (one block each; `backdrop.css` draws the page pictures, `surface-light.css` comes last) → `pages/` (scoped under the body class) → `states/` (overlays, motion, contrast, print). Built into the one `assets/css/site.css`.
-- Each file starts with a header line giving its owner, its budget in bytes and its `!important` allowance, pinned in `scripts/lib/css-lint.mjs`. The minified bundle is capped at 272 KB (278,528 B; 260 KB from 2026-11-25, raised on 2026-12-02 for the brand mark, the phone Home poster and four drawn illustrations, the figure left to the editor by the owner); with them it was 275,900 B, and 248,500 B since the Research Log styles left on 2026-12-04. Ask the owner to raise it; never cut an effect to fit.
+- Each file starts with a header line giving its owner, its budget in bytes and its `!important` allowance, pinned in `scripts/lib/css-lint.mjs`. The minified bundle is capped at 272 KB (278,528 B; 260 KB from 2026-11-25, raised on 2026-12-02 for the brand mark, the phone Home poster and four drawn illustrations, the figure left to the editor by the owner); with them it was 275,900 B, 248,500 B once the Research Log styles left on 2026-12-04, and 232,225 B after the owner's slimming of 2026-12-08. Ask the owner to raise it; never cut an effect to fit.
 - No `<style>` in `.astro` files, no CSS under `public/`, colours only from tokens, flat rules, the specificity limits, `backdrop-filter` only on its allow-list.
 - After a CSS change run `npm run audit:css:check` and the style snapshot (`node scripts/run-browser-tests.mjs style-snapshot`).
 

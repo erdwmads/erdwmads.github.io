@@ -21,7 +21,8 @@ const controls = [
   { page: 'index', selector: '.obs-fx-settings', read: '--hl-pool', name: 'the effects button' },
   { page: 'index', selector: 'main .home-actions .button:not(.secondary)', read: '--hl-pool', name: 'Research' },
   { page: 'index', selector: 'main .home-actions .button.secondary', read: '--hl-pool', name: 'CV' },
-  { page: 'research', selector: 'main .continue-reading a', read: '--hl-pool', name: 'a continue-reading link' },
+  // The onward links (Continue exploring) left on 2026-12-08; Home's Explore rows carry the same lit row rule.
+  { page: 'index', selector: '.home-explore-list > li', target: '.home-explore-list > li > a', read: '--hl-pool', name: 'an Explore row' },
   { page: 'contact', selector: '[data-email-compose]', read: '--hl-pool', name: 'Write an email' },
   { page: 'contact', selector: '[data-email-copy]', read: '--hl-pool', name: 'Copy address' },
   { page: 'contact', selector: '.contact-callout', read: '--hl-pool', name: 'the address callout' },
@@ -31,7 +32,6 @@ const controls = [
   { page: 'photography', selector: '.photo-layout-switch button[aria-pressed="false"]', read: '--hl-pool', name: 'Contact sheet' },
   { page: 'photography', selector: '.obs-present-launch', read: '--hl-pool', name: 'Present photographs' },
   { page: 'photography', selector: '.photo-tile', read: 'box-shadow', name: 'a photograph' },
-  { page: 'research', selector: '.research-guide a:not([aria-current])', read: '--hl-pool', pseudo: '::before', name: 'a contents cell' },
   { page: 'cv', selector: '.cv-edu-card', read: 'opacity', pseudo: '::after', name: 'a CV record' },
   { page: '404', selector: '.archive-index', read: 'opacity', pseudo: '::after', target: '.archive-index .ledger__detail', name: 'the 404 index' }
 ];

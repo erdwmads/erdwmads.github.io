@@ -1,7 +1,7 @@
 // The old site's workspace light, restored (second effects pass, owner 2026-11-18: "all of my previous effects"):
 // the planetary explorer's metal faces, steel hover edge and brass-glowing focus; the glazed Planetary CI panel; the
 // sample missions' glass controls and brass wash; the Origins study's sliding switch, metal hover, brass track, dark
-// sources screen and legible scene hint; the contents bar's filled cells and brass bar; the Analytical Pathway's
+// sources screen and legible scene hint; the Analytical Pathway's
 // turning chevron; the image inspector's brass accents and gold beam; the phone drop shadows. Each is checked where it
 // runs and where it must not: FX off, reduced motion, forced colours and phones. Both themes.
 import assert from 'node:assert/strict';
@@ -178,18 +178,10 @@ try {
     assert.equal(await origins.page.evaluate(() => getComputedStyle(document.querySelector('.sources-dialog'), '::backdrop').backgroundColor), 'rgba(3, 6, 15, 0.72)', `${theme}: the sources open over the old dark screen`);
     await origins.context.close();
 
-    // Research: the contents bar's cells and brass bar; the pathway chevron.
+    // Research: the pathway chevron. (The contents bar, with its filled cells and brass bar, left with the owner's
+    // slimming, 2026-12-08.)
     const research = await open(theme, { path: 'research.html' });
-    const current = await style(research.page, '.research-guide a[aria-current]', ['color']);
-    const fill = await style(research.page, '.research-guide a[aria-current]', ['background-image', 'z-index'], '::before');
-    const bar = await style(research.page, '.research-guide a[aria-current]', ['width', 'border-top-color', 'box-shadow'], '::after');
-    assert.equal(current.color, accent, `${theme}: the current section reads in brass`);
-    assert.match(fill['background-image'], /^radial-gradient/, `${theme}: the current cell lies on a warm pool (its old fill)`);
-    assert.deepEqual([bar.width, bar['border-top-color']], ['32px', accent], `${theme}: the short brass bar`);
-    assert.match(bar['box-shadow'], /0px 0px 9px/, `${theme}: with its glow`);
-    await hover(research.page, '.research-guide a:not([aria-current])');
-    assert.match((await style(research.page, '.research-guide a:not([aria-current])', ['background-image'], '::before'))['background-image'], /^radial-gradient/, `${theme}: a hovered cell lights a soft pool`);
-    await research.page.mouse.move(2, 2);
+    assert.equal(await research.page.locator('.research-guide').count(), 0, `${theme}: no contents bar on Research`);
     const summary = research.page.locator('.pathway-detail > summary').first();
     await summary.scrollIntoViewIfNeeded();
     const closed = await style(research.page, '.pathway-detail > summary', ['content', 'transform', 'transition'], '::after');
@@ -216,7 +208,7 @@ try {
     assert.equal((await stillScale.page.evaluate(() => document.querySelector('.planetary').dataset.focusFx)), 'off', `${theme}: reduced motion turns the focus light off`);
     await stillScale.context.close();
 
-    // Forced colours: no face, block, beam, cell fill or hint shadow; the chevron stays, as the disclosure's mark.
+    // Forced colours: no face, block, beam or hint shadow; the chevron stays, as the disclosure's mark.
     const forced = await open(theme, { forcedColors: 'active' });
     assert.equal((await style(forced.page, '.planetary-materials > .button', ['background-image']))['background-image'], 'none', `${theme}: forced colours, no metal face`);
     assert.equal((await style(forced.page, '.mission-selector [aria-selected="true"]', ['background-image']))['background-image'], 'none', `${theme}: forced colours, no glass`);
@@ -228,24 +220,17 @@ try {
     assert.equal((await style(forcedOrigins.page, '#progress', ['appearance']))['appearance'], 'auto', `${theme}: forced colours, the native slider`);
     await forcedOrigins.context.close();
     const forcedResearch = await open(theme, { forcedColors: 'active', path: 'research.html' });
-    assert.equal((await style(forcedResearch.page, '.research-guide a[aria-current]', ['display'], '::before')).display, 'none', `${theme}: forced colours, no cell fill`);
     assert.equal((await style(forcedResearch.page, '.pathway-detail > summary', ['content'], '::after')).content, '""', `${theme}: forced colours keep the chevron`);
     await forcedResearch.context.close();
 
-    // Phones: the contents toggle and Explore sit on the old soft drop shadow; no focus light.
-    const phone = await open(theme, { width: 390, height: 844, isMobile: true, hasTouch: true, path: 'research.html' });
-    const touch = await resolve(phone.page, '--obs-touch-shadow', 'box-shadow');
-    // The toggle's old soft drop shadow (E043) is a 16 px shade under the contents band's foot (2026-11-26).
-    const shade = await style(phone.page, '.research-guide[data-ready]', ['height', 'background-image', 'top'], '::after');
-    assert.equal(shade.height, '16px', `${theme}: the shade under the phone contents band (${JSON.stringify(shade)})`);
-    assert.match(shade['background-image'], /^linear-gradient\(rgba\((0, 0, 0, 0\.16|52, 42, 28, 0\.08)\)/, `${theme}: at the old shadow's alpha`);
-    await phone.context.close();
+    // Phones: Explore sits on the old soft drop shadow (E043; the contents band's shade left with the band, 2026-12-08).
     const phoneOrigins = await open(theme, { width: 390, height: 844, isMobile: true, hasTouch: true, path: 'origins-study.html' });
+    const touch = await resolve(phoneOrigins.page, '--obs-touch-shadow', 'box-shadow');
     assert.equal((await style(phoneOrigins.page, '#explore', ['box-shadow']))['box-shadow'], touch, `${theme}: Explore's shadow on phones`);
     await phoneOrigins.context.close();
   }
   assert.deepEqual(errors, []);
-  console.log('Workspace light passed: planetary metal faces, steel hover, focus glow and glazed CI panel; sample-mission glass and brass wash; Origins sliding switch, metal hover, brass track, hint shadow and dark screen; contents bar cells and brass bar; pathway chevron; inspector accents and gold beam; FX off, reduced motion, forced colours and phones; both themes.');
+  console.log('Workspace light passed: planetary metal faces, steel hover, focus glow and glazed CI panel; sample-mission glass and brass wash; Origins sliding switch, metal hover, brass track, hint shadow and dark screen; pathway chevron; inspector accents and gold beam; FX off, reduced motion, forced colours and phones; both themes.');
 } finally {
   await browser.close();
 }

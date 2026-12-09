@@ -1,7 +1,7 @@
 // The old site's instrument light, restored (second effects pass, owner 2026-11-18: "all of my previous effects"):
 // the FX field's glowing dust, gold specks, shaded pebbles and haloed meteors; the orrery's planet, Sun, Kuiper-belt
 // and label glows at the Immersive .9 from 901 px; the steel route light; the reading beam
-// across the top of the window from 761 px; the cleavage and polarisation glow; the atlas surface; the entrance's
+// across the top of the window from 761 px; the cleavage and polarisation glow; the entrance's
 // legibility shadows. Each is checked where it runs and where it must not: FX off, reduced motion, forced colours and
 // phones (the lite field only, E103). Both themes.
 import assert from 'node:assert/strict';
@@ -120,36 +120,23 @@ try {
     assert.equal((await style(page, '.ui2046-solar-system', ['content'], '::after')).content, 'none', `${theme}: no route draws the ring`);
 
     // Polarisation (E030; no outlines since 2026-11-26): a line under the navigation takes the interference colour with
-    // the old 18 px glow, and the page's buttons take it on their beams over a pool of it.
+    // the old 18 px glow, and the page's buttons take it on their beams over a pool of it. Checked on Contact, whose
+    // main keeps buttons (Research's left with the atlas, 2026-12-08; the atlas surface, E031, left with it).
+    await page.goto(`${base}/contact.html`, { waitUntil: 'load' });
+    await page.waitForTimeout(400);
     await page.evaluate(() => { document.documentElement.style.setProperty('--mineral-colour', 'rgb(80, 200, 240)'); document.documentElement.style.setProperty('--mineral-extinction', '1'); document.documentElement.setAttribute('data-polarising', ''); });
     await page.waitForTimeout(400);
     const nav = await style(page, '.header-actions .nav', ['opacity', 'background-color', 'box-shadow', 'height'], '::after');
     assert.deepEqual([nav.opacity, nav['background-color'], nav.height], ['1', 'rgb(80, 200, 240)', '1px'], `${theme}: polarising lights the line under the navigation (${JSON.stringify(nav)})`);
     assert.match(nav['box-shadow'], /0px 0px 18px/, `${theme}: with the old 18 px glow`);
-    if (await page.locator('main .button').count()) {
-      const beam = await style(page, 'main .button', ['border-bottom-color', 'background-image']);
-      assert.equal(beam['border-bottom-color'], 'rgb(80, 200, 240)', `${theme}: the page's buttons take the colour on their beams`);
-      assert.match(beam['background-image'], /radial-gradient/, `${theme}: over a pool of it`);
-    }
+    // The beam's colour fades in over --hl-out (360 ms, components/surface-light.css): read it once the fade is over.
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('main .button')).borderBottomColor === 'rgb(80, 200, 240)', null, { timeout: 3000 }).catch(() => {});
+    const beam = await style(page, 'main .button', ['border-bottom-color', 'background-image']);
+    assert.equal(beam['border-bottom-color'], 'rgb(80, 200, 240)', `${theme}: the page's buttons take the colour on their beams`);
+    assert.match(beam['background-image'], /radial-gradient/, `${theme}: over a pool of it`);
     await page.evaluate(() => document.documentElement.removeAttribute('data-polarising'));
     const cleavage = await style(page, '.mineral-cleavage path', ['stroke-width', 'filter']);
     assert.deepEqual([cleavage['stroke-width'], /drop-shadow/.test(cleavage.filter)], ['1.3px', true], `${theme}: the cleavage glows steel`);
-
-    // The atlas (E031): deep shadow, dark scrim, steel selection.
-    await page.locator('[data-public-atlas]').click();
-    await page.locator('.evidence-atlas[open]').waitFor();
-    await page.locator('.atlas-step[data-group="evidence"]').click();
-    const atlas = await page.evaluate(() => {
-      const dialog = document.querySelector('.evidence-atlas');
-      const step = document.querySelector('.atlas-step[aria-selected="true"]');
-      return { shadow: getComputedStyle(dialog).boxShadow, scrim: getComputedStyle(dialog, '::backdrop').backgroundColor, border: getComputedStyle(step).borderLeftColor, wash: getComputedStyle(step).backgroundColor, grid: getComputedStyle(document.querySelector('.atlas-public .atlas-map')).backgroundImage };
-    });
-    assert.match(atlas.shadow, /24px 100px/, `${theme}: the atlas floats on its deep shadow`);
-    assert.equal(atlas.scrim, await resolve(page, '--obs-atlas-scrim'), `${theme}: over the old dark scrim`);
-    assert.equal(atlas.border, steel, `${theme}: the selected step is marked in steel`);
-    assert.notEqual(atlas.wash, 'rgba(0, 0, 0, 0)', `${theme}: on a steel wash`);
-    assert.equal(atlas.grid, 'none', `${theme}: the public steps keep no grid`);
-    await page.keyboard.press('Escape');
     await context.close();
 
     // Standard and the medium widths (E026, E134): from 901 px Immersive keeps .9, Standard .36 then .25 to 1120 px;
@@ -220,7 +207,7 @@ try {
     await entrance.context.close();
   }
   assert.deepEqual(errors, []);
-  console.log('Instrument light passed: field glows, orrery glows at .9 from 901 px, route light, reading beam, polarisation and cleavage glow, atlas surface, entrance shadows; FX off, reduced motion, forced colours and phones; both themes.');
+  console.log('Instrument light passed: field glows, orrery glows at .9 from 901 px, route light, reading beam, polarisation and cleavage glow, entrance shadows; FX off, reduced motion, forced colours and phones; both themes.');
 } finally {
   await browser.close();
 }

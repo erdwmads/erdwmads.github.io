@@ -131,14 +131,12 @@ export const stylesheets = [
   "src/styles/folio/components/header.css",
   "src/styles/folio/components/brand-mark.css",
   "src/styles/folio/components/footer.css",
-  "src/styles/folio/components/continue-reading.css",
   "src/styles/folio/components/fx-dock.css",
   "src/styles/folio/components/backdrop.css",
   "src/styles/folio/components/ambient.css",
   "src/styles/folio/components/interface-2046.css",
   "src/styles/folio/components/mineral-fx.css",
   "src/styles/folio/components/arrival.css",
-  "src/styles/folio/components/research-guide.css",
   "src/styles/folio/components/pathway.css",
   "src/styles/folio/components/method-figure.css",
   "src/styles/folio/components/comparison.css",
@@ -151,7 +149,6 @@ export const stylesheets = [
   "src/styles/folio/components/origins.css",
   "src/styles/folio/components/accretion.css",
   "src/styles/folio/components/presentation.css",
-  "src/styles/folio/components/atlas.css",
   "src/styles/folio/components/surface-light.css",
   "src/styles/folio/pages/home.css",
   "src/styles/folio/pages/home-opening.css",
@@ -169,7 +166,9 @@ export const stylesheets = [
   "src/styles/folio/states/print.css"
 ] as const;
 
-// The second item is the overarching, long-term question, labelled so it is not read as the thesis question.
+// The first item is the footer's owner line. The second is the overarching, long-term question, labelled so it is not
+// read as the thesis question; only Home's opening shows it (src/pages/index.astro), since the footer stopped repeating
+// it on 2026-12-08.
 export const footerItems = ["© 2026 I. Mads Lieu", "Long-term question: What was responsible for making diverse planets in the Solar System?"] as const;
 
 // Classic scripts in public/assets/js/. Each URL carries a content hash computed at build time

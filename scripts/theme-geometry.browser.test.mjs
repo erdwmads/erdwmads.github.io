@@ -6,7 +6,7 @@ import { gotoGuardPage, runGuard } from './lib/guard.mjs';
 await runGuard('theme-geometry', async (page, { entry, width, base }) => {
   await gotoGuardPage(page, base, entry, { settle: 500 });
   if (width < 761) await page.locator('.nav-toggle').click();
-  const capture = () => page.evaluate(() => Array.from(document.querySelectorAll('.nav a,.theme-toggle,main .button,main .pill,main button,main input,main select')).filter(e => e.getBoundingClientRect().width > 0).map(e => { const r = e.getBoundingClientRect(); return { text: e.textContent.trim().slice(0, 55), owner: window.__guardOwner(e), name: window.__guardName(e), x: r.x, y: r.y + scrollY, w: r.width, h: r.height }; }));
+  const capture = () => page.evaluate(() => Array.from(document.querySelectorAll('.nav a,.theme-toggle,main .button,main button,main input,main select')).filter(e => e.getBoundingClientRect().width > 0).map(e => { const r = e.getBoundingClientRect(); return { text: e.textContent.trim().slice(0, 55), owner: window.__guardOwner(e), name: window.__guardName(e), x: r.x, y: r.y + scrollY, w: r.width, h: r.height }; }));
   const before = await capture();
   await page.locator('.theme-toggle').first().evaluate(e => e.click());
   await page.waitForTimeout(500);

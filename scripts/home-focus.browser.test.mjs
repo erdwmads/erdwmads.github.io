@@ -1,11 +1,13 @@
 // Home Current Focus (spec §4.1; version 1's fact list, owner 2026-11-25): an article abstract beside its
 // article-information list. In both themes at 1440 and 390 px, at rest and hovered, the list is rows ruled by version
 // 1's 1 px line above each, with no glass, image or box behind them; labels are 12 px and values are set in Montserrat
-// at 600 and 14 px, as version 1's were; text stays inside its row; the methods carry their status markers; version 1's
-// "Current question" row opens the list again ((g) revert, 2026-11-26: the line under the name shows the department and
-// affiliation, so the question lives here, in its canonical words). Since the Home opening (owner, 2026-11-28) the
-// first view at 1440 x 900 is the comet plate and the name; Current Focus is the path's second stop, its kicker the
-// museum caption 02, and it starts below the opening, kicker before heading.
+// at 600 and 14 px, as version 1's were; text stays inside its row; version 1's "Current question" row opens the list
+// again ((g) revert, 2026-11-26: the line under the name shows the department and affiliation, so the question lives
+// here, in its canonical words). Since the owner's slimming (2026-12-08) the list is three facts: the question, the
+// target material and the status date; the methods line (the Analytical Pathway on Research carries the statuses), the
+// broader context and the full research title (on the CV) left. Since the Home opening (owner, 2026-11-28) the first
+// view at 1440 x 900 is the comet plate and the name; Current Focus is the path's second stop, its kicker the museum
+// caption 02, and it starts below the opening, kicker before heading.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import * as project from '../src/data/project.mjs';
@@ -32,11 +34,11 @@ try {
         assert.equal(fold.number, '02', `${label}: Current Focus is caption 02`);
       }
       const labels = await page.locator('.focus-list dt').allTextContents();
-      assert.deepEqual(labels, ['Current question', 'Target material', 'Methods', 'Broader context', 'Status as of'], `${label}: rows`);
-      assert.equal((await page.locator('.focus-list > div').first().locator('dd').textContent()).trim(), project.question, `${label}: the question row carries the canonical question`);
-      const methods = await page.locator('.focus-methods li').evaluateAll(items => items.map(item => ({ text: item.textContent.trim(), marker: item.querySelector('.marker[data-marker="status"]')?.dataset.value })));
-      assert.equal(methods.map(item => item.text).join(' · '), project.methodsSummary, `${label}: methods in the words of methodsSummary`);
-      assert.deepEqual(methods.map(item => item.marker), ['in-progress', 'next', 'planned'], `${label}: each method group leads with its status marker`);
+      assert.deepEqual(labels, ['Current question', 'Target material', 'Status as of'], `${label}: rows`);
+      const values = await page.locator('.focus-list dd').allTextContents();
+      assert.deepEqual(values.map(value => value.trim()), [project.question, project.targetMaterial, project.statusAsOf], `${label}: the rows carry the project facts`);
+      assert.equal(await page.locator('.current-focus-section .marker, .current-focus-section details').count(), 0, `${label}: no methods markers or title disclosure on Home`);
+      assert.equal(await page.locator('.current-focus-section .focus-next a[href="research.html#research-focus-title"]').count(), 1, `${label}: the link to Research stays`);
       await page.locator('.focus-list').evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
       for (const hover of [false, true]) {
         if (hover) await page.locator('.focus-list > div').first().hover();
@@ -53,7 +55,7 @@ try {
             fits: text.left >= row.left - 1 && text.right <= row.right + 1, images: el.querySelectorAll('img, picture, svg').length
           };
         }));
-        assert.equal(rows.length, 5);
+        assert.equal(rows.length, 3);
         for (const row of rows) {
           assert.equal(row.backdrop, 'none', `${label}/hover=${hover}: glass blur`);
           assert.equal(row.background, 'none', `${label}: background image`);
@@ -72,5 +74,5 @@ try {
       await context.close();
     }
   }
-  console.log('Home Current Focus: caption 02 below the opening at 1440 x 900, ruled article information (12 px labels, Montserrat 600 values at 14 px, status markers), no glass or boxes; both themes, desktop and phone, at rest and hovered.');
+  console.log('Home Current Focus: caption 02 below the opening at 1440 x 900, three ruled facts (12 px labels, Montserrat 500 values at 14 px), no glass or boxes; both themes, desktop and phone, at rest and hovered.');
 } finally { await browser.close(); }

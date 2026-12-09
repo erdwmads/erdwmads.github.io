@@ -1,6 +1,7 @@
 // Source-level checks for the Home, header and phone-control decisions of October 2026 and the Folio 2046 shell:
-// no Home navigation entry, grouped links, the Menu button (R5), a labelled long-term question, phone controls in
-// the footer rather than floating (R3), and the Home SEO signals. check-site.mjs verifies the built pages; the
+// no Home navigation entry, grouped links, the Menu button (R5), a labelled long-term question shown once (by Home's
+// opening, not the footer, since 2026-12-08), phone controls in the footer rather than floating (R3), and the Home
+// SEO signals. check-site.mjs verifies the built pages; the
 // browser tests verify layout, and scripts/style-contract/shell.mjs the stylesheet rules.
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -33,9 +34,11 @@ test("the phone menu button shows the word Menu and names its action (R5)", () =
   assert.doesNotMatch(controller, /(Open|Close) navigation/);
 });
 
-test("the footer labels the overarching question as long-term", () => {
+test("the long-term question is labelled as long-term and shown once, by Home's opening, not the footer", () => {
   assert.match(site, /"Long-term question: What was responsible for making diverse planets in the Solar System\?"/);
-  assert.match(shell, /footer-question__label/);
+  assert.match(read("../src/pages/index.astro"), /const longTermQuestion = footerItems\[1\]\.slice\(/);
+  assert.doesNotMatch(shell, /footer-question/);
+  assert.match(read("../src/components/SiteFooter.astro"), /const \[identity\] = footerItems;/);
 });
 
 test("Home metadata: title, short descriptions, root canonical and structured data", () => {
@@ -53,12 +56,15 @@ test("Home metadata: title, short descriptions, root canonical and structured da
   assert.doesNotMatch(sitemap, /<lastmod>|<changefreq>/);
 });
 
-test("Home renders Current Focus as a component and skips Continue exploring", () => {
+test("Home renders Current Focus as a component, and no page ends on Continue exploring", () => {
   const index = read("../src/pages/index.astro");
-  // With its caption number (the Home opening of 2026-11-28 numbers the four kickers 01 to 04).
+  // With its caption number (the Home opening numbers its three kickers 01 to 03 since the timeline left, 2026-12-08).
   assert.match(index, /<CurrentFocus number="02" \/>/);
   assert.doesNotMatch(index, /current-focus-section/);
-  assert.doesNotMatch(read("../src/components/ContinueReading.astro"), /\bhome:\[/);
+  assert.doesNotMatch(index, /home-timeline|<Ledger\b/);
+  // The header navigation leads on: the onward links left every page on 2026-12-08.
+  assert.ok(!exists("src/components/ContinueReading.astro"), "ContinueReading.astro is back");
+  assert.doesNotMatch(shell, /ContinueReading|continue-reading/);
   assert.match(index, /class="ledger home-explore-list"/);
   assert.match(read("../src/data/home.ts"), /href: "ryugu-bennu\.html"/);
 });

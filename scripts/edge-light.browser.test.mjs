@@ -3,7 +3,7 @@
 // ::before draws the old 1 px ring, masked since 2026-11-26 to the line just above the control's beam (a text control
 // has no box to ring), which takes no input and moves no box. The handler reads the control's box once, on
 // entry, and writes the angle at most once per frame. It stays off with FX off, reduced motion, phones, coarse
-// pointers, disabled controls and while the atlas (like the entrance and presentation) is open, and it is
+// pointers, disabled controls and while the entrance or a presentation is open, and it is
 // cleared by scrolling, by the pointer leaving the window and by a soft navigation. Both themes.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -14,7 +14,7 @@ const browser = await chromium.launch({ headless: true, executablePath: process.
 const base = process.env.SITE_TEST_URL || process.env.TEST_BASE_URL || 'http://127.0.0.1:52523';
 const errors = [];
 
-async function open(theme, { width = 1440, height = 900, fx = '1', counters = false, ...options } = {}, path = 'research.html') {
+async function open(theme, { width = 1440, height = 900, fx = '1', counters = false, ...options } = {}, path = 'contact.html') {
   const context = await browser.newContext({ viewport: { width, height }, ...options });
   await context.addInitScript(([t, f]) => {
     try {
@@ -97,10 +97,11 @@ async function staysOff(page, locator, label) {
 
 try {
   for (const theme of ['space', 'light']) {
-    // 1. Research's first button lights toward the pointer, with a ring that moves nothing.
+    // 1. Contact's Write an email button lights toward the pointer, with a ring that moves nothing. (Research has no
+    // button in its main since the owner's slimming, 2026-12-08.)
     {
       const { context, page } = await open(theme);
-      await lights(page, page.locator('main .button').first(), `${theme} 1440 Research button`);
+      await lights(page, page.locator('main [data-email-compose]'), `${theme} 1440 Contact button`);
       await context.close();
     }
     // The Paper Shelf filters have their old boxes again (E056) and light as on the old site (E021).
@@ -113,7 +114,7 @@ try {
     // 2. One box read on entry, and no more angle writes than frames.
     {
       const { context, page } = await open(theme, { counters: true });
-      const control = page.locator('main .button').first();
+      const control = page.locator('main [data-email-compose]');
       await control.scrollIntoViewIfNeeded();
       await page.mouse.move(1, 1);
       await page.waitForTimeout(100);
@@ -130,18 +131,18 @@ try {
       await context.close();
     }
 
-    // 3. Off: FX off, reduced motion, phone, coarse pointer, a disabled control, the atlas open.
+    // 3. Off: FX off, reduced motion, phone, coarse pointer, a disabled control, a presentation open.
     for (const [label, options, prepare] of [
       ['FX off', { fx: '0' }],
       ['reduced motion', { reducedMotion: 'reduce' }],
       ['390 phone', { width: 390, height: 844, isMobile: true, hasTouch: true }],
       ['1024 coarse pointer', { width: 1024, height: 768, hasTouch: true }],
       ['disabled control', {}, async page => { await insertFixture(page); return page.locator('[data-guard-fixture] button.button[disabled]'); }],
-      ['atlas open', {}, async page => { await page.evaluate(() => document.documentElement.classList.add('mineral-atlas-open')); }]
+      ['presentation open', {}, async page => { await page.evaluate(() => document.documentElement.classList.add('obs-presenting')); }]
     ]) {
       const { context, page } = await open(theme, options);
       if (label === '1024 coarse pointer') assert.ok(await page.evaluate(() => matchMedia('(pointer: coarse)').matches), `${theme}: the touch context does not report a coarse pointer`);
-      const target = (await prepare?.(page)) || page.locator('main .button').first();
+      const target = (await prepare?.(page)) || page.locator('main [data-email-compose]');
       await staysOff(page, target, `${theme} ${label}`);
       await context.close();
     }
@@ -149,7 +150,7 @@ try {
     // 4. Cleared by a scroll, by the pointer leaving the window and by a soft navigation.
     {
       const { context, page } = await open(theme);
-      const control = page.locator('main .button').first();
+      const control = page.locator('main [data-email-compose]');
       const lightUp = async () => {
         await control.scrollIntoViewIfNeeded();
         const box = await control.boundingBox();
@@ -190,7 +191,7 @@ try {
     }
   }
   assert.deepEqual(errors, []);
-  console.log('Edge light: follows the pointer on buttons and the theme toggle, one box read per control, at most one write per frame, no box change; off with FX off, reduced motion, phones, coarse pointers, disabled controls and the atlas; cleared by scroll, leaving and soft navigation.');
+  console.log('Edge light: follows the pointer on buttons and the theme toggle, one box read per control, at most one write per frame, no box change; off with FX off, reduced motion, phones, coarse pointers, disabled controls and a presentation; cleared by scroll, leaving and soft navigation.');
 } finally {
   await browser.close();
 }

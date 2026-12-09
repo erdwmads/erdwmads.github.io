@@ -17,8 +17,9 @@ export const contract = [
     has: [".visually-hidden", ".planetary-sr-only", ".mission-sr-only", ".orcid-new-tab"].map((name) => rule(name, "position: absolute", "overflow: hidden", "clip-path: inset(50%)", "white-space: nowrap"))
   },
   {
-    name: "the entrance, the presentation (with the image viewer's mission-lightbox-open) and the atlas lock page scrolling",
-    has: ["html.cosmic-arrival-active", "html.mission-lightbox-open", "body.mission-lightbox-open", "html.obs-presenting", "html.mineral-atlas-open"].map((name) => rule(name, "overflow: hidden"))
+    name: "the entrance and the presentation (with the image viewer's mission-lightbox-open) lock page scrolling (the research atlas, which also did, left on 2026-12-08)",
+    has: ["html.cosmic-arrival-active", "html.mission-lightbox-open", "body.mission-lightbox-open", "html.obs-presenting"].map((name) => rule(name, "overflow: hidden")),
+    lacks: [rule(/mineral-atlas-open/, "overflow: hidden")]
   },
   {
     name: "the root's scrollbar takes the theme (2026-11-29): a quiet thumb in the 3:1 control border on a track of the ground, the root's alone (scrollers inside keep the browser's), the system's in forced colours, and the browser's width, so the page keeps one width",

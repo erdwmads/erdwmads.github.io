@@ -4,7 +4,8 @@
    columns divided by one vertical line fading at both ends. The table keeps its model: the caption is the group's
    label over a fading line; each material heads its column (label, 19 px title, designation); from 761 px the row heads
    stay in the table for assistive technology but take no width, and each cell repeats its row's label above its text,
-   under a fading start line, as version 1's columns did; the closing note stands under a fading line. Phones: rows
+   under a fading start line, as version 1's columns did (the closing note under the table left on 2026-12-08: the
+   two "What it cannot show" cells say the parent-body point once). Phones: rows
    stack, the row head shows, each cell names its material; the empty corner cell stays (zero height), so every cell
    keeps its column header. Forced colours and print: plain rules. */
 
@@ -86,18 +87,6 @@
   padding-block-end: 24px;
 }
 
-.comparison-frame .comparison-table tfoot td {
-  padding-block: 14px 18px;
-  background: var(--obs-fade-line) 0 0 / 100% 1px no-repeat;
-  color: var(--obs-muted);
-  font-size: var(--ed-caption);
-}
-
-.comparison-table tfoot p {
-  max-width: 85ch;
-  margin: 0;
-}
-
 /* From 761 px: the row heads take no width and are read, not seen; the two materials share the box. */
 @media (min-width: 761px) {
   .comparison-frame .comparison-table thead td,
@@ -134,10 +123,6 @@
   .comparison-frame .comparison-table tbody tr:last-child td:nth-child(3) {
     background-image: linear-gradient(var(--obs-hairline) 40%, transparent);
   }
-
-  .comparison-frame .comparison-table tfoot td {
-    padding-inline: 0;
-  }
 }
 
 @media (max-width: 760px) {
@@ -164,8 +149,7 @@
   }
 
   .comparison-table thead th + th,
-  .comparison-frame .comparison-table tbody th,
-  .comparison-frame .comparison-table tfoot td {
+  .comparison-frame .comparison-table tbody th {
     background: var(--obs-fade-line) 0 0 / 100% 1px no-repeat;
   }
 
@@ -200,8 +184,7 @@
     border-bottom: 1px solid var(--obs-line);
   }
 
-  .comparison-table__row-label,
-  .comparison-frame .comparison-table tfoot td {
+  .comparison-table__row-label {
     border-top: 1px solid var(--obs-line);
   }
 }

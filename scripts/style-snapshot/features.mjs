@@ -2,13 +2,15 @@
 // scripts/style-snapshot.browser.test.mjs records in docs/style-snapshot/features.json (spec §6.3).
 export const owner = "WP4";
 export const pages = ["ryugu-bennu.html", "origins-study.html"];
-// WP4a: the Ryugu & Bennu masthead and hero plates, the sample-mission workspace and the published-microscopy figure.
+// WP4a: the Ryugu & Bennu masthead and hero plates, the sample-mission workspace, the published-microscopy figure
+// (its boundary note left with the owner's slimming, 2026-12-08) and the comparison table that closes the page since
+// then (WP3's component, recorded here because its width follows this page's container).
 const missions = [
   ".masthead", ".masthead h1", ".plate-pair", ".plate-pair .plate__media", ".plate-pair .plate__caption",
   ".sample-missions", ".mission-selector [aria-selected=\"true\"]", ".mission-story", ".mission-chapters",
   ".mission-chapters [aria-current=\"step\"]", ".mission-scene", ".mission-viewport", ".mission-transport",
   ".mission-aerogel", ".mission-notebook", ".mission-share", ".mission-footnote", ".research-scale", ".inspector-stage",
-  ".inspector-controls", ".research-scale__caption", ".research-scale__boundary"
+  ".inspector-controls", ".research-scale__caption", ".comparison-table", ".comparison-table__title"
 ];
 // WP4b: the planetary explorer's toolbar, steps, materials, stage, labels and readouts.
 const planetary = [

@@ -69,7 +69,7 @@
   }
 }
 
-:where(html.mads-page-hidden, html.mads-power-idle, html.mads-power-low, html.mission-lightbox-open, html.mineral-atlas-open, html.obs-presenting) .site-header::after {
+:where(html.mads-page-hidden, html.mads-power-idle, html.mads-power-low, html.mission-lightbox-open, html.obs-presenting) .site-header::after {
   animation-play-state: paused;
 }
 
@@ -90,7 +90,7 @@
       animation-range: normal, 0 calc(var(--open-h) * .8);
     }
 
-    :where(html.mads-page-hidden, html.mads-power-idle, html.mads-power-low, html.mission-lightbox-open, html.mineral-atlas-open, html.obs-presenting) .ui-page-home .site-header::after {
+    :where(html.mads-page-hidden, html.mads-power-idle, html.mads-power-low, html.mission-lightbox-open, html.obs-presenting) .ui-page-home .site-header::after {
       animation-play-state: paused, running;
     }
   }

@@ -1,11 +1,11 @@
-/* @owner WP2 · @budget 10KB · @important 0 · Surface light on text controls: resting pools, the lit beam and its glow, the press pool, the lit rule of onward rows, the pointer edge light */
+/* @owner WP2 · @budget 10KB · @important 0 · Surface light on text controls: resting pools, the lit beam and its glow, the press pool, the lit rule of ledger rows, the pointer edge light */
 /* The old site's control light (owner, 2026-11-18: "all of my previous effects"), carried by the text controls of
    2026-11-26 (the lab site's language: no faces, capsules or boxed buttons). Each effect keeps its strength on the
    new form: the opaque metal and glass faces of secondary buttons become a resting pool
    (E063); the hover glow becomes the beam lit brass to steel over a warm pool with a soft gold glow under it (E062,
    the prism hover tones of E104 in the pool); the pressed inner shadow becomes a 2 px beam over a press pool (E018);
    the pointer edge light lights the line just above the beam (E021,
-   E061). Onward and ledger rows light their rule. In Light the primary and icon faces' brass sheen stays as a faint
+   E061). Ledger rows (Home's Explore among them) light their rule. In Light the primary and icon faces' brass sheen stays as a faint
    brass pool under the words (2026-11-28). No box changes; forced colours and print show none of it.
    The light fades (owner, 2026-11-29: "can it fade in and fade out?"): the beam, the pool and the resting pool it
    replaces are layers that are always there, coloured by the registered --hl-a, --hl-b, --hl-pool and --hl-rest
@@ -88,21 +88,15 @@
 
   /* A row's rule turns into a brass-to-steel line, with a faint wash rising from it that fades out toward its ends
      and its top (no straight side). Colour only, fading in and out with the controls' light. */
-  .continue-reading a,
   .ledger > li {
     transition: var(--hl-out);
     transition-property: var(--hl-props);
-  }
-
-  .continue-reading a {
-    background: linear-gradient(90deg, var(--hl-a), var(--hl-b) 38%, transparent 72%) 0 100% / 100% 1px no-repeat, radial-gradient(farthest-side at 50% 100%, var(--hl-pool), transparent) 50% 100% / 100% 100% no-repeat, var(--obs-fade-start) 0 100% / 100% 1px no-repeat;
   }
 
   .ledger > li {
     background: linear-gradient(90deg, var(--hl-a), var(--hl-b) 38%, transparent 72%) 0 100% / 100% 1px no-repeat border-box, radial-gradient(farthest-side at 50% 100%, var(--hl-pool), transparent) 50% 100% / 100% 100% no-repeat border-box;
   }
 
-  .continue-reading a:hover,
   .ledger > li:has(> a:hover) {
     --hl-a: var(--obs-accent);
     --hl-b: var(--obs-edge-cool);
