@@ -8,7 +8,8 @@
    stars, orrery). Tokens: --obs-open-* (00-tokens.css). The band, the orbit trace, the running head and the reading
    beam wait over the opening in their own files (components/backdrop.css, header.css, interface-2046.css). */
 
-/* --open-h: the opening fills the first window under the header; --open-head-x: where the head of the comet stands. */
+/* --open-h: the opening fills the first window under the header; --open-head-x: where the head of the comet stands.
+   brand-mark.js reads the head from the sky's transform-origin (the brand grain leaves it on the entrance). */
 .ui-page-home {
   --open-top: var(--header-clearance);
   --open-h: calc(100svh - var(--open-top));

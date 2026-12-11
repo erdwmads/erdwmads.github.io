@@ -8,7 +8,10 @@
 //   waits off its place; the strokes are written one after another in the drawing's order, then the grain flies in on
 //   an arc over the name from beyond its end with a tail of a few striae and two specks and lands on its place, the
 //   name whole and unmasked throughout the flight; a soft navigation and a reload of the session never replay it;
-// - on Home it waits until the entrance dialog has closed;
+// - on Home it waits until the entrance dialog has closed; wider than 760 px (2026-12-10) the grain comes out of the
+//   head of Comet McNaught in the opening, curls out to the right of the head and turns only counterclockwise
+//   (2026-12-11), spinning the same way, across the sky and in over the name onto the stop (Space with one header row,
+//   Light with two); with the sheet over the head it takes the short arc;
 // - reduced motion and FX off: no write-on, no flight and no sweep, the name and the grain rest from the first frame;
 // - hover and keyboard focus sweep a band of at least 40 % brightness across the name once, left to right, with the
 //   cross turning; a touch tap only navigates;
@@ -58,8 +61,14 @@ function recordFirstFrame() {
     range.selectNodeContents(strong);
     const text = range.getBoundingClientRect();
     const svg = document.querySelector('.brand__comet svg');
+    // The flight's own keyframes, evenly timed, as the script wrote them (free of the test's frame timing): the grain's
+    // place from its resting centre, its spin and the tail's heading.
+    const keyed = (element, pattern) => (element.getAnimations()[0]?.effect.getKeyframes() || []).map((frame) => (frame.transform.match(pattern) || []).slice(1).map(Number));
     const flight = window.__flight = { samples: [], rest: null, done: false, text: { top: text.top, right: text.right, left: text.left, height: text.height },
-      tail: { strokes: svg.querySelectorAll('path[stroke-width]').length, specks: svg.querySelectorAll('circle').length } };
+      tail: { strokes: svg.querySelectorAll('path[stroke-width]').length, specks: svg.querySelectorAll('circle').length },
+      path: keyed(document.querySelector('.brand__comet'), /translate\((-?[\d.]+)px, (-?[\d.]+)px\)/),
+      spin: keyed(document.querySelector('.brand__comet-head'), /rotate\((-?[\d.]+)deg\)/).map(([angle]) => angle),
+      headings: keyed(svg, /rotate\((-?[\d.]+)deg\)/).map(([angle]) => angle) };
     const tick = () => {
       const comet = document.querySelector('.brand__comet'), head = comet?.querySelector('.brand__comet-head'), style = getComputedStyle(strong);
       if (head) { const box = head.getBoundingClientRect(), paths = [...strong.querySelectorAll('.brand__ink path')]; flight.samples.push({ x: box.x + box.width / 2, y: box.y + box.height / 2, head: Number(getComputedStyle(head).opacity), opacity: style.opacity, mask: style.maskImage, whole: paths.every((path) => getComputedStyle(path).opacity === '1' && !(parseFloat(getComputedStyle(path).strokeDashoffset) > .001)) }); }
@@ -195,6 +204,7 @@ try {
     assert.ok(flight.samples.every((sample) => sample.opacity === '1' && sample.mask === 'none'), 'the name is never faded or masked during the flight');
     assert.ok(flight.samples.filter((sample) => sample.head > .02).every((sample) => sample.whole), 'the grain shows only once the name is written whole');
     assert.deepEqual(flight.tail, { strokes: 4, specks: 2 }, 'a bright trail, three striae and two specks');
+    assert.ok(flight.headings.length > 10 && flight.headings.slice(1).every((angle, i) => Math.abs(angle - flight.headings[i]) < 60), 'the tail never spins round between two frames (at the crest, heading due west)');
     assert.equal(await page.evaluate((key) => sessionStorage.getItem(key), LANDED), 'done');
     const after = await page.evaluate(readRest);
     assert.equal(after.comets, 0, 'the comet is gone after the landing');
@@ -228,11 +238,72 @@ try {
     assert.equal(await page.locator('.brand__ink').first().evaluate((svg) => getComputedStyle(svg).opacity), '0', 'the name waits unwritten under the dialog');
     await page.locator('#arrival-skip').click();
     await page.waitForFunction(() => !document.documentElement.classList.contains('cosmic-arrival-active'));
-    await page.waitForSelector('.brand__comet', { state: 'attached', timeout: 4000 });
-    await page.waitForFunction(() => !document.querySelector('.brand__comet') && !/brand-(landing|waiting|unwritten)/.test(document.documentElement.className), null, { timeout: 7000 });
+    // The name is written (about 1.5 s), then the grain leaves the comet once the print shows (Light develops it after
+    // the dialog, up to 2.4 s more) and flies for 2.3 s.
+    await page.waitForSelector('.brand__comet', { state: 'attached', timeout: 8000 });
+    await page.waitForFunction(() => !document.querySelector('.brand__comet') && !/brand-(landing|waiting|unwritten)/.test(document.documentElement.className), null, { timeout: 8000 });
     await ctx.close();
   }
   console.log('PASS Home: the flight starts once the entrance dialog has closed');
+
+  // Home, wider than 760 px (owner, 2026-12-10): the grain comes out of Comet McNaught. The head is the sky's transform
+  // origin (pages/home-opening.css), where the print puts it.
+  const cometHead = () => {
+    const sky = document.querySelector('.home-opening__sky'), style = getComputedStyle(sky), box = sky.getBoundingClientRect();
+    const [x, y] = style.transformOrigin.split(' ').map(parseFloat), scale = box.width / sky.offsetWidth;
+    return { x: box.left + scale * x, y: box.top + scale * y };
+  };
+  for (const [theme, width, height] of [['space', 1440, 900], ['light', 1024, 768]]) {
+    const where = `${width} ${theme}`;
+    const ctx = await context({ viewport: { width, height }, reducedMotion: 'no-preference', theme }, { [ARRIVAL]: 'done' });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto(`${base}/index.html`);
+    await page.waitForFunction(() => window.__flight?.done, null, { timeout: 12000 });
+    const [flight, head] = [await page.evaluate(() => window.__flight), await page.evaluate(cometHead)];
+    const shown = flight.samples.filter((sample) => sample.head > .02), [start, end] = [shown[0], flight.samples.at(-1)];
+    assert.ok(Math.hypot(start.x - head.x, start.y - head.y) < 4, `${where}: the grain appears at the comet's head (${start.x}, ${start.y} vs ${head.x}, ${head.y})`);
+    // Counterclockwise all the way (owner, 2026-12-11), as the tail curls into the head, read from the flight's own
+    // keyframes: first a curl out to the right of the head that stays above the horizon, then only left turns (taken
+    // between points 6 px apart along the path, where a right turn of more than 2 degrees would show), some 265 degrees
+    // in all; the grain spins counterclockwise, and the tail turns with the flight without spinning round.
+    const path = flight.path.map(([x, y]) => ({ x, y })), [from] = path, h = flight.text.height;
+    assert.ok(path.length > 60 && Math.hypot(from.x + flight.rest.x - start.x, from.y + flight.rest.y - start.y) < 4, `${where}: the keyframes start at the comet's head`);
+    const curl = path.filter((point) => point.y > from.y - 4 * h);
+    assert.ok(Math.max(...curl.map((point) => point.x)) > from.x + 2 * h && Math.max(...path.map((point) => point.y)) < from.y + 4, `${where}: it curls out to the right of the head, above the horizon`);
+    const spaced = path.reduce((kept, point) => (!kept.length || Math.hypot(point.x - kept.at(-1).x, point.y - kept.at(-1).y) >= 6 ? [...kept, point] : kept), []);
+    const bends = spaced.slice(2).map((c, i) => { const [a, b] = [spaced[i], spaced[i + 1]]; return Math.atan2((b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x), (b.x - a.x) * (c.x - b.x) + (b.y - a.y) * (c.y - b.y)) * 180 / Math.PI; });
+    assert.ok(bends.every((bend) => bend < 2), `${where}: it never turns clockwise (${Math.max(...bends).toFixed(2)} degrees)`);
+    assert.ok(bends.reduce((sum, bend) => sum + bend, 0) < -200, `${where}: it turns counterclockwise through most of a turn (${bends.reduce((sum, bend) => sum + bend, 0).toFixed(0)} degrees)`);
+    assert.ok(flight.spin.slice(1).every((angle, i) => angle <= flight.spin[i]) && flight.spin.at(-1) - flight.spin[0] < -200, `${where}: the grain spins counterclockwise`);
+    assert.ok(flight.headings.slice(1).every((angle, i) => angle <= flight.headings[i] + .5 && flight.headings[i] - angle < 60), `${where}: the tail turns counterclockwise with the flight, never spinning round`);
+    assert.ok(flight.samples.slice(Math.floor(flight.samples.length / 2)).some((sample) => sample.x > flight.text.right - flight.text.height * .3 && sample.y < flight.rest.y), `${where}: it comes in from beyond the end of the name, above the stop`);
+    assert.ok(Math.min(...flight.samples.map((sample) => sample.y)) < flight.text.top, `${where}: it arcs over the name`);
+    assert.ok(Math.hypot(end.x - flight.rest.x, end.y - flight.rest.y) < 1.5, `${where}: it lands on the full stop's place (${JSON.stringify([end, flight.rest])})`);
+    assert.equal(flight.rest.waiting, false, `${where}: the grain is back on its place when the comet lands`);
+    assert.equal(flight.rest.grain, '1', `${where}: the resting grain shows from the landing`);
+    assert.ok(shown.every((sample) => sample.whole), `${where}: the grain shows only once the name is written whole`);
+    assert.ok(flight.samples.every((sample) => sample.opacity === '1' && sample.mask === 'none'), `${where}: the name is never faded or masked during the flight`);
+    assert.deepEqual(flight.tail, { strokes: 4, specks: 2 }, `${where}: the same tail, a bright trail, three striae and two specks`);
+    const after = await page.evaluate(readRest);
+    assert.deepEqual([after.comets, after.animations], [0, 0], `${where}: the comet is gone and nothing in the brand animates after the landing`);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+  // Scrolled half an opening before the grain sets off: the sky still shows, but the sheet rising from the opening's
+  // foot lies over the comet's head, so the short arc from beyond the end of the name.
+  {
+    const ctx = await context({ reducedMotion: 'no-preference' }, { [ARRIVAL]: 'done' });
+    const page = await ctx.newPage();
+    await page.goto(`${base}/index.html`);
+    await page.evaluate(() => window.scrollTo(0, document.querySelector('.home-opening').getBoundingClientRect().height / 2));
+    await page.waitForFunction(() => window.__flight?.done, null, { timeout: 12000 });
+    const flight = await page.evaluate(() => window.__flight), start = flight.samples.find((sample) => sample.head > .02);
+    assert.ok(start.x > flight.text.right - flight.text.height * .3 && start.y < flight.rest.y, `the sheet over the head: the short arc from beyond the end of the name (${start.x}, ${start.y})`);
+    await ctx.close();
+  }
+  console.log('PASS Home comet: wider than 760 px the grain leaves the comet\'s head, curls and turns only counterclockwise across the sky and in over the name onto the stop; with the sheet over the head, the short arc');
 
   // Reduced motion and FX off: the grain rests from the first frame, no flight, no sweep.
   for (const [label, options, fx] of [['reduced motion', { reducedMotion: 'reduce' }, null], ['FX off', { reducedMotion: 'no-preference' }, '0']]) {

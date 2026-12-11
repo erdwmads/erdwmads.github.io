@@ -73,7 +73,8 @@
   opacity: 0;
 }
 
-/* The flight: the comet takes the grain's own box and moves from beyond the name to it; the head is the grain, the tail
+/* The flight: the comet takes the grain's own box and moves from beyond the name to it (on Home from the head of Comet
+   McNaught in the opening, brand-mark.js); the head is the grain, the tail
    an SVG in the head's frame (a bright trail, three striae, a faint sheet, two specks) drawn in currentColor, the dust
    colour, its strokes kept fine at any scale; on landing a glint swells and fades over the grain. */
 .brand__comet-head,

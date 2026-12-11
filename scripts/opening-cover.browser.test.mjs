@@ -3,7 +3,8 @@
 // interface-2046.js pause as when the page is idle) and resume as the sheet rises:
 // - at 1440 x 900, Space and Light, with the opening in view: html.mads-power-covered, the dust paused, no new meteor,
 //   the orrery's tracks paused; the sky's own drift keeps running;
-// - the pause cannot be seen: with every animation frozen, hiding the field and the orrery changes no pixel;
+// - the pause cannot be seen: with every animation frozen and the scroll cue hidden in both shots, hiding the field and
+//   the orrery changes no pixel;
 // - 30 % of a window down the cover has gone and both run again; back at the top they pause again;
 // - on phones (the poster dissolves through a mask as the sheet rises, and its foot is feathered) the cover never applies;
 // - a soft navigation away clears it, and coming back to Home sets it again once the cross-fade has ended.
@@ -75,16 +76,24 @@ try {
     assert.ok(now.sky.length && now.sky.every((play) => play === "running"), `${label}: the sky's own drift keeps running`);
     assert.equal(await meteorsIn(page, 2500), 0, `${label}: no meteor starts under the plate`);
 
-    // Invisible: freeze every animation, then hide the field and the orrery; no pixel may change.
+    // Invisible: freeze every animation, then hide the field and the orrery; no pixel may change. The scroll cue is hidden
+    // in both shots: even at playback rate 0 the repaint for the second shot can draw its bead (a composited translate)
+    // a frame on, a pixel lower, which is not the field or the orrery showing (2026-12-11). Pausing the animations
+    // through the page instead would override their animation-play-state and blunt the resume check below.
     const cdp = await context.newCDPSession(page);
     await cdp.send("Animation.enable");
     await cdp.send("Animation.setPlaybackRate", { playbackRate: 0 });
+    assert.ok(await page.evaluate(() => {
+      const cue = document.querySelector(".home-opening__cue");
+      if (cue) cue.style.visibility = "hidden";
+      return !!cue;
+    }), `${label}: the scroll cue is there to hide`);
     await page.waitForTimeout(200);
     const shown = await page.screenshot({ type: "png" });
     await page.evaluate(() => { for (const element of document.querySelectorAll(".ambient-space-layer, .ui2046-solar-system")) element.style.visibility = "hidden"; });
     await page.waitForTimeout(200);
     const hidden = await page.screenshot({ type: "png" });
-    await page.evaluate(() => { for (const element of document.querySelectorAll(".ambient-space-layer, .ui2046-solar-system")) element.style.visibility = ""; });
+    await page.evaluate(() => { for (const element of document.querySelectorAll(".ambient-space-layer, .ui2046-solar-system, .home-opening__cue")) element.style.visibility = ""; });
     await cdp.send("Animation.setPlaybackRate", { playbackRate: 1 });
     assert.equal(await pixelsDiffer(shown, hidden), 0, `${label}: under the plate the field and the orrery cannot be seen`);
 

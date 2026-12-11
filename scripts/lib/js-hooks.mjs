@@ -22,7 +22,8 @@ export const scripts = {
   "public/assets/js/brand-mark.js": {
     queried: [
       ".ambient-fx-disabled", ".brand-landing", ".brand-unwritten", ".brand-waiting", ".brand__comet-head", ".brand__glint",
-      ".brand__grain", ".brand__ink", ".cosmic-arrival-active", ".is-sweeping", ".mads-power-low", ".mobile-nav-open", ".site-header .brand", ".ui-page-home"
+      ".brand__grain", ".brand__ink", ".cosmic-arrival-active", ".home-opening", ".home-opening__sky", ".is-sweeping", ".mads-power-low",
+      ".mobile-nav-open", ".site-header", ".site-header .brand", ".ui-page-home"
     ],
     created: [
       ".brand-unwritten", ".brand-waiting", ".brand__comet", ".brand__comet-head", ".brand__glint", ".is-sweeping"
