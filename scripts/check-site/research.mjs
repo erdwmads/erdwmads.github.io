@@ -69,7 +69,7 @@ export default async function checkResearch({ distDir, publicDir, fail, readDist
   }
 
   // Home ((g) revert to version 1, 2026-11-26): the title page sets version 1's lead straight after the masthead, the
-  // department and the affiliation of src/data/home.ts on two lines, so the full name and its pronunciation are read
+  // department and the affiliation of src/data/home.ts on two lines, so the full name is read
   // before it, as they are seen; the canonical question opens the Current Focus facts as version 1's "Current
   // question" row; the two ways onward are text controls named Research and CV (their glyphs are drawn by CSS and
   // hidden from assistive technology); the hero glyphs are retired.

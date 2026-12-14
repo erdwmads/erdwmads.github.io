@@ -69,27 +69,15 @@
   margin: 0;
 }
 
-/* The name line: the full name in the Georgia stack at 20 px, the pronunciation beside it at 13 px. */
+/* The full name in the Georgia stack at 20 px. */
 .ui-page-home .masthead__meta {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--ed-space-1) .875rem;
   margin-block-start: -4px;
-  font-size: .8125rem;
 }
 
 .ui-page-home .masthead__meta > .person-name {
   color: var(--obs-text);
   font: 1.25rem/1.35 var(--type-name);
-}
-
-.ui-page-home .pronunciation {
-  white-space: nowrap;
-}
-
-.ui-page-home .pronunciation .person-name {
-  font-family: var(--type-name);
 }
 
 /* Version 1's lead under the name: the department and the affiliation on two lines, 18 px on a 1.75 line in the text
@@ -171,7 +159,7 @@
 }
 
 /* The portrait column: version 1's square portrait as a mounted print (components/plate.css: 2 px corners, the contact
-   shade and the long soft drop), the laboratory's emblem below it (the affiliations themselves are the lead). */
+   shade and the long soft drop), the laboratory's emblem and short caption below it. */
 .ui-page-home .home-portrait {
   margin: 0;
 }
@@ -179,7 +167,11 @@
 .ui-page-home .home-affiliation {
   display: flex;
   align-items: center;
+  gap: var(--ed-space-3);
   margin-block-start: var(--ed-space-4);
+  color: var(--obs-muted);
+  font-size: var(--ed-small);
+  line-height: 1.45;
 }
 
 .ui-page-home .affiliation-emblem {
@@ -332,6 +324,7 @@
 
   .ui-page-home .home-affiliation {
     margin: 0;
+    font-size: var(--ed-caption);
   }
 
   .ui-page-home .home-title__main::after {
@@ -378,5 +371,18 @@
 
   .ui-page-home .home-explore-list .ledger__detail {
     grid-column: 1 / -1;
+  }
+}
+
+/* On narrow phones the caption reads beneath the emblem, alongside the portrait. */
+@media (max-width: 460px) {
+  .ui-page-home .home-card {
+    gap: var(--ed-space-3);
+  }
+
+  .ui-page-home .home-affiliation {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--ed-space-2);
   }
 }

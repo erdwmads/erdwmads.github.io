@@ -8,15 +8,31 @@ Until 2026-11-30 the agents kept this record in a local handoff note outside the
 
 ## Now
 
-- Updated: 2026-12-14 by Codex.
-- Active editor: Codex. Owner approved publishing the December 12 archive UX pass and December 14 fixes together from 22dbeea. Pending GitHub Pages verification.
+- Updated: 2026-12-15 by Codex.
+- Active editor: Codex on 3e9b0b0. Publishing the approved Home name and laboratory caption. Reserved: src/pages/index.astro, src/styles/folio/pages/home.css, scripts/check-site/research.mjs, scripts/portrait-framing.browser.test.mjs and this log.
 - The owner has not yet supplied photographs for the photo wall. No photography data or images are reserved.
 - Codex: Home comet tablet fix deployed at `9054a8f` (run 46417035063); three-mission player and header gold trace at `d64f462` (run 46366115344); release batch at 7c31c92 (run 46355733224).
-- Live site: `22dbeea` (run 48702593373), Home's comet entrance and the `opening-cover` test fix, on top of `05e1bf3` (run 48225516918), the four test fixes, on top of `772d92e` (run 48210105873), the reduction, on top of `f925f37` (run 47729850753), the Paper Shelf from the thesis's references, on top of `1b2a7ec` (run 47717426955), the CV's school places, on top of `e792621` (run 47716422149), the darker entrance, with `30af8a1`, Codex's mission notebook test (entries below), on top of `9f5d504` (run 47287469950), the Research Log removal.
+- Live site: `3e9b0b0` (run 49296620488), archive reading paths and viewer fixes, on top of `22dbeea` (run 48702593373), Home's comet entrance and the `opening-cover` test fix, on top of `05e1bf3` (run 48225516918), the four test fixes, on top of `772d92e` (run 48210105873), the reduction, on top of `f925f37` (run 47729850753), the Paper Shelf from the thesis's references, on top of `1b2a7ec` (run 47717426955), the CV's school places, on top of `e792621` (run 47716422149), the darker entrance, with `30af8a1`, Codex's mission notebook test (entries below), on top of `9f5d504` (run 47287469950), the Research Log removal.
 - Stardust phase 1 (built by Codex) was published at the owner's request so that it can be reviewed on the live site.
 - Codex: the mission notebook regression test was published with the darker entrance on the owner's "連 Codex 的一起上線" (2026-12-07).
 - Waiting for the owner:
   - Deferred ideas, not started: Talks & Posters, a Japanese edition.
+
+## 2026-12-15 — Codex — Home name and laboratory caption
+
+- Did: Removed the pronunciation guide beside the full name. Restored the Mineralogy Laboratory, Department of Earth Sciences and Waseda University caption by the interactive emblem. Narrow phones keep Earth Sciences together under the emblem. Both full affiliation lines above remain unchanged.
+- Checks: Isolated build, PPT export, site check, CSS audit, Home shell tests, portrait framing in both themes at five widths, mineral interactions, Home opening and scroll light. Reviewed desktop and phone renders.
+- Commit: uncommitted.
+- Status: uncommitted, waiting for the owner.
+- Next: Owner review before publication.
+
+## 2026-12-14 — Codex — published the combined archive UX and reading-position corrections
+
+- Did: published the approved December 12 and 14 changes together. The 84 non-log files matched the verified copy. The previous deployment notes are included. Draft plans were left out.
+- Commit: `3e9b0b0` Connect archive reading paths and fix scene, focus and history handoffs.
+- Status: deployed on the owner's request. GitHub Pages run [49296620488](https://github.com/erdwmads/erdwmads.github.io/actions/runs/49296620488) passed both build and deploy.
+- Checks: on the public site Edge loaded Home, Research, Returned samples and Origins. The keyboard link reached Methods (24 of 50 papers) and Tab focused search. The water–rock link opened paused at chapter 03, 27%. Stardust kept one inset note through four progress changes, then Hayabusa2 and OSIRIS-REx each loaded. Phone widths were emulated.
+- Next: no pending deployment. Include this dated confirmation with the next authorized release.
 
 ## 2026-12-14 — Codex — local acceptance and reading-position fixes
 

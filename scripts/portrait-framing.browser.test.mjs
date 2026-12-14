@@ -4,14 +4,14 @@
 // square, so the 1:1 frame (WP1's ratio figure, object-fit: cover) shows all of it, trimming nothing and leaving no
 // bands of plate ground; the image keeps the frame's corners because the media box clips it. The emblem stays a real button with
 // data-polarisation, a 44 px target, no filter or shadow at rest or hovered, and a solid focus outline.
-// Widths 1440, 768, 390 and 320 px in both themes; no sideways scroll.
+// Widths 1440, 768, 390, 375 and 320 px in both themes; no sideways scroll.
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 const {chromium}=await import(pathToFileURL(`${process.env.PLAYWRIGHT_MODULE}/index.mjs`).href);
 const browser=await chromium.launch({headless:true,executablePath:process.env.EDGE_EXECUTABLE});
 const failures=[];
 try{
-  for(const width of [1440,768,390,320])for(const theme of ['space','light']){
+  for(const width of [1440,768,390,375,320])for(const theme of ['space','light']){
     const context=await browser.newContext({viewport:{width,height:1000},hasTouch:width<760,isMobile:width<760,reducedMotion:'reduce'});
     const page=await context.newPage();
     await page.addInitScript(theme=>{sessionStorage.setItem('mads-cosmic-arrival-v1','done');localStorage.setItem('mads-theme',theme);},theme);
@@ -31,6 +31,11 @@ try{
       assert.equal(frame.shadow[1],'none','no shadow on the image itself');
       assert.equal(frame.fit,'cover');
       assert.ok(Math.abs(frame.natural-frame.ratio)<.01&&Math.abs(frame.imgHeight-frame.boxHeight)<=1,'the frame shows the whole photograph');
+      const name=page.locator('.home-title .masthead__meta');
+      assert.equal((await name.innerText()).trim(),'Ioong Mads Lieu');
+      const caption=page.locator('.home-affiliation > span');
+      assert.equal((await caption.innerText()).replaceAll('\u00a0',' '),'Mineralogy Laboratory\nDepartment of Earth Sciences\nWaseda University');
+      assert.ok(await caption.isVisible(),'the laboratory caption is visible');
       const logo=page.locator('main .affiliation-emblem');
       await logo.locator('img').evaluate(img=>img.decode());
       assert.equal(await logo.evaluate(el=>el.tagName),'BUTTON');
