@@ -79,5 +79,19 @@ try {
   await soft.goBack();
   await soft.waitForFunction(()=>document.querySelector('.planetary').dataset.mode==='sample');
   assert.equal(await soft.locator('.planetary').getAttribute('data-active-material'),'ryugu');
+  const plates=await browser.newPage({viewport:{width:375,height:812},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+  await plates.addInitScript(()=>sessionStorage.setItem('mads-cosmic-arrival-v1','done'));
+  await plates.goto(base+'/ryugu-bennu.html');
+  const plate=id=>plates.locator('.plate-pair a[href$="'+id+'"]');
+  const loaded=id=>plates.waitForFunction(id=>document.querySelector('.planetary').dataset.modelReady===id && !document.querySelector('[data-share]').disabled,id,{timeout:60000});
+  await plate('ryugu').click();await loaded('ryugu');
+  await plate('bennu').scrollIntoViewIfNeeded();
+  await plates.waitForFunction(()=>history.state?.madsScrollY===scrollY && scrollY<innerHeight);
+  const original=await plates.evaluate(()=>scrollY);
+  await plate('bennu').click();await loaded('bennu');
+  await plates.goBack();await loaded('ryugu');
+  assert.ok(Math.abs((await plates.evaluate(()=>scrollY))-original)<=4,'Back restores the caption position without snapping to the mesh');
+  assert.notEqual(await plates.locator('[data-share-status]').textContent(),'Saved observation restored');
+  await plates.close();
   console.log('Restoration races: canceled hash, consistent sharing and overlapping model camera reset passed.');
 } finally {release();await browser.close();}

@@ -29,12 +29,19 @@ try{
   // Print returns a framed figure to static flow, so the whole figure and its scale bars print; the view returns after.
   await page.locator('[data-image-inspector]').scrollIntoViewIfNeeded();await page.waitForSelector('[data-image-inspector][data-inspector-ready]');
   await page.locator('[data-inspector-region="sem-detail"]').click();
+  const locator=page.locator('[data-inspector-centre]');
+  assert.equal(await locator.innerText(),'04 ↘');
+  await page.locator('[data-inspector-stage]').press('ArrowRight');
+  assert.equal(await page.locator('[data-inspector-region][aria-pressed=true]').count(),0);
+  assert.equal(await locator.innerText(),'04 ↘','manual pans still locate the original quadrant');
+  assert.match(await page.locator('[data-inspector-status]').textContent(),/SEM detail, lower right/);
   await page.evaluate(()=>dispatchEvent(new Event('beforeprint')));await page.emulateMedia({media:'print'});
   const printed=await page.evaluate(()=>{const s=document.querySelector('[data-inspector-stage]').getBoundingClientRect(),i=document.querySelector('[data-inspector-image]').getBoundingClientRect();return {inside:i.left>=s.left-1&&i.top>=s.top-1&&i.right<=s.right+1&&i.bottom<=s.bottom+1,fill:i.width/s.width};});
   assert(printed.inside&&printed.fill>.95,'the printed figure is whole: '+JSON.stringify(printed));
   await page.emulateMedia({media:'screen'});await page.evaluate(()=>dispatchEvent(new Event('afterprint')));
   assert.equal(await page.locator('[data-image-inspector]').getAttribute('data-zoomed'),'true');
   await page.locator('[data-inspector-region="all"]').click();
+  assert.equal(await locator.textContent(),'');
   const root=page.locator('.planetary');await root.locator('[data-stage]').scrollIntoViewIfNeeded();
   await page.waitForFunction(()=>document.querySelector('.planetary').dataset.renderState==='ready');
   for(const material of ['bennu','ryugu','orgueil']){

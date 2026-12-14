@@ -252,6 +252,32 @@
       const r = 4 * f, a = 15 * Math.PI / 180, h = 4 / 3 * Math.tan((Math.PI / 2 + a) / 4) * r;
       const K = [S[0] + r * Math.sin(a) + r, S[1] - r * Math.cos(a)];
       const back = [0, 1].map((k) => crest[k] - 10 * f * (q123[k] - crest[k]) / way);
+      // Two header rows: choose the nearest clear crossing between the ink
+      // bounds. Changing the handle length leaves both end tangents intact.
+      if (innerWidth < 1200) {
+        const words = Array.from(document.querySelectorAll('.nav a'),link=>{
+          const range = document.createRange();
+          range.selectNodeContents(link);
+          return range.getBoundingClientRect();
+        }).filter(rect=>rect.width);
+        let best = -Infinity, chosen = back[0];
+        for (let step=-12; words.length && step<=12; step++) {
+          const x = back[0] + step * .42 * f;
+          if (x <= crest[0] || x >= K[0]) continue;
+          let clearance = 12;
+          for (let i=1; i<100; i++) {
+            const t = i/100, u = 1-t;
+            const py = cy + u*u*(u+.75*t)*K[1] + t*t*(3*u*back[1]+t*crest[1]);
+            if (py < words[0].top-8 || py > words[0].bottom+8) continue;
+            const px = cx + u*u*(u+3*t)*K[0] + t*t*(3*u*x+t*crest[0]);
+            for (const box of words) clearance = Math.min(clearance,Math.hypot(
+              Math.max(0,box.left-px,px-box.right),Math.max(0,box.top-py,py-box.bottom)));
+          }
+          const score = clearance - .12*Math.abs(step);
+          if (score > best) { best=score; chosen=x; }
+        }
+        back[0] = chosen;
+      }
       segments = [[S, [S[0] + h * Math.cos(a), S[1] + h * Math.sin(a)], [K[0], K[1] + h], K], [K, [K[0], .25 * K[1]], back, crest],
         [crest, q123, mix(Q[2], Q[3], s), Q[3]]];
     }

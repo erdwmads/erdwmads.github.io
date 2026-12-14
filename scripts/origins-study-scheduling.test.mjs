@@ -21,12 +21,12 @@ function fixture(){
     on:(target,event,listener)=>target.addEventListener(event,listener)};
   document.hidden=false;
   vm.createContext(state);
-  vm.runInContext(between('  function sync(){','  function setPhase(')+between('  function resize(){','  function showStage(')+
+  vm.runInContext(between('  const reactionKeys =','  function setPhase(')+between('  function resize(){','  function showStage(')+
     between("  controls.addEventListener('change',",'  const scenes=')+
     between("  on(reducedMotion,'change',",'  function animateChapter(')+
     between("  on(document,'visibilitychange',","  on(canvas,'webglcontextlost',")+
     between("  on(canvas,'keydown',",'  const ambient=')+
-    between('    function frame(now){','  }catch(error)'),state);
+    between('    let openingPoster=', '  }catch(error)'),state);
   function tick(elapsed=16){assert.ok(callbacks.size,'A frame is scheduled');now+=elapsed;const batch=[...callbacks];callbacks.clear();for(const [,fn] of batch)fn(now);}
   function settle(){for(let i=0;callbacks.size&&i<250;i++)tick();assert.equal(callbacks.size,0,'Paused, settled scene must leave no pending RAF');}
   return{state,camera,controls,document,canvas,callbacks,tick,settle,get renders(){return renders;}};

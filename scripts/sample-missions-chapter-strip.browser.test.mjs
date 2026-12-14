@@ -26,6 +26,10 @@ try{
   await root.locator('[data-mission-chapters] [data-mission-stage="5"]').click();
   await page.waitForFunction(()=>document.querySelector('[data-mission-chapters]').dataset.overflow==='start end');
   s=await strip(page);assert.equal(s.cue,'06 / 11');
+  assert.ok(await root.locator('[data-mission-chapters]').evaluate(strip=>{
+   const active=strip.querySelector('[aria-current=step]').getBoundingClientRect(),rail=strip.getBoundingClientRect();
+   return active.left>=rail.left+19&&active.right<=rail.right-19;
+  }),'selected chapter fits between both fades');
   await root.locator('[data-mission-action="next"]').click();
   assert.equal((await strip(page)).cue,'07 / 11','Next updates the cue');
   // The last chapter: only the start edge fades.

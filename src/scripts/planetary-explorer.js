@@ -27,6 +27,7 @@ function init() {
   const needsRenderer = observation => observation.view === 'orbit' || observation.view === 'minerals' || observation.view === 'shape' && observation.material !== 'orgueil';
   let observationTime = false;
   let pendingObservation=decodeObservation(location.hash),restoreVersion=0,syncingMaterial=false,lastHash=location.hash;
+  let pendingSource=Number.isFinite(history.state?.madsScrollY) ? "history" : "share";
   let renderVersion=0,rendering=false,restoring=false,shareVersion=0;
   const icons = { reset: RotateCcw, 'zoom-in': ZoomIn, 'zoom-out': ZoomOut, hand: Hand, play: Play, now: Clock3, share: Link };
   root.querySelectorAll('[data-icon]').forEach(host => host.replaceChildren(createElement(icons[host.dataset.icon], { 'aria-hidden': 'true', width: 20, height: 20 })));
@@ -257,7 +258,7 @@ function init() {
     try {window.dispatchEvent(new CustomEvent('mads:material-selected',{detail:{material:state.material,origin:'explorer'}}));}
     finally {syncingMaterial=false;}
   }
-  async function restoreObservation(saved) {
+  async function restoreObservation(saved, source) {
     clearShare();
     const ticket=++restoreVersion;
     restoring=true;shareUI();
@@ -267,13 +268,23 @@ function init() {
     observationTime = Object.hasOwn(saved,'day');
     if (saved.material && !saved.inspected) state.inspected=saved.material;
     if(timeline)state.day=Math.min(lastDay(),state.day);
-    const ready=await sync();
+    const loaded=sync();
+    // The plate is an intentional jump. Show the stage immediately, even on a
+    // cold load, and never pull a reader back when the mesh finishes loading.
+    if (source === 'plate') {
+      el('stage').focus({preventScroll:true});
+      root.querySelector('.planetary-visual').scrollIntoView({block:'center',behavior:'instant'});
+    }
+    const ready=await loaded;
     if(signal.aborted || ticket!==restoreVersion)return;
     if(ready && camera)viewer?.restoreCamera(camera);
     restoring=false;shareUI();
     timeUI();clockUI();notifyMaterial();
-    el('share-status').textContent='Saved observation restored';
-    root.querySelector('.planetary-visual').scrollIntoView({block:'center',behavior:'instant'});
+    // Back and Forward already own a reading position, even when it is zero.
+    if (source === 'share') {
+      el('share-status').textContent='Saved observation restored';
+      root.querySelector('.planetary-visual').scrollIntoView({block:'center',behavior:'instant'});
+    }
     return ready;
   }
   async function shareObservation() {
@@ -348,7 +359,7 @@ function init() {
       }, onFeature: feature => { interrupt();state.feature = feature; describe(); }, onError: failure });
       viewer.setTouch(root.querySelector('[data-action="interact"]').getAttribute('aria-pressed')==='true');
       let ready;
-      if(pendingObservation) {const saved=pendingObservation;pendingObservation=null;ready=await restoreObservation(saved);}
+      if(pendingObservation) {const saved=pendingObservation;pendingObservation=null;ready=await restoreObservation(saved,pendingSource);}
       else ready=await sync();
       syncFx();
       el('time-controls').disabled = false;
@@ -430,7 +441,7 @@ function init() {
     else if (event.key === 'Escape') { interrupt();touchMode(false); }
   }, { signal });
   window.addEventListener('mads:material-selected', e => { if (!pendingObservation && !syncingMaterial && e.detail?.origin !== 'explorer') {interrupt();selectMaterial(e.detail?.material, false);} }, { signal });
-  function restoreHash() {
+  function restoreHash(event) {
     if(lastHash===location.hash || !location.pathname.endsWith('/'+explorerPage))return;
     lastHash=location.hash;
     restoreVersion++;pendingObservation=null;restoring=false;clearShare();shareUI();
@@ -438,10 +449,28 @@ function init() {
     if(destination){location.replace(destination);return;}
     const saved=decodeObservation(location.hash);
     if(!saved)return;
-    if(viewer || !needsRenderer({...defaults,...saved}))restoreObservation(saved);else {pendingObservation=saved;start();}
+    pendingSource=Number.isFinite(event.state?.madsScrollY) ? 'history' : 'share';
+    if(viewer || !needsRenderer({...defaults,...saved}))restoreObservation(saved,pendingSource);else {pendingObservation=saved;start();}
   }
   window.addEventListener('hashchange',restoreHash,{signal});
   window.addEventListener('popstate',restoreHash,{signal});
+  // A reader can return to a plate and use it again after changing the view.
+  // Native hashchange alone misses that second activation of the same URL.
+  for (const link of document.querySelectorAll('.plate-pair a[href^="#observe="]')) {
+    link.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const saved = decodeObservation(link.hash);
+      if (saved?.view !== 'shape') return;
+      event.preventDefault();
+      if (location.hash !== link.hash) {
+        history.replaceState({...history.state, madsScrollY:scrollY}, '', location.href);
+        history.pushState({madsSoftNav:true}, '', link.href);
+      }
+      lastHash = location.hash;
+      interrupt();
+      restoreObservation(saved, 'plate');
+    }, { signal });
+  }
   // Explore (touch-action:none) ends once the stage is mostly scrolled away, so a later swipe on it scrolls the page.
   const intersection = new IntersectionObserver(entries => {
     visible = entries[0].isIntersecting;
@@ -456,7 +485,7 @@ function init() {
   theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   cleanup = () => { abort.abort(); cancelAnimationFrame(clockFrame); intersection.disconnect(); theme.disconnect(); viewer?.dispose(); delete root.dataset.initialized; };
   if(pendingObservation && !needsRenderer({...defaults,...pendingObservation})) {
-    const saved=pendingObservation;pendingObservation=null;restoreObservation(saved);
+    const saved=pendingObservation;pendingObservation=null;restoreObservation(saved,pendingSource);
   } else sync();
   syncFx();
   if(pendingObservation)start();

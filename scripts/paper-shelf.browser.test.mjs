@@ -131,8 +131,14 @@ try {
     assert.equal(await page.locator('[data-paper-filter="chronology"]').getAttribute('aria-pressed'), 'true');
     assert.equal(await page.locator('[data-paper-card]:visible').count(), shownBy('chronology'));
     assert.deepEqual(await page.locator('[data-paper-group]:visible').evaluateAll(nodes => nodes.map(node => node.dataset.paperGroup)), groupIds.filter(id => inGroup(id, 'chronology') > 0));
-    assert.equal(await page.locator('[data-paper-count]').innerText(), `${shownBy('chronology')} of ${shelved} papers`);
+    assert.equal(await page.locator('[data-paper-count]').innerText(), `Chronology · ${shownBy('chronology')} of ${shelved} papers`);
     assert.equal(await page.locator('[data-paper-count]').getAttribute('role'), 'status');
+    await page.locator('[data-paper-filter="methods"]').click();
+    assert.equal(await page.locator('[data-paper-count]').innerText(), `Methods · ${shownBy('methods')} of ${shelved} papers`);
+    await page.locator('.paper-back:visible').last().click();
+    assert.equal(new URL(page.url()).hash, '#paper-tools');
+    assert.equal(new URL(page.url()).searchParams.get('filter'), 'methods');
+    assert.equal(await page.locator('[data-paper-card]:visible').count(), shownBy('methods'));
     await page.locator('[data-paper-filter="dolomite"]').click();
     assert.deepEqual(await page.locator('[data-paper-group]:visible').evaluateAll(nodes => nodes.map(node => node.dataset.paperGroup)), groupIds.filter(id => inGroup(id, 'dolomite') > 0));
     assert.equal((await page.locator('[data-paper-group="ryugu-bennu"] [data-paper-group-count]').innerText()).trim(), `${inGroup('ryugu-bennu', 'dolomite')} of ${inGroup('ryugu-bennu')}`);

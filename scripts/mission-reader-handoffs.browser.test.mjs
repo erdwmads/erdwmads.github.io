@@ -40,6 +40,20 @@ test('overview selection reveals the model and returns keyboard focus to each se
     assert(await choice.evaluate(e=>e===document.activeElement && e.getBoundingClientRect().top>=0 && e.getBoundingClientRect().bottom<=innerHeight));
   }
 });
+test('the flight cue clears a wrapped gesture hint for all three launches',async t=>{
+  const page=await open(t,375,'space');
+  for(const m of missions){
+    await choose(page,m.id);
+    const root=page.locator('[data-sample-missions]');
+    assert.equal(await root.getAttribute('data-active-mission'),m.id);
+    assert.equal(await root.getAttribute('data-active-chapter'),'launch');
+    for(const active of [false,true]){
+      if(active)await root.locator('[data-mission-action=touch]').click();
+      const gap=await root.evaluate(node=>node.querySelector('[data-mission-hint]').getBoundingClientRect().top-node.querySelector('[data-mission-flight-cue]').getBoundingClientRect().bottom);
+      assert(gap>=7,m.id+' cue-to-hint gap '+gap);
+    }
+  }
+});
 test('close-up captions name each object on a single line outside both render areas',async t=>{
   const page=await open(t,320,'space');
   for(const width of [320,390]){

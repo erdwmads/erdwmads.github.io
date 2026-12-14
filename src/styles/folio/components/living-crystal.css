@@ -1,4 +1,4 @@
-/* @owner WP3 · @budget 2.5KB · @important 0 · The living crystal beside Current Focus on Home (LivingCrystal.astro) */
+/* @owner WP3 · @budget 3KB · @important 0 · The living crystal beside Current Focus on Home (LivingCrystal.astro) */
 /* An illustration with a museum caption beside it (2026-12-02): the drawing (a cleavage rhomb of dolomite in fine gold
    edges, src/scripts/living-crystal/crystal.js) at the foot of Current Focus's text column, its name in the gold label
    capitals and "Illustration · not a measurement" under it. No frame: the drawing stands on the sheet. */
@@ -72,4 +72,33 @@
   .living-crystal {
     grid-template-columns: 8.5rem minmax(0, 1fr);
   }
+}
+
+/* Repeat the signature's cut only in the caption and the research question.
+   Status circles and evidence squares keep their own grammar. */
+.living-crystal__name::before,
+.research-question > .kicker::before {
+  display: inline-block;
+  width: 6px;
+  height: 4.5px;
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  transform: rotate(-18deg);
+  background: linear-gradient(var(--obs-grain-hi) 50%, var(--obs-grain-lo) 0);
+  box-shadow: var(--obs-bead-glow);
+}
+
+.living-crystal__name::before {
+  content: "";
+  margin: 0 .65em .12em .1em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(html:not(.ambient-fx-disabled, .mads-power-low)) [data-crystal="assembling"] .living-crystal__name::before {
+    animation: crystal-punctuation var(--ed-dur-2) var(--ed-ease-out) 2.5s;
+  }
+}
+
+@keyframes crystal-punctuation {
+  50% { background: var(--obs-art-hot); }
 }

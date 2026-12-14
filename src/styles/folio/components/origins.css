@@ -263,3 +263,9 @@ canvas.study-dissolve { z-index: 1; pointer-events: none; }
   .chapters, .chapter-copy, .mineral-budget { border-top: 1px solid var(--obs-line); background: none; }
   .scene-hint { text-shadow: none; }
 }
+
+.legend .reaction-key {
+  color: var(--obs-text);
+  text-decoration: underline 1.5px var(--obs-accent);
+  text-underline-offset: .22em;
+}

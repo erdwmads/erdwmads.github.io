@@ -26,7 +26,7 @@ const { class: className } = Astro.props;
 <figure class:list={["plate", width !== "text" && `plate--${width}`, className]} data-ground={ground} data-model={model ? "" : undefined} id={id}>
   <div class:list={["plate__media", ground === "night" && "on-night"]}><slot /></div>
   <figcaption class="plate__caption">
-    <span class="plate__title"><span class="plate__label">{label}</span> {caption}</span>
+    <span class="plate__title"><span class="plate__label">{label}</span> <slot name="subject" />{caption}</span>
     <span class="plate__credit">{credit}</span>
     <EvidenceStatus kind={evidence}>{evidenceText}</EvidenceStatus>
   </figcaption>

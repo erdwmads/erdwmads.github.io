@@ -46,6 +46,17 @@ const posterViewers = {
     subject: "Origins study, chapter 01 (the protoplanetary disk) at progress 0."
   }
 };
+// Each preview is an example within the named chapter, not a live timeline readout.
+for (const [index, progress, label] of [[1, .51, "Concentration"], [2, .27, "Local melting"], [3, .38, "Fragment populations"]]) {
+  posterViewers["origins-" + (index+1)] = { ...posterViewers.origins,
+    page: "origins-study.html#stage=" + index + "&progress=" + progress,
+    subject: "Origins, " + label + ", illustrated at " + progress + " chapter progress." };
+}
+for (const mission of ["osiris-rex", "stardust"]) {
+  posterViewers["missions-" + mission] = { ...posterViewers.missions,
+    page: "ryugu-bennu.html#mission-view=1&mission=" + mission + "&chapter=launch&progress=0&context=detail",
+    subject: mission === "stardust" ? "Stardust, Delta II launch illustration." : "OSIRIS-REx, Atlas V launch illustration." };
+}
 const posterTiers = [
   { width: 1600, maxBytes: 140 * 1024, viewport: { width: 1440, height: 900 }, layout: "desktop, 1440 x 900" },
   { width: 640, maxBytes: 60 * 1024, viewport: { width: 390, height: 844 }, layout: "phone, 390 x 844" }

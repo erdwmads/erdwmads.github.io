@@ -71,6 +71,39 @@ try {
     await context.close();
   }
 
+  // The visible heading must be a real focus target even before paper-shelf.js has loaded.
+  {
+    const { context, page } = await open({width:1024,height:768},{reducedMotion:'reduce'});
+    await page.goto(base+'/research.html');
+    const methods=page.locator('.research-methods-reading a');
+    await methods.focus();
+    const done=softNav(page);await page.keyboard.press('Enter');await done;
+    await page.waitForSelector('[data-paper-filter="methods"][aria-pressed="true"]');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'paper-tools');
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'paper-search');
+    await context.close();
+  }
+  // Start from another page so the shell is listening before the shelf script.
+  {
+    const { context, page } = await open({width:1024,height:768},{reducedMotion:'reduce'});
+    await page.goto(base+'/research.html');
+    const done=softNav(page);await page.locator('.site-header a[href="paper-shelf.html"]').click();await done;
+    const last=page.locator('a.paper-back:visible').last();
+    await last.focus();
+    await page.waitForFunction(()=>scrollY>innerHeight*2 && history.state?.madsScrollY===scrollY);
+    const before=await page.evaluate(()=>scrollY);
+    await page.keyboard.press('Enter');
+    await page.waitForURL('**/paper-shelf.html#paper-tools');
+    await page.locator('#paper-search').fill('zzznothinginanyrecord');
+    await page.waitForSelector('[data-paper-empty]:visible');
+    await page.goBack();
+    await page.waitForFunction(()=>!document.querySelector('#paper-search').value);
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+    const after=await page.evaluate(()=>scrollY);
+    assert.ok(Math.abs(before-after)<=4,'Back restores full shelf before position '+before+' -> '+after);
+    await context.close();
+  }
   // 4. Paper Shelf: after a search, the header's Paper Shelf opens the whole shelf.
   {
     const { context, page } = await open();

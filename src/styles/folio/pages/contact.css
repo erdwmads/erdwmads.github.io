@@ -82,6 +82,11 @@
   font-size: var(--ed-caption);
 }
 
+.ui-page-contact [data-email-copied] {
+  color: var(--obs-accent);
+  background: var(--obs-head-line) 0 100% / 22px 2px no-repeat;
+}
+
 .ui-page-contact main .orcid-link {
   display: inline-flex;
   align-items: center;

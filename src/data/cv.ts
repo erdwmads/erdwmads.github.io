@@ -14,6 +14,7 @@ export interface CvDetail {
 export interface CvEntry {
   readonly date: string;
   readonly title: string;
+  readonly href?: string;
   readonly details: readonly CvDetail[];
 }
 
@@ -56,6 +57,7 @@ export const researchExperience: readonly CvEntry[] = [
   {
     date: "2026/04 – present",
     title: "Undergraduate graduation research",
+    href: "research.html#research-focus-title",
     details: [
       {
         text: "Ordered Dolomite in the Orgueil CI1 Chondrite: An Astromineralogical Study of Its Composition, Structure and Low-Temperature Formation during Parent-Body Aqueous Alteration"

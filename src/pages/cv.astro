@@ -53,7 +53,7 @@ const listSections = [
             <li class="cv-edu-card">
               <span class="ledger__key tabular">{entry.date}</span>
               <div class="cv-edu-body">
-                <h3>{entry.title}</h3>
+                <h3>{entry.href ? <a href={entry.href}>{entry.title}</a> : entry.title}</h3>
                 {entry.details.map((detail) => (
                   <p class:list={[{ muted: detail.muted }]}>
                     {detail.label && <Fragment><strong>{detail.label}:</strong> </Fragment>}

@@ -21,6 +21,7 @@ export const scripts = {
   },
   "public/assets/js/brand-mark.js": {
     queried: [
+      ".nav a",
       ".ambient-fx-disabled", ".brand-landing", ".brand-unwritten", ".brand-waiting", ".brand__comet-head", ".brand__glint",
       ".brand__grain", ".brand__ink", ".cosmic-arrival-active", ".home-opening", ".home-opening__sky", ".is-sweeping", ".mads-power-low",
       ".mobile-nav-open", ".site-header", ".site-header .brand", ".ui-page-home"
@@ -34,7 +35,8 @@ export const scripts = {
       "[data-email-actions]", "[data-email-address]", "[data-email-compose]", "[data-email-copy]",
       "[data-email-status]"
     ],
-    created: []
+    created: [
+      "[data-email-copied]"]
   },
   "public/assets/js/cv.js": {
     queried: [
@@ -72,11 +74,13 @@ export const scripts = {
   },
   "public/assets/js/legacy-navigation.js": {
     queried: [
+      ".scene-frame", ".origins-study", "[data-footer-home]",
       "#missions-title", ".home-opening__sky", ".mads-soft-nav-active", ".mission-stage-heading", ".nav a",
       ".site-header a[href], main a[href], .site-footer a[href]", "[data-footer-credits]", "[data-full-nav]",
       "[data-sample-missions]", "body script[data-page-script], body script[type=\"module\"][src]"
     ],
     created: [
+      ".return-from-imprint",
       ".backdrop-fade", ".backdrop-fade--plate", ".mads-soft-nav-active", "[data-backdrop-fade]"
     ]
   },
@@ -102,6 +106,7 @@ export const scripts = {
       ".ambient-fx-disabled, .mads-power-low, .mads-page-hidden, .cosmic-arrival-active, .mission-lightbox-open, .obs-presenting"
     ],
     created: [
+      "[data-photo-viewed]",
       "#obs-fx-panel", ".backdrop-ready", ".is-route-active", ".mission-lightbox-open",
       ".obs-fullscreen-status", ".obs-fx-dock", ".obs-fx-panel", ".obs-fx-settings", ".obs-image-status",
       ".obs-nav-beam", ".obs-nav-ready", ".obs-photo-flight", ".obs-present-close", ".obs-present-fullscreen",
@@ -168,6 +173,7 @@ export const scripts = {
   },
   "src/scripts/image-inspector.js": {
     queried: [
+      "[data-inspector-centre]",
       "[data-image-inspector]", "[data-initialized]", "[data-inspector-controls]", "[data-inspector-hint]",
       "[data-inspector-image]", "[data-inspector-output]", "[data-inspector-region]", "[data-inspector-stage]",
       "[data-inspector-status]", "[data-inspector-touch]", "[data-inspector-zoom]", "[data-moving]"
@@ -220,7 +226,8 @@ export const scripts = {
   },
   "src/scripts/origins-study/chapter-reader.js": {
     queried: [
-      "#fragment-guide", "#legend", "#material-note", "#mineral-budget", "#moment", "#reaction-sequence",
+      "[data-scene-poster]", "#play", "#progress", "#progress-value",
+      "#fragment-guide", "#legend", "#material-note", "#mineral-budget", "#moment",
       "#scene-counter", "#section-locator", ".observatory button:not(#retry-scene),.observatory input", "[data-stage]"
     ],
     created: []
@@ -243,6 +250,7 @@ export const scripts = {
       "[data-render-state]", "[data-scene-poster]"
     ],
     created: [
+      ".reaction-key",
       ".study-dissolve", "[data-exploring]", "[data-in-view]", "[data-lucide]", "[data-ready]",
       "[data-render-state]", "[data-scene-poster]"
     ]
@@ -258,6 +266,7 @@ export const scripts = {
   },
   "src/scripts/planetary-explorer.js": {
     queried: [
+      ".plate-pair",
       "#planetary-panel", ".ambient-fx-disabled", ".planetary-interaction-bar", ".planetary-interaction-bar>span",
       ".planetary-measure", ".planetary-sharing", ".planetary-toolbar", ".planetary-visual",
       "[data-action=\"interact\"]", "[data-action=\"now\"]", "[data-action=\"play\"]", "[data-action]",
@@ -313,7 +322,7 @@ export const scripts = {
   },
   "src/scripts/sample-missions/viewer.js": {
     queried: [
-      "[data-mission-aerogel]",
+      "[data-scene-poster]", "[data-mission-aerogel]",
       "[data-mission-flight-cue]", "[data-mission-inset-target]", "[data-mission-inset]",
       "[data-mission-inset],[data-mission-inset-target],[data-mission-scale],[data-mission-flight-cue],[data-mission-solar-context],[data-mission-site-map],[data-mission-legend]",
       "[data-mission-labels]", "[data-mission-legend]", "[data-mission-scale]"
@@ -366,7 +375,8 @@ export const builtSelectors = [
   {
     file: "src/scripts/origins-study/chapter-reader.js",
     prefix: "#",
-    names: ["description", "environment", "eyebrow", "growth-sequence", "inheritance-sequence", "scale", "title"]
+    names: ["description", "environment", "eyebrow", "scale", "title"],
+    composed: ["growth-sequence", "growth-strip", "inheritance-sequence", "inheritance-strip", "reaction-sequence", "reaction-strip"]
   },
   {
     file: "src/scripts/origins-study/main.js",

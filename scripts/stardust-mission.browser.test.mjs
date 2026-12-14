@@ -90,9 +90,17 @@ try {
     assert(Math.abs(ca.proximity.rangeKm-236.49)<.02);
     assert(Math.abs(ca.proximity.diameterKm-5.355)<.01);
     assert.equal(ca.proximity.spanKm,.0048);
+    const caption=root.locator('[data-mission-scene]');
+    for(const t of [.22,.5,.88]){
+      await page.evaluate(t=>sampleMissions.setProgress(t),t);
+      assert.equal((await caption.textContent()).split('Close-ups enlarged separately').length,2,'one inset note across updates');
+    }
     await root.locator('[data-mission-action="asteroid"]').click();
     assert.equal(await page.evaluate(()=>sampleMissions.state.focus),'asteroid');
-    assert.match(await root.innerText(),/Ellipsoid estimate/i);
+    assert.match(await caption.innerText(),/Ellipsoid estimate/i);
+    assert.doesNotMatch(await caption.innerText(),/Close-ups enlarged separately/);
+    await root.locator('[data-mission-action="both"]').click();
+    assert.equal((await caption.textContent()).split('Close-ups enlarged separately').length,2);
     assert.equal((await chapter(4,1)).mechanism,'Vault sealed');
     assert.equal(await section.isVisible(),false);
     const release=await chapter(5,0),divert=await chapter(5,1);

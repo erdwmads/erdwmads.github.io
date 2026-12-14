@@ -1,10 +1,6 @@
 /* @owner WP5 · @budget 18KB · @important 0 · Paper Shelf, scoped under .ui-page-paper-shelf */
-/* Version 1's Paper Shelf (2f20d7e, paper-shelf.css over style.css; owner, 2026-11-25) in the lab site's language
-   (2026-11-26): the note under the lead, the search as an underline field and the filters as words over their beams
-   under a fading line, topic groups under a head hairline with the count at the right, and each paper on one grid:
-   year | text | Copy reference (a text control). Version 3's content stays (the contents line, "My reading", the
-   Keywords line), and so does its light on the new forms: the pressed filter's warm pool and brass beam and the search
-   field's brass foot (E056), the pointer edge light on the beams (E021), the record glow under the pointer (E105). */
+/* Paper Shelf (2f20d7e). Keep the filter and search beams (E056), edge light (E021)
+   and record glow (E105). Each group rule carries its count and a return to the filters. */
 .ui-page-paper-shelf .masthead__meta {
   color: var(--obs-muted);
   font-size: var(--ed-caption);
@@ -260,17 +256,36 @@
   gap: 0 var(--ed-space-4);
   padding-block-end: var(--ed-space-3);
   background: var(--obs-head-line) 0 100% / 100% 1px no-repeat;
+  font-family: var(--type-heading);
+  text-shadow: var(--obs-subheading-glow);
   font-size: 1.625rem;
   font-weight: 400;
   line-height: 1.3;
 }
 
+.ui-page-paper-shelf .paper-group-title > h2 {
+  margin: 0;
+  font: inherit;
+}
+
 .ui-page-paper-shelf .paper-group-count {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--ed-space-4);
   color: var(--obs-muted);
   font-family: var(--type-sans);
   font-size: var(--ed-caption);
   font-weight: 500;
   letter-spacing: .02em;
+}
+
+.ui-page-paper-shelf .paper-back:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: -10px;
+  white-space: nowrap;
 }
 
 /* A paper: year | text (820 px) | Copy reference, on one grid; the body and tools wrappers dissolve into it, so the

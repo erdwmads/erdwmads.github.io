@@ -43,6 +43,7 @@ const label = kikuchi
             {kikuchi.zones.map((zone) => (
               <circle class="method-figure__point" data-illus-reach={zone.reach} cx={zone.cx} cy={zone.cy} r={zone.r} stroke="none" />
             ))}
+            <circle class="method-figure__detail" cx={kikuchi.zones[0].cx} cy={kikuchi.zones[0].cy} r="5" />
           </g>
         </g>
         <circle cx="60" cy="60" r={kikuchi.radius} stroke="currentColor" opacity=".28" />
@@ -69,6 +70,7 @@ const label = kikuchi
             <g data-illus-at={group.at}>
               <g fill={`url(#${id}-halo)`}>{group.spots.map((spot) => <circle cx={spot.cx} cy={spot.cy} r={spot.halo} />)}</g>
               <g class="method-figure__spot" stroke="currentColor">{group.spots.map((spot) => <circle cx={spot.cx} cy={spot.cy} r={spot.r} opacity={spot.o} />)}</g>
+              {group === lattice.strong[0] && <circle class="method-figure__detail" stroke="currentColor" cx={group.spots[0].cx} cy={group.spots[0].cy} r="5" />}
             </g>
           ))}
         </g>

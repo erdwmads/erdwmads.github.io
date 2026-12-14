@@ -101,7 +101,7 @@ export const contract = [
   },
   {
     name: "the chapter strip fades the edge that has more chapters",
-    has: [rule(".mission-chapters[data-overflow~=end]", "mask-image"), rule(".mission-chapters[data-overflow~=start]", "mask-image"), rule(".mission-chapters", "scroll-padding-inline: 48px")]
+    has: [rule(".mission-chapters[data-overflow~=end]", "mask-image"), rule(".mission-chapters[data-overflow~=start]", "mask-image"), rule(".mission-chapters", "--rail-edge: 20px", "scroll-padding-inline: var(--rail-edge)")]
   },
   {
     name: "the mission notebook breakpoint is the one the loader uses",
@@ -173,13 +173,13 @@ export const contract = [
     lacks: [rule(".sources-dialog", "display")]
   },
   {
-    name: "scene posters cover the stage under its readouts, take no input and fade out when the scene is ready",
+    name: "scene posters cover the stage under its readouts, take no input and fade only after the first painted frame",
     has: [
       rule(".scene-poster", "position: absolute", "inset: 0", "z-index: 0", "pointer-events: none", "transition: opacity 240ms ease-out", "--motion-fade: 120ms"),
       rule(".scene-poster > img", "width: 100%", "height: 100%", "object-fit: cover"),
-      rule(":where([data-ready=\"true\"], [data-render-state=\"ready\"]) .scene-poster", "opacity: 0"),
       rule(".scene-poster[data-scene-poster=\"done\"]", "opacity: 0")
-    ]
+    ],
+    lacks: [rule(":where([data-ready=\"true\"], [data-render-state=\"ready\"]) .scene-poster", "opacity")]
   },
   // The second effects pass (owner, 2026-11-18: "all of my previous effects"): the workspaces' light at 2f20d7e.
   {

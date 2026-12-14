@@ -1,10 +1,6 @@
 /* @owner WP5 · @budget 11.5KB · @important 0 · Photography wall and contact sheet, scoped under .ui-page-photography */
-/* Version 1's Photography (2f20d7e; owner, 2026-11-25) in the lab site's language (2026-11-26): the wall in a section
-   under a fading line, the layout switch as two words over their beams beside the Present button, the photographs as
-   mounted prints 16 px apart (2 px corners, the contact shade and the long soft drop), never drawn wider than their
-   files at 1x (the wall stays within 72rem, so no justified row grows past the 270 px of the thumbnails), and the
-   camera as a two-column section (components/frames.css). Version 3's light stays on the new forms: the chosen layout's
-   brass beam (E048), the steel outline and glow on a tile (E047), the text controls' lit beam and glow. */
+/* Photography (2f20d7e). A 72rem wall keeps justified rows at thumbnail scale.
+   Retain the layout beam (E048), tile outline and glow (E047) and control beams. */
 .ui-page-photography .masthead {
   margin-block-end: 0;
   padding-block-end: 0;
@@ -216,6 +212,25 @@
 
 .ui-page-photography .photo-index-label {
   display: none;
+}
+
+/* One short registration mark below the last decoded plate, clear of the hover outline. */
+.ui-page-photography .photo-tile[data-photo-viewed] {
+  position: relative;
+  overflow: visible;
+}
+
+.ui-page-photography .photo-tile[data-photo-viewed] img {
+  border-radius: var(--radius-record);
+}
+
+.ui-page-photography [data-photo-viewed]::after {
+  content: "";
+  position: absolute;
+  inset: auto auto -7px 0;
+  width: 22px;
+  border-bottom: 2px solid var(--obs-accent);
+  pointer-events: none;
 }
 
 /* A photograph that would not load, asked for twice (photo-layout.js, 2026-11-29): no broken-image icon; the print keeps

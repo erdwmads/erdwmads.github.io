@@ -6,5 +6,21 @@ if(!/^[^\s@[\]]+@[^\s@[\]]+\.[^\s@[\]]+$/.test(email))return;
 const status=document.querySelector('[data-email-status]');
 document.querySelector('[data-email-compose]').href='mailto:'+email;
 const actions=document.querySelector('[data-email-actions]');if(actions)actions.hidden=false;
-document.querySelector('[data-email-copy]').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(email);status.textContent='Email address copied.';}catch{address.textContent=email;const range=document.createRange();range.selectNodeContents(address);const selection=getSelection();selection.removeAllRanges();selection.addRange(range);status.textContent='Address selected. Copy it with your browser or keyboard.';}});
+document.querySelector('[data-email-copy]').addEventListener('click',async()=>{
+  status.removeAttribute('data-email-copied');
+  try{
+    await navigator.clipboard.writeText(email);
+    status.textContent='Email address copied.';
+    status.setAttribute('data-email-copied','');
+  }catch{
+    if(!address.isConnected)return;
+    address.textContent=email;
+    const range=document.createRange();
+    range.selectNodeContents(address);
+    const selection=getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    status.textContent='Address selected. Copy it with your browser or keyboard.';
+  }
+});
 })();

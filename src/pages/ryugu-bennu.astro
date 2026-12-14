@@ -26,10 +26,12 @@ const rows: [string, "canShow" | "cannotShow"][] = [["What it can show", "canSho
       Hayabusa2 and OSIRIS-REx collected grains from the surfaces of Ryugu and Bennu. Comet Wild 2 shed dust into the cloud around its nucleus, so Stardust could catch grains in flight. The asteroid samples help me compare the mineral record of water in <a href="research.html#research-focus-title">Orgueil</a>.
     </Masthead>
     <div class="plate-pair in-notes">
-      <Plate label="Plate I" caption={"Asteroid (162173) Ryugu · Hayabusa2 ONC-T, 26 June 2018"} credit="Image: JAXA, University of Tokyo and collaborators" evidence="literature" evidenceText="Published JAXA mission image." ground="night">
+      <Plate label="Plate I" caption={"Hayabusa2 ONC-T, 26 June 2018"} credit="Image: JAXA, University of Tokyo and collaborators" evidence="literature" evidenceText="Published JAXA mission image." ground="night">
+        <Fragment slot="subject">Asteroid (162173) <a href="#observe=1&view=shape&material=ryugu" aria-label="Ryugu · explore the 3D shape">Ryugu</a> · </Fragment>
         <img src="/assets/img/research-scale/ryugu-jaxa.jpg" width="512" height="512" fetchpriority="high" decoding="async" alt="Asteroid Ryugu seen by Hayabusa2: a dark, top-shaped body with a ridge around its equator." />
       </Plate>
-      <Plate label="Plate II" caption={"Asteroid (101955) Bennu · OSIRIS-REx PolyCam mosaic, 2 December 2018"} credit="Image: NASA/Goddard/University of Arizona" evidence="literature" evidenceText="Published NASA mission image." ground="night">
+      <Plate label="Plate II" caption={"OSIRIS-REx PolyCam mosaic, 2 December 2018"} credit="Image: NASA/Goddard/University of Arizona" evidence="literature" evidenceText="Published NASA mission image." ground="night">
+        <Fragment slot="subject">Asteroid (101955) <a href="#observe=1&view=shape&material=bennu" aria-label="Bennu · explore the 3D shape">Bennu</a> · </Fragment>
         <img src="/assets/img/research-scale/bennu-whole.webp" width="1024" height="968" decoding="async" alt="Asteroid Bennu in a mosaic of OSIRIS-REx PolyCam images: a top-shaped body with an equatorial bulge and a boulder-strewn surface." />
       </Plate>
     </div>
@@ -66,6 +68,7 @@ const rows: [string, "canShow" | "cannotShow"][] = [["What it can show", "canSho
         </tbody>
       </table>
       </div>
+      <p class="comparison-model"><a href="origins-study.html#stage=2&progress=0.27">Water and rock in Ryugu’s parent body →</a> <span>Illustrative model</span></p>
     </Section>
   </div>
 </SiteShell>

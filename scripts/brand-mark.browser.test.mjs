@@ -148,7 +148,7 @@ try {
       const cdp = await ctx.newCDPSession(page);
       const { nodes } = await cdp.send('Accessibility.getFullAXTree');
       const names = nodes.filter((node) => node.role?.value === 'link' && /Mads/.test(node.name?.value || '')).map((node) => node.name.value.replace(/\s+/g, ' ').trim());
-      assert.deepEqual(names.map((name) => name.replace(' , home', ', home')), [width > 760 ? 'I. Mads Lieu Astromineralogy · Planetology · Meteoritics, home' : 'I. Mads Lieu, home'], `${where}: the brand is named by the drawn name, full stop included, and the visible tagline: ${names}`);
+      assert.deepEqual(names.map((name) => name.replace(' , home', ', home')), [width > 760 ? 'I. Mads Lieu Astromineralogy · Planetology · Meteoritics, home' : 'I. Mads Lieu, home', '© 2026 I. Mads Lieu · Home'], `${where}: the signature and footer link home with distinct names: ${names}`);
       assert.equal(rest.before.opacity, '1', `${where}: the grain rests on its place`);
       assert.match(rest.before.clip, /polygon\(50% 0(px|%)?, 100% 50%, 50% 100%, 0(px|%)? 50%\)/, `${where}: the grain is a rhomb`);
       assert.ok(Math.abs(rest.before.width / rest.before.height - 4 / 3) < .06, `${where}: 4 : 3 across its diagonals, a rhomb rather than a dash (${rest.before.width} x ${rest.before.height})`);

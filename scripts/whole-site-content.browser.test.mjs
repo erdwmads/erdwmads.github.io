@@ -16,7 +16,15 @@ assert.equal(await page.locator('[data-paper-card] .paper-title a[href^="https:/
 for(let i=0;i<3&&!/\/index\.html(?:#.*)?$/.test(page.url());i++){await page.goBack();await page.waitForTimeout(400);} // the whole shelf and the filtered one are entries of their own
 await page.waitForURL(/\/index\.html(?:#.*)?$/);await page.waitForFunction(y=>Math.abs(scrollY-y)<5,returnY);assert(await page.evaluate(()=>window.sharedDocument===document));
 await page.locator('.nav a[href="cv.html"]').click();await page.waitForURL('**/cv.html');assert.match(await page.locator('.cv-edu-card').first().innerText(),/2025/);
-await page.locator('.nav a[href="contact.html"]').click();await page.waitForURL('**/contact.html');await page.waitForFunction(()=>document.activeElement?.tagName==='H1');await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>window.copied=text}}));await page.locator('[data-email-copy]').click();assert.equal(await page.evaluate(()=>window.copied),['madslieu','gmail.com'].join('@'));await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw Error('denied');}}}));await page.locator('[data-email-copy]').click();assert.match(await page.locator('[data-email-status]').innerText(),/selected/);
+assert.equal(await page.locator('.cv-edu-body h3 a').getAttribute('href'),'research.html#research-focus-title');
+assert.equal(await page.locator('[data-footer-home]').getAttribute('href'),'index.html');
+await page.locator('.nav a[href="contact.html"]').click();await page.waitForURL('**/contact.html');await page.waitForFunction(()=>document.activeElement?.tagName==='H1');
+await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>window.copied=text}}));
+await page.locator('[data-email-copy]').click();assert.equal(await page.evaluate(()=>window.copied),['madslieu','gmail.com'].join('@'));
+assert.equal(await page.locator('[data-email-copied]').innerText(),'Email address copied.');
+await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw Error('denied');}}}));
+await page.locator('[data-email-copy]').click();assert.match(await page.locator('[data-email-status]').innerText(),/selected/);
+assert.equal(await page.locator('[data-email-copied]').count(),0);
 await page.locator('.nav a[href="photography.html"]').click();await page.waitForURL('**/photography.html');assert.equal(await page.locator('.photo-tile').count(),21);assert((await page.locator('.photo-tile img').evaluateAll(es=>es.map(e=>e.alt))).every(alt=>alt.length>25&&!/^Photograph \d+$/.test(alt)));
 assert.deepEqual(errors,[]);console.log('PASS full-site navigation, focus, Back position, source links, empty/reset search, recent CV, email copy/fallback and 21 photo descriptions');
 }finally{await browser.close();}

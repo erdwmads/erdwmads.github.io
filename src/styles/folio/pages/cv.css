@@ -1,10 +1,6 @@
 /* @owner WP5 · @budget 7.5KB · @important 0 · CV, scoped under .ui-page-cv, including the CV print rules */
-/* Version 1's CV (2f20d7e; owner, 2026-11-25) in the lab site's language (2026-11-26): the intro beside the portrait,
-   now a mounted print (the name and ORCID iD, "Cite as" in the small muted line, the lead, the print button as a text
-   control), then two-column sections (components/frames.css, the heading as the one label with its bead) holding
-   version 1's entries, date beside title, on hairline rows, and bulleted lists. Version 3's light stays on the new
-   forms: the portrait's shadow as the print's (E050), the frosted dates as frosted pools (E051), the record glow on
-   a row's rule (E105). */
+/* CV (2f20d7e). Mounted portrait (E050) with identity and print controls,
+   two-column entries with frosted dates (E051) and lit rules (E105). */
 .ui-page-cv .masthead {
   margin-block-end: 0;
   padding-block-end: 0;
@@ -232,6 +228,11 @@
 }
 
 @media print {
+  .ui-page-cv .cv-edu-body a {
+    color: inherit;
+    text-decoration: none;
+  }
+
   .ui-page-cv main {
     page: cv;
   }

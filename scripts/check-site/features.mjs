@@ -20,7 +20,7 @@ export default async function checkFeatures({ fail, readDistPage }) {
   }
   // Every 3D stage carries its scene poster (spec §7.2 WP4 phase B): the phone capture by media, the desktop capture as
   // the image, lazy below the fold and eager for the Origins hero.
-  const poster = (name, loading) => new RegExp(`<picture class="scene-poster" data-scene-poster><source media="\\(max-width: 760px\\)" srcset="/assets/img/posters/${name}-640\\.webp"[^>]*><img src="/assets/img/posters/${name}-1600\\.webp"[^>]*alt=""[^>]*loading="${loading}"`);
+  const poster = (name, loading) => new RegExp(`<picture class="scene-poster" data-scene-poster>${name === "planetary" ? "" : '<source media="[(]scripting: enabled[)]" srcset="data:image/gif;base64,[^"]+">'}<source media="\\(max-width: 760px\\)" srcset="/assets/img/posters/${name}-640\\.webp"[^>]*><img src="/assets/img/posters/${name}-1600\\.webp"[^>]*alt=""[^>]*loading="${loading}"`);
   for (const [page, html, stage, name, loading] of [
     ["ryugu-bennu.html", comparisonPage, /<div class="mission-viewport" data-mission-viewport[^>]*>\s*<picture class="scene-poster"/, "missions", "lazy"],
     ["ryugu-bennu.html", comparisonPage, /data-stage[^>]*aria-describedby="planetary-stage-hint">\s*<picture class="scene-poster"/, "planetary", "lazy"],

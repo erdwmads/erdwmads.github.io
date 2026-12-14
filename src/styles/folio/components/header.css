@@ -649,3 +649,9 @@ html[data-home-opening="in"] .ui-page-home .site-header::after {
     border-bottom: 3px double Highlight;
   }
 }
+
+@media (max-width: 760px) and (forced-colors: none) {
+  :where(html.mobile-nav-open, html.mobile-nav-closing) .site-header {
+    box-shadow: 0 1px 18px var(--obs-glow), inset 0 -1px var(--obs-header-line), 0 20px 23px -6px var(--obs-header-surface);
+  }
+}

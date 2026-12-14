@@ -5,7 +5,7 @@ import EvidenceStatus from './EvidenceStatus.astro';
 import ScenePoster from './ScenePoster.astro';
 const first=missions.hayabusa2,stage=first.stages[0];
 ---
-<section class="sample-missions folio" data-sample-missions aria-labelledby="missions-title">
+<section class="sample-missions folio" data-sample-missions data-active-mission={first.id} data-active-chapter={stage.id} aria-labelledby="missions-title">
   <p class="kicker"><span class="folio-section__number tabular">01</span> Sample-return missions</p>
   <h2 id="missions-title">How the samples were collected</h2>
   <EvidenceStatus kind="model">These reconstructions use published mission records. Navigation data give the flight paths near Earth and the target bodies. The launch and surface sampling scenes illustrate the sequence of events.</EvidenceStatus>
@@ -41,11 +41,10 @@ const first=missions.hayabusa2,stage=first.stages[0];
     <div class="mission-body mission-workspace">
       <div class="mission-visual">
         <div class="mission-scene on-night">
-          <div class="mission-scene-bar"><span data-mission-scene>Launch sequence</span><span>3D mission study</span></div>
+          <div class="mission-scene-bar"><span data-mission-scene>Mission preview · {first.title}</span><span>3D mission study</span></div>
           <div class="mission-viewport" data-mission-viewport tabindex="0" role="group" aria-label="Interactive mission model. Arrow keys rotate; Space plays or pauses; Escape stops playback.">
             <ScenePoster name="missions" />
             <aside class="mission-site-map" data-mission-site-map hidden aria-label="Second touchdown location relative to the artificial crater"><svg viewBox="0 0 190 155" role="img" aria-label="C01-Cb sampling site about 22 metres north of SCI crater"><path d="M25 42V15m-5 8 5-8 5 8" fill="none" stroke="#cbc6bd"/><text x="21" y="10">N</text><circle cx="88" cy="40" r="8" fill="#ddcaa2"/><circle cx="88" cy="111" r="26" fill="#2d3547" stroke="#cbc6bd"/><path d="M126 40V111m-4-71h8m-8 71h8" stroke="#ddcaa2"/><text x="134" y="79">~22 m</text><text x="40" y="27">C01-Cb</text><text x="67" y="115">SCI</text></svg><span>Sample the ejecta north of the crater</span></aside>
-            <aside class="mission-flight-cue" data-mission-flight-cue aria-label="Current motion"><strong data-mission-cue-title></strong><span data-mission-cue-detail></span></aside>
             <aside class="mission-solar-context" data-mission-solar-context hidden aria-label="Location of this Earth encounter in the Solar System">
               <span>Solar context · same encounter</span>
               <svg viewBox="0 0 220 170" role="img" aria-label="Sun, Earth orbit and target orbit at the encounter">
@@ -63,7 +62,10 @@ const first=missions.hayabusa2,stage=first.stages[0];
             <div class="mission-legend" data-mission-legend hidden><span>● Position marker</span><span>— Travelled</span><span>··· Ahead</span></div>
             <div class="mission-scale" data-mission-scale hidden><i></i><span></span></div>
             <div class="mission-loading" data-mission-loading><span>Preparing the mission model…</span><noscript>The 3D model needs JavaScript. The mission overview and sources below remain readable.</noscript><button type="button" class="button secondary" data-mission-action="retry" hidden>Retry 3D view</button></div>
-            <span class="mission-view-hint" data-mission-hint>Drag to orbit · Ctrl/⌘ + scroll to zoom · inspection pauses playback</span>
+            <div class="mission-guidance">
+              <aside class="mission-flight-cue" data-mission-flight-cue aria-label="Current motion"><strong data-mission-cue-title></strong><span data-mission-cue-detail></span></aside>
+              <span class="mission-view-hint" data-mission-hint>Drag to orbit · Ctrl/⌘ + scroll to zoom · inspection pauses playback</span>
+            </div>
           </div>
           <div class="mission-camera-tools">
             <p data-mission-status role="status">Ready to explore</p><span class="mission-sr-only" data-mission-announcement role="status"></span>

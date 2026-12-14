@@ -6,7 +6,7 @@
 // legacy-navigation.js). Slimmed on 2026-12-08: the long-term question (Home's opening says it) and the edition, type
 // and build notes left. Rendered by SiteShell.astro after main. Styles: src/styles/folio/components/footer.css.
 import { colophon } from "../data/colophon";
-import { footerItems, orcid } from "../data/site";
+import { brand, footerItems, orcid } from "../data/site";
 import { revisionDate } from "../lib/revision";
 import { rooted } from "../lib/rooted";
 
@@ -28,7 +28,7 @@ const items = credits.imagery.items.filter((item) => (item.pages as readonly str
 <footer class="site-footer">
   <div class="footer-inner page">
     <div class="footer-meta">
-      <span class="footer-identity">{identity} <a class="orcid-link orcid-link--compact" href={orcid.url} target="_blank" rel="me noopener noreferrer"><img src={rooted(orcid.icon, root)} width="16" height="16" alt="ORCID iD"><span>{orcid.id}</span><span class="orcid-new-tab"> (opens in a new tab)</span></a></span>
+      <span class="footer-identity"><a data-footer-home href={rooted(brand.homeHref, root)} aria-label={`${identity} · Home`}>{identity}</a> <a class="orcid-link orcid-link--compact" href={orcid.url} target="_blank" rel="me noopener noreferrer"><img src={rooted(orcid.icon, root)} width="16" height="16" alt="ORCID iD"><span>{orcid.id}</span><span class="orcid-new-tab"> (opens in a new tab)</span></a></span>
       {/* Phones only: the fixed Replay button would cover the reading column there. entry.js shows it when a replay is available. */}
       <button class="footer-replay" type="button" data-arrival-replay hidden>Replay entrance</button>
       <a class="footer-top" href="#main-content">Back to top ↑</a>

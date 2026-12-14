@@ -1,4 +1,4 @@
-/* @owner WP3 · @budget 26KB · @important 0 · The Home opening: the comet plate, the name and its lines, the sheet rising over it, its motion; the phone poster */
+/* @owner WP3 · @budget 26.5KB · @important 0 · The Home opening: the comet plate, the name and its lines, the sheet rising over it, its motion; the phone poster */
 /* The owner's choice of 2026-11-28 (direction A, "Comet opening", with direction B's imprint): one plate, two
    printings. Space shows Comet McNaught (S. Deiries/ESO, CC BY 4.0) as a night print on the night ground, feathered on
    its left so the name stands on the ground, never on the picture; Light shows the same plate as a sepia ink impression
@@ -748,4 +748,14 @@ html.cosmic-arrival-active .ui-page-home .home-opening__sky::before {
     position: static;
     grid-row: 3;
   }
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :where(html:not(.ambient-fx-disabled, .mads-power-low)) .return-from-imprint .home-opening h1::after {
+    animation: open-rule 1.3s cubic-bezier(.6, 0, .2, 1) .6s both, imprint-return var(--ed-dur-2) var(--ed-ease-out) 1.6s;
+  }
+}
+
+@keyframes imprint-return {
+  50% { box-shadow: 0 0 8px var(--obs-accent); }
 }

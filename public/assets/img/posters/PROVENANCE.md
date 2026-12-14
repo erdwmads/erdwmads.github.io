@@ -47,3 +47,73 @@ after a change to a scene's first frame or its stage size.
 - Captured from: `origins-study.html`, phone, 390 x 844 layout, the canvas alone (labels, readouts and frame hidden).
 - Dimensions: 640 x 805; 6424 bytes (limit 61440).
 - SHA-256: ae1ca1dd48c9807f5a31f23a634640dd5ffcc027ad55750c8d91e0567dca8525
+
+## origins-2-1600.webp
+
+- Subject: Origins, Concentration, illustrated at 0.51 chapter progress.
+- Captured from: `origins-study.html#stage=1&progress=0.51`, desktop, 1440 x 900 layout, the canvas alone (labels, readouts and frame hidden).
+- Dimensions: 1600 x 899; 65292 bytes (limit 143360).
+- SHA-256: 753eefe64993fec5e581468b1c9c71c2e1f22c072c16433dde2ac7c699c1ea68
+
+## origins-2-640.webp
+
+- Subject: Origins, Concentration, illustrated at 0.51 chapter progress.
+- Captured from: `origins-study.html#stage=1&progress=0.51`, phone, 390 x 844 layout, the canvas alone (labels, readouts and frame hidden).
+- Dimensions: 640 x 804; 24942 bytes (limit 61440).
+- SHA-256: a8696c1f5a440e454a2bc74b2330c5bcecf4078a8b9500743f7f6f7a45cc5e07
+
+## origins-3-1600.webp
+
+- Subject: Origins, Local melting, illustrated at 0.27 chapter progress.
+- Captured from: `origins-study.html#stage=2&progress=0.27`, desktop, 1440 x 900 layout, the canvas alone (labels, readouts and frame hidden).
+- Dimensions: 1600 x 899; 31820 bytes (limit 143360).
+- SHA-256: ad86cc6cc90d1286c73473b545893d74c766e31bc515dc7305c20af6717f15f2
+
+## origins-3-640.webp
+
+- Subject: Origins, Local melting, illustrated at 0.27 chapter progress.
+- Captured from: `origins-study.html#stage=2&progress=0.27`, phone, 390 x 844 layout, the canvas alone (labels, readouts and frame hidden).
+- Dimensions: 640 x 804; 13580 bytes (limit 61440).
+- SHA-256: d0722e4cd3ca645b671e2803ddbe9873fbbcce5701c175d32633f54e98098ead
+
+## origins-4-1600.webp
+
+- Subject: Origins, Fragment populations, illustrated at 0.38 chapter progress.
+- Captured from: `origins-study.html#stage=3&progress=0.38`, desktop, 1440 x 900 layout, the canvas alone (labels, readouts and frame hidden).
+- Dimensions: 1600 x 899; 89338 bytes (limit 143360).
+- SHA-256: a29b3a2b23eecd362af30d58bfd4964d81c4edd96b4f6922113c1f4249881142
+
+## origins-4-640.webp
+
+- Subject: Origins, Fragment populations, illustrated at 0.38 chapter progress.
+- Captured from: `origins-study.html#stage=3&progress=0.38`, phone, 390 x 844 layout, the canvas alone (labels, readouts and frame hidden).
+- Dimensions: 640 x 804; 32600 bytes (limit 61440).
+- SHA-256: a5221663aa76bac66bf281031806f21b6702988156bc26782fedf238b2114aaf
+
+## missions-osiris-rex-1600.webp
+
+- Subject: OSIRIS-REx, Atlas V launch illustration.
+- Captured from: `ryugu-bennu.html#mission-view=1&mission=osiris-rex&chapter=launch&progress=0&context=detail`, desktop, 1440 x 900 layout, the canvas alone (labels, readouts and frame hidden).
+- Dimensions: 1600 x 1082; 42670 bytes (limit 143360).
+- SHA-256: 1203bd51c506e622f1b7750732b48d699af94021d99d4a3caaff0c7e7eb75b1f
+
+## missions-osiris-rex-640.webp
+
+- Subject: OSIRIS-REx, Atlas V launch illustration.
+- Captured from: `ryugu-bennu.html#mission-view=1&mission=osiris-rex&chapter=launch&progress=0&context=detail`, phone, 390 x 844 layout, the canvas alone (labels, readouts and frame hidden).
+- Dimensions: 640 x 642; 14088 bytes (limit 61440).
+- SHA-256: ebe1acb962d3adc981a89b2ec73da832e6d5a0e5b26d5ab13d292d7f561ddfc0
+
+## missions-stardust-1600.webp
+
+- Subject: Stardust, Delta II launch illustration.
+- Captured from: `ryugu-bennu.html#mission-view=1&mission=stardust&chapter=launch&progress=0&context=detail`, desktop, 1440 x 900 layout, the canvas alone (labels, readouts and frame hidden).
+- Dimensions: 1600 x 1082; 41982 bytes (limit 143360).
+- SHA-256: 9adb8e32cf1e45b2ffc71f0df55a50ddaa91a0b1806885be92c9f4b0dcf69975
+
+## missions-stardust-640.webp
+
+- Subject: Stardust, Delta II launch illustration.
+- Captured from: `ryugu-bennu.html#mission-view=1&mission=stardust&chapter=launch&progress=0&context=detail`, phone, 390 x 844 layout, the canvas alone (labels, readouts and frame hidden).
+- Dimensions: 640 x 642; 14734 bytes (limit 61440).
+- SHA-256: 8ab7c9e87ab9fca5cb8140c609c51ad62942704f7cb9dd92db5b90724be9162f

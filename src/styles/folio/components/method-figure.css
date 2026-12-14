@@ -1,4 +1,4 @@
-/* @owner WP3 · @budget 3KB · @important 0 · Method illustrations in the Analytical Pathway (MethodFigure.astro): the Kikuchi pattern and the reciprocal lattice */
+/* @owner WP3 · @budget 3.5KB · @important 0 · Method illustrations in the Analytical Pathway (MethodFigure.astro): the Kikuchi pattern and the reciprocal lattice */
 /* Beside the EBSD and single-grain XRD steps on Research (2026-12-02): the drawing, 120 px in a wide step and down to
    88 px in a narrow one (every hairline stays 1 px), with its museum caption beside it, or under it where even the
    smaller drawing leaves no room (the flex wrap needs no breakpoint). No frame: the corner brackets in the drawing are the
@@ -28,6 +28,19 @@
 /* What turns or scales (the reveal, the scan front, the tilt, the grain's rotation) does so about the centre. */
 .method-figure__turn {
   transform-origin: 60px 60px;
+}
+
+/* The annotation shares its spot's rotation and reveal. */
+@media screen {
+  .method-figure:not(:has(+ details[open])) .method-figure__detail {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.ambient-fx-disabled, .mads-power-low) .method-figure__detail {
+    transition: opacity var(--ed-dur-2) var(--ed-ease-out);
+  }
 }
 
 .method-figure__screen {

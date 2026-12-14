@@ -24,11 +24,44 @@
     clearTimeout(scrollTimer);scrollTimer=setTimeout(saveScroll,150);
   },{passive:true});
   window.addEventListener("pagehide",()=>{if(scrollTimer)saveScroll();});
+  // Only an explicit reading destination gets a second alignment. On phones the
+  // initially open notebook can collapse after the browser has followed the hash.
+  function readingTarget(hash) {
+    if (hash === '#comparison-title' || hash === '#paper-tools') return document.getElementById(hash.slice(1));
+    const params = new URLSearchParams(hash.slice(1));
+    if (/^[0-3]$/.test(params.get('stage')) && params.get('progress') &&
+        Number(params.get('progress')) >= 0 && Number(params.get('progress')) <= 1)
+      return document.querySelector('.origins-study .scene-frame');
+    return null;
+  }
+
+  let finishLanding;
+  function settleReading(target) {
+    finishLanding?.();
+    if (!target) return;
+    const abort = new AbortController();
+    const {signal} = abort;
+    const place = () => {
+      if (!signal.aborted && target.isConnected) target.scrollIntoView({block:'start',behavior:'instant'});
+    };
+    const stop = () => abort.abort();
+    finishLanding = stop;
+    for (const type of ['wheel','touchstart','pointerdown','keydown','pagehide','popstate','mads:soft-nav-before-swap'])
+      window.addEventListener(type,stop,{once:true,passive:true,signal});
+    const changes = new ResizeObserver(place);
+    changes.observe(document.querySelector('main'));
+    const timeout = setTimeout(stop,4500);
+    signal.addEventListener('abort',()=>{changes.disconnect();clearTimeout(timeout);});
+    window.addEventListener('load',place,{once:true,signal});
+    document.fonts?.ready.then(place);
+    requestAnimationFrame(place);
+  }
+
   // A reload, or a Back or Forward that loads the page again, opens where the reader was (owner, 2026-11-30): with manual
   // restoration the browser would open at the top. Fonts and late pictures can move the page, so it is set again at
   // load, unless the reader has already moved.
   const reopenedY=history.state?.madsScrollY,reopened=performance.getEntriesByType?.("navigation")[0]?.type;
-  if((reopened==="reload"||reopened==="back_forward")&&typeof reopenedY==="number"&&reopenedY>0){
+  if((reopened==="reload"||reopened==="back_forward")&&Number.isFinite(reopenedY)&&reopenedY>=0){
     let moved=false;for(const type of ["wheel","touchstart","keydown","pointerdown"])window.addEventListener(type,()=>{moved=true;},{once:true,passive:true});
     const reopen=()=>{if(!moved)window.scrollTo({top:reopenedY,behavior:"instant"});};
     reopen();window.addEventListener("load",reopen,{once:true});document.fonts?.ready.then(reopen);
@@ -42,6 +75,7 @@
     if(player){const watch=new MutationObserver(()=>{if(player.dataset.ready){watch.disconnect();requestAnimationFrame(open);}});watch.observe(player,{attributes:true,attributeFilter:["data-ready"]});setTimeout(()=>watch.disconnect(),10000);}
     open();window.addEventListener("load",open,{once:true});document.fonts?.ready.then(open);
   }
+  else settleReading(readingTarget(location.hash));
   let contentAnimation;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   function stopContentAnimation() {
@@ -158,7 +192,9 @@
 
   const documentKey = url => {
     const parsed = new URL(url, window.location.href);
-    return parsed.pathname + parsed.search;
+    // The shelf owns its query via replaceState and restores it on popstate.
+    // A same-filter fragment must keep the current, already filtered DOM.
+    return parsed.pathname.endsWith('/paper-shelf.html') ? parsed.pathname : parsed.pathname + parsed.search;
   };
   let renderedDocument = documentKey(window.location.href);
 
@@ -199,6 +235,12 @@
   function restorePosition(url, savedY) {
     const hash = new URL(url, location.href).hash;
     if (savedY !== undefined) { window.scrollTo({top:savedY,behavior:'instant'}); return; }
+    const reading = readingTarget(hash);
+    if (reading) {
+      reading.scrollIntoView({block:'start',behavior:'instant'});
+      settleReading(reading);
+      return reading;
+    }
     let target;
     try { target = hash.startsWith('#mission-view=') ? missionHeading() : hash && !hash.startsWith('#observe=') ? document.getElementById(decodeURIComponent(hash.slice(1))) : null; } catch {}
     if (target) target.scrollIntoView({block:'start',behavior:'instant'});
@@ -290,7 +332,7 @@
     return shellAssets(nextDoc, url).some(href => !loaded.has(href));
   }
 
-  async function navigate(url, pushState, restoreY, headerLink) {
+  async function navigate(url, pushState, restoreY, headerLink, footerHome) {
     const token = beginSoftNav(url, headerLink);
     let pageName = pageNameFromUrl(url);
 
@@ -342,6 +384,7 @@
       dispatchSoftNavEvent("mads:soft-nav-before-swap", { url, pageName });
       const scripts = pageScripts(nextDoc);
       nextMain.style.opacity = "0";
+      if (footerHome) nextMain.classList.add('return-from-imprint');
       currentMain.replaceWith(nextMain);
       // The footer credits the pictures of its own page (SiteFooter.astro): swap the line with main.
       const nextCredits = nextDoc.querySelector("[data-footer-credits]");
@@ -399,13 +442,18 @@
     if(!softNavPages.has(pageNameFromUrl(target.href)))return;
     event.preventDefault();
     history.replaceState({...history.state,madsScrollY:scrollY},"",location.href);
-    navigate(target.href, true, undefined, headerLink);
+    navigate(target.href, true, undefined, headerLink, link.hasAttribute('data-footer-home'));
   });
 
   window.addEventListener("popstate", (event) => {
     if (documentKey(window.location.href) === renderedDocument) {
       cancelPendingNavigation();
-      restorePosition(location.href,event.state?.madsScrollY);
+      const url=location.href, savedY=event.state?.madsScrollY;
+      // The shelf rebuilds its filtered list on the same popstate. Let it finish
+      // before applying the saved Y, or the shorter list clips the destination.
+      if (location.pathname.endsWith('/paper-shelf.html') && Number.isFinite(savedY)) {
+        requestAnimationFrame(()=>{if(location.href===url)restorePosition(url,savedY);});
+      } else restorePosition(url,savedY);
       return;
     }
     navigate(window.location.href, false, event.state?.madsScrollY);

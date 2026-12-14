@@ -118,7 +118,7 @@
     "light@390": {"size": "350x39", "padding": "0px 0px 10px", "font-size": "22px", "line-height": "28.6px", "color": "rgb(29, 36, 52)", "background-image": "linear-gradient(90deg, rgb(118, 87, 37), rgba(29, 36, 52, 0.16) 64px, rgba(29, 36, 52, 0.1) 60%, rgba(0, 0, 0, 0))"}
    },
    ".paper-group-count": {
-    "space@1440": {"display": "block", "size": "69x17", "font-family": "Montserrat, \"Sans Fallback\", \"Avenir Next\", \"Helvetica Neue\", Arial, sans-serif", "font-size": "13px", "font-weight": "500", "line-height": "16.9px", "letter-spacing": "0.26px", "color": "rgb(175, 182, 194)"},
+    "space@1440": {"display": "flex", "size": "191x24", "gap": "0px 16px", "font-family": "Montserrat, \"Sans Fallback\", \"Avenir Next\", \"Helvetica Neue\", Arial, sans-serif", "font-size": "13px", "font-weight": "500", "line-height": "16.9px", "letter-spacing": "0.26px", "color": "rgb(175, 182, 194)"},
     "light@1440": {"color": "rgb(85, 92, 106)"},
     "light@900": {"color": "rgb(85, 92, 106)"},
     "light@390": {"color": "rgb(85, 92, 106)"}

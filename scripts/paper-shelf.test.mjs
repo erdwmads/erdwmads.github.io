@@ -18,6 +18,7 @@ class Element {
 function setup({ url = 'https://example.test/paper-shelf.html', clipboard } = {}) {
   const search = new Element(), count = new Element(), empty = new Element(), reset = new Element();
   const filters = ['', 'ci-orgueil', 'methods'].map(paperFilter => new Element({ paperFilter }));
+  filters[2].textContent = 'Methods';
   const cards = [new Element({ paperText: 'Endreß & Bischoff Parent-body evolution', paperFilters: 'ci-orgueil' }), new Element({ paperText: 'King X–ray diffraction', paperFilters: 'methods' })];
   const button = new Element({ paperReference: 'Endreß & Bischoff (1996). Parent-body evolution. https://doi.org/10.1234/example' });
   const status = new Element(), fallback = new Element(), textarea = new Element();
@@ -57,6 +58,7 @@ test('restores initial URL query and filter, and persists changes without losing
   await page.filters[2].emit('click');
   assert.equal(page.location.searchParams.get('q'), 'X-ray');
   assert.equal(page.location.searchParams.get('filter'), 'methods');
+  assert.equal(page.count.textContent, 'Methods · 1 of 2 papers');
   assert.equal(page.location.searchParams.get('source'), 'reading');
   assert.equal(page.location.hash, '#paper-1');
   assert.equal(page.history.state.madsScrollY, 420);
@@ -64,6 +66,7 @@ test('restores initial URL query and filter, and persists changes without losing
   await page.reset.emit('click');
   assert.equal(page.location.searchParams.has('q'), false);
   assert.equal(page.location.searchParams.has('filter'), false);
+  assert.equal(page.count.textContent, '2 of 2 papers');
   assert.equal(page.cards.every(card => !card.hidden), true);
 });
 

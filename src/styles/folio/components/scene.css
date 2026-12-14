@@ -149,7 +149,7 @@
 }
 
 /* The poster (ScenePoster.astro): a still of the scene, shown until the scene has rendered. It covers the canvas and
-   sits under the readouts and the brackets, fades out on the stage's ready state and stays out once the viewer marks
+   sits under the readouts and the brackets, fades out on the first painted frame and stays out once the viewer marks
    it done. Reduced motion keeps the fade at 120 ms. */
 .scene-poster {
   --motion-fade: 120ms;
@@ -167,21 +167,20 @@
   object-fit: cover;
 }
 
-:where([data-ready="true"], [data-render-state="ready"]) .scene-poster,
 .scene-poster[data-scene-poster="done"] {
   opacity: 0;
 }
 
-/* Each poster is its viewer's opening view. A link or a saved session that opens another mission, chapter or
+/* Each poster is its viewer's opening view. A link or a saved session that opens a non-launch chapter or a non-orbit
    planetary view goes without it, and a failed planetary scene shows its public reference image instead. */
-:where(.sample-missions:has([aria-current="step"]:not([data-mission-stage="0"]), [data-mission="osiris-rex"][aria-selected="true"])) .scene-poster,
+.scene-poster[hidden],
 :where(.planetary[data-mode]:not([data-mode="orbit"]), .planetary[data-render-state="error"]) .scene-poster {
   display: none;
 }
 
 /* While the poster shows, the loading line is a band along the foot of the plate, so the still stays in view; the
    Origins hint waits for the scene. A failed scene keeps the full veil over the poster. */
-:where(.sample-missions:not([data-ready="error"])) .scene-poster:not([data-scene-poster="done"]) ~ .mission-loading,
+:where(.sample-missions:not([data-ready="error"])) .scene-poster:not([hidden], [data-scene-poster="done"]) ~ .mission-loading,
 :where(.origins-study:not([data-render-state="error"])) .scene-poster:not([data-scene-poster="done"]) ~ .scene-load-state {
   inset: auto 0 0;
   flex-flow: row wrap;
@@ -193,3 +192,5 @@
 .scene-poster:not([data-scene-poster="done"]) ~ .scene-hint {
   visibility: hidden;
 }
+
+:where(html.ambient-fx-disabled) .scene-poster { transition: none; }

@@ -346,6 +346,9 @@
       image.replaceWith(pending);
       image = pending;
       imageReady = true;
+      // The same tile stays mounted when Gallery and Contact sheet trade places.
+      // Loading or failed images leave the previous successful plate marked.
+      for (const photo of images) photo.tile?.toggleAttribute('data-photo-viewed', photo === item);
       caption.textContent = item.caption;
       counter.textContent = count;
       feedback.hidden = true;

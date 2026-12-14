@@ -107,7 +107,7 @@ export function createViewer(host,{signal,onTick,onReady,onError}){
   scaleBar.querySelector('i').style.width=Math.round(km*pixelsPerKm)+'px';scaleBar.querySelector('span').textContent=km<1?Math.round(km*1000)+' m':km.toLocaleString('en-US')+' km';
  }
  function draw(now){
-  frame=0;if(!alive||!visible||document.hidden||contextLost)return;
+  frame=0;if(!alive||!world||!visible||document.hidden||contextLost)return;
   const seconds=last?Math.min(Math.max(0,now-last)/1000,.1):1/60;
   if(playing&&world){
    if(progress<1){if(last)progress+=(Math.max(0,now-last)/1000)/(durations[missions[mission].stages[stage].kind]||14);progress=Math.min(1,progress);}
@@ -117,7 +117,9 @@ export function createViewer(host,{signal,onTick,onReady,onError}){
   last=now;
   const cameraMoving=autoCamera&&world?positionCamera(false,seconds):false;
   controls.dampingFactor=cameraDamping(seconds);
-  controls.update();renderer.info.reset();presentation.render(now);drawInset();frames++;
+  controls.update();renderer.info.reset();presentation.render(now);drawInset();
+  if(!frames)host.querySelector('[data-scene-poster]')?.setAttribute('data-scene-poster','done');
+  frames++;
   const labels=world?.labels()||[],rect=host.getBoundingClientRect(),occupied=[];drawScale(rect);
   // Labels stay above the motion callout; on narrow screens it spans nearly the whole width.
   const cue=host.querySelector('[data-mission-flight-cue]'),cueRect=cue&&!cue.hidden?cue.getBoundingClientRect():null,bounds={width:rect.width,height:cueRect?.height?Math.min(rect.height,cueRect.top-rect.top+39):rect.height};

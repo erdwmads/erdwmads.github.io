@@ -1,7 +1,5 @@
 /* @owner WP4 · @budget 5KB · @important 0 · Image inspector geometry and states */
-/* Version 1's observation desk (owner, 2026-11-25) without its frame (2026-11-26, the lab site's language): the desk's
-   name over a fading line, the figure (a plate with its hairline) beside a 210 px control column set off by a vertical
-   fading line, the region rows on fading hairlines, the status under a fading line. */
+/* Observation desk: the figure beside a 210 px control column. The panel locator stays outside the licensed plate. */
 .image-inspector {
   background: var(--obs-head-line) 0 0 / 100% 1px no-repeat;
 }
@@ -76,7 +74,17 @@
   font-size: var(--ed-caption);
 }
 
-/* Version 1's readout: the zoom in large figures under its label. */
+/* Zoom and centre panel. */
+.inspector-readout {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--ed-space-1);
+  color: var(--obs-accent);
+  font-size: var(--ed-caption);
+  font-variant-numeric: tabular-nums;
+}
+
 .inspector-zoom-label {
   font-size: var(--label-size);
   font-weight: var(--label-weight);

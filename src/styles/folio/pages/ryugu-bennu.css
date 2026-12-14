@@ -1,4 +1,4 @@
-/* @owner WP4 · @budget 2.5KB · @important 0 · Ryugu & Bennu, scoped under .ui-page-ryugu-bennu */
+/* @owner WP4 · @budget 3.5KB · @important 0 · Ryugu & Bennu, scoped under .ui-page-ryugu-bennu */
 /* The asteroid plates keep their image ratios (1:1 and 1024:968) at every width.
    They sit beside the lead on desktop and below it on tablets and phones. */
 .ui-page-ryugu-bennu .plate-pair {
@@ -26,6 +26,27 @@
 
 .ui-page-ryugu-bennu .plate-pair .evidence-status {
   margin-block-start: var(--ed-space-1);
+}
+
+/* Each pair shares the title, credit and evidence baselines as captions wrap. */
+@supports (grid-template-rows: subgrid) {
+  .ui-page-ryugu-bennu .plate-pair {
+    row-gap: 0;
+  }
+
+  .ui-page-ryugu-bennu .plate-pair > .plate,
+  .ui-page-ryugu-bennu .plate-pair .plate__caption {
+    display: grid;
+    align-self: stretch;
+    align-items: start;
+    grid-template-rows: subgrid;
+    grid-row: span 4;
+    min-width: 0;
+  }
+
+  .ui-page-ryugu-bennu .plate-pair .plate__caption {
+    grid-row: span 3;
+  }
 }
 
 @media (min-width: 1200px) {
@@ -75,7 +96,7 @@
 
 @media (max-width: 760px) {
   .ui-page-ryugu-bennu .plate-pair {
-    gap: var(--ed-space-3);
+    column-gap: var(--ed-space-3);
   }
 }
 
@@ -83,6 +104,19 @@
    its table stands a step below the heading. */
 .ui-page-ryugu-bennu .comparison-frame {
   margin-top: var(--ed-space-3);
+}
+
+.ui-page-ryugu-bennu .comparison-model {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ed-space-1) var(--ed-space-3);
+  align-items: baseline;
+  font-size: var(--ed-caption);
+}
+
+.ui-page-ryugu-bennu .comparison-model span {
+  color: var(--obs-accent);
+  font-size: var(--ed-label);
 }
 
 /* A jump to a section lands on its h2; the kicker stands about 40 px above it, so it stays in view too. */

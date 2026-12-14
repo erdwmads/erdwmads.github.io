@@ -71,11 +71,11 @@
     "light@390": {"size": "350x255", "margin": "0px", "color": "rgb(29, 36, 52)"}
    },
    ".home-explore-list > li": {
-    "space@1440": {"display": "grid", "size": "1200x79", "padding": "12px 0px", "gap": "4px 28px", "grid-template-columns": "24px 168px 952px", "font-family": "Montserrat, \"Sans Fallback\", \"Avenir Next\", \"Helvetica Neue\", Arial, sans-serif", "font-size": "16px", "font-weight": "400", "line-height": "27.2px", "color": "rgb(238, 233, 224)", "background-image": "linear-gradient(90deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0) 38%, rgba(0, 0, 0, 0) 72%), radial-gradient(farthest-side at 50% 100%, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0))", "border-width": "0px 0px 1px", "border-style": "none none solid", "border-color": "rgb(238, 233, 224) rgb(238, 233, 224) rgba(238, 233, 224, 0.12)"},
-    "space@900": {"size": "820x79", "grid-template-columns": "24px 168px 572px"},
+    "space@1440": {"display": "grid", "size": "1200x52", "padding": "12px 0px", "gap": "4px 28px", "grid-template-columns": "24px 184px 936px", "font-family": "Montserrat, \"Sans Fallback\", \"Avenir Next\", \"Helvetica Neue\", Arial, sans-serif", "font-size": "16px", "font-weight": "400", "line-height": "27.2px", "color": "rgb(238, 233, 224)", "background-image": "linear-gradient(90deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0) 38%, rgba(0, 0, 0, 0) 72%), radial-gradient(farthest-side at 50% 100%, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0))", "border-width": "0px 0px 1px", "border-style": "none none solid", "border-color": "rgb(238, 233, 224) rgb(238, 233, 224) rgba(238, 233, 224, 0.12)"},
+    "space@900": {"size": "820x73", "grid-template-columns": "24px 184px 556px"},
     "space@390": {"size": "350x108", "padding": "4px 0px 10px", "gap": "4px 12px", "grid-template-columns": "24px 314px", "font-size": "15.5px", "line-height": "26.35px", "background-image": "none"},
     "light@1440": {"color": "rgb(29, 36, 52)", "border-color": "rgb(29, 36, 52) rgb(29, 36, 52) rgba(29, 36, 52, 0.14)"},
-    "light@900": {"size": "820x79", "grid-template-columns": "24px 168px 572px", "color": "rgb(29, 36, 52)", "border-color": "rgb(29, 36, 52) rgb(29, 36, 52) rgba(29, 36, 52, 0.14)"},
+    "light@900": {"size": "820x73", "grid-template-columns": "24px 184px 556px", "color": "rgb(29, 36, 52)", "border-color": "rgb(29, 36, 52) rgb(29, 36, 52) rgba(29, 36, 52, 0.14)"},
     "light@390": {"size": "350x108", "padding": "4px 0px 10px", "gap": "4px 12px", "grid-template-columns": "24px 314px", "font-size": "15.5px", "line-height": "26.35px", "color": "rgb(29, 36, 52)", "background-image": "none", "border-color": "rgb(29, 36, 52) rgb(29, 36, 52) rgba(29, 36, 52, 0.14)"}
    }
   },
@@ -119,12 +119,12 @@
     "light@390": {"color": "rgb(118, 87, 37)"}
    },
    ".marks-key dl > div": {
-    "space@1440": {"display": "flex", "size": "221x126", "padding": "12px 0px 16px", "gap": "6px", "font-family": "Montserrat, \"Sans Fallback\", \"Avenir Next\", \"Helvetica Neue\", Arial, sans-serif", "font-size": "14px", "font-weight": "400", "line-height": "23.8px", "color": "rgb(238, 233, 224)", "background-image": "linear-gradient(90deg, rgba(238, 233, 224, 0.2), rgba(238, 233, 224, 0.12) 60%, rgba(0, 0, 0, 0))"},
-    "space@900": {"size": "187x147"},
-    "space@390": {"size": "163x147"},
+    "space@1440": {"display": "flex", "size": "384x130", "padding": "12px 0px 16px", "gap": "6px", "font-family": "Montserrat, \"Sans Fallback\", \"Avenir Next\", \"Helvetica Neue\", Arial, sans-serif", "font-size": "14px", "font-weight": "400", "line-height": "23.8px", "color": "rgb(238, 233, 224)", "background-image": "linear-gradient(90deg, rgba(238, 233, 224, 0.2), rgba(238, 233, 224, 0.12) 60%, rgba(0, 0, 0, 0))"},
+    "space@900": {"size": "257x130"},
+    "space@390": {"size": "350x106"},
     "light@1440": {"color": "rgb(29, 36, 52)", "background-image": "linear-gradient(90deg, rgba(29, 36, 52, 0.22), rgba(29, 36, 52, 0.12) 60%, rgba(0, 0, 0, 0))"},
-    "light@900": {"size": "187x147", "color": "rgb(29, 36, 52)", "background-image": "linear-gradient(90deg, rgba(29, 36, 52, 0.22), rgba(29, 36, 52, 0.12) 60%, rgba(0, 0, 0, 0))"},
-    "light@390": {"size": "163x147", "color": "rgb(29, 36, 52)", "background-image": "linear-gradient(90deg, rgba(29, 36, 52, 0.22), rgba(29, 36, 52, 0.12) 60%, rgba(0, 0, 0, 0))"}
+    "light@900": {"size": "257x130", "color": "rgb(29, 36, 52)", "background-image": "linear-gradient(90deg, rgba(29, 36, 52, 0.22), rgba(29, 36, 52, 0.12) 60%, rgba(0, 0, 0, 0))"},
+    "light@390": {"size": "350x106", "color": "rgb(29, 36, 52)", "background-image": "linear-gradient(90deg, rgba(29, 36, 52, 0.22), rgba(29, 36, 52, 0.12) 60%, rgba(0, 0, 0, 0))"}
    }
   }
  }

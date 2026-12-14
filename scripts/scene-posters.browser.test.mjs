@@ -33,7 +33,7 @@ const read=(page,name)=>page.evaluate(selector=>{
     duration:getComputedStyle(poster).transitionDuration,complete:img.complete&&img.naturalWidth>0,natural:img.naturalWidth,src:img.currentSrc.replace(/^.*\/assets\//,'assets/'),
     alt:img.getAttribute('alt'),canvasBelow:[...stage.querySelectorAll(':scope > canvas')].every(canvas=>canvas.compareDocumentPosition(poster)&Node.DOCUMENT_POSITION_FOLLOWING)};
 },stages[name]);
-const waitImage=(page,name)=>page.waitForFunction(selector=>{const img=document.querySelector(selector+' .scene-poster img');return img?.complete&&img.naturalWidth>0;},stages[name],{timeout:30000});
+const waitImage=(page,name)=>page.waitForFunction(selector=>{const img=document.querySelector(selector+' .scene-poster img');return img?.complete&&img.naturalWidth>1&&img.currentSrc.includes("/assets/img/posters/");},stages[name],{timeout:30000});
 const ready={missions:'[data-sample-missions][data-ready="true"]',planetary:'[data-planetary-explorer][data-render-state="ready"]',origins:'.origins-study[data-render-state="ready"]'};
 const foot={missions:'.mission-loading',origins:'.scene-load-state',planetary:'.planetary-status'};
 

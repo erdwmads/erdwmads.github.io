@@ -16,3 +16,11 @@ export function frameRegion(region,fitted,width,height){
  const [x,y]=centres[region],zoom=2;
  return clampView({zoom,x:(.5-x)*fitted.width*zoom,y:(.5-y)*fitted.height*zoom},fitted,width,height);
 }
+// Centre of the displayed crop in the source figure. Do not name a panel
+// within four per cent of either join, where both panels are in view.
+export function centrePanel(view,fitted){
+ if(view.zoom<=1)return 'all';
+ const dx=-view.x/(fitted.width*view.zoom),dy=-view.y/(fitted.height*view.zoom);
+ if(Math.abs(dx)<=.04||Math.abs(dy)<=.04)return null;
+ return dy<0?(dx<0?'optical':'sem-overview'):(dx<0?'sem-fragment':'sem-detail');
+}

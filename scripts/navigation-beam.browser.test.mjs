@@ -31,7 +31,7 @@ try {
     // Glide between pages through a link in main, so the pointer never previews the target: Research's methods link to
     // the Paper Shelf, and Returned samples' masthead link to Research (Continue exploring, the old route, left on
     // 2026-12-08).
-    for (const [from, link, route] of [['research', 'main a[href="paper-shelf.html?filter=methods"]', 'paper-shelf'], ['ryugu-bennu', 'main .masthead__lead a[href="research.html#research-focus-title"]', 'research']]) {
+    for (const [from, link, route] of [['research', 'main a[href="paper-shelf.html?filter=methods#paper-tools"]', 'paper-shelf'], ['ryugu-bennu', 'main .masthead__lead a[href="research.html#research-focus-title"]', 'research']]) {
       await page.goto(`${base}/${from}.html`, { waitUntil: 'networkidle' });
       await page.waitForTimeout(1500);
       assert.ok(await page.evaluate(() => window.beamFrames.every(frame => Math.abs(frame.y - frame.expected) < 3)), `${theme}: initial marker travelled vertically`);

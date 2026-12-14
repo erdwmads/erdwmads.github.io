@@ -1,3 +1,4 @@
+import {preview} from '../scene-preview.js';
 import {descriptions} from './descriptions.js';
 
 // Chapter reading stays available before, and independently of, the 3D scene.
@@ -6,9 +7,29 @@ export function createChapterReader(root,initial,signal){
   let state={...initial},onSelect;
   function render(){
     const data=descriptions[state.stage];
+    preview($('[data-scene-poster]'),state.stage ? 'origins-'+(state.stage+1) : 'origins');
+    if (!onSelect) {
+      const percent = Math.round(state.progress * 100) + '%';
+      $('#progress').value=state.progress;
+      $('#progress').setAttribute('aria-valuetext',percent);
+      $('#progress-value').textContent=percent;
+      $('#play').setAttribute('aria-pressed','false');
+      $('#play').setAttribute('aria-label','Play');
+      $('#play').title='Play';
+    }
     const guide=$('#fragment-guide');if(guide)guide.hidden=true;
-    const sequence=$('#reaction-sequence');if(sequence)sequence.hidden=state.stage!==2;
-    for(const [id,index] of [['growth-sequence',1],['inheritance-sequence',3]]){const list=$('#'+id);if(list)list.hidden=state.stage!==index;}
+    // The fallback can outlive WebGL. Keep both layouts on the chosen chapter
+    // without leaving a simulated current step on an inactive timeline.
+    if (!onSelect) {
+      for (const [name,index] of [['growth',1],['reaction',2],['inheritance',3]]) {
+        for (const suffix of ['sequence','strip']) {
+          const list=$('#'+name+'-'+suffix);
+          if (!list) continue;
+          list.hidden=state.stage!==index;
+          for (const step of list.querySelectorAll('li')) step.removeAttribute('aria-current');
+        }
+      }
+    }
     const budget=$('#mineral-budget');if(budget)budget.hidden=state.stage!==2;
     // The 3D scene reveals the locator once its image exists; reading alone only hides it.
     const locator=$('#section-locator');if(locator&&state.stage!==2)locator.hidden=true;

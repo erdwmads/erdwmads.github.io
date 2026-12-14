@@ -8,14 +8,31 @@ Until 2026-11-30 the agents kept this record in a local handoff note outside the
 
 ## Now
 
-- Updated: 2026-12-11 by Claude Code.
-- Active editor: none. Claude Code released the work after publishing Home's comet entrance and the `opening-cover` test fix (entries below); uncommitted: this file's dated lines for that commit. Claude Code keeps `src/data/photography.ts` and the photography images in mind for the photo wall, once the owner sends photographs (no captions); nothing is reserved until then.
+- Updated: 2026-12-14 by Codex.
+- Active editor: Codex. Owner approved publishing the December 12 archive UX pass and December 14 fixes together from 22dbeea. Pending GitHub Pages verification.
+- The owner has not yet supplied photographs for the photo wall. No photography data or images are reserved.
 - Codex: Home comet tablet fix deployed at `9054a8f` (run 46417035063); three-mission player and header gold trace at `d64f462` (run 46366115344); release batch at 7c31c92 (run 46355733224).
-- Live site: Home's comet entrance and the `opening-cover` test fix (entries below; SHA and run in their dated lines), on top of `05e1bf3` (run 48225516918), the four test fixes, on top of `772d92e` (run 48210105873), the reduction, on top of `f925f37` (run 47729850753), the Paper Shelf from the thesis's references, on top of `1b2a7ec` (run 47717426955), the CV's school places, on top of `e792621` (run 47716422149), the darker entrance, with `30af8a1`, Codex's mission notebook test (entries below), on top of `9f5d504` (run 47287469950), the Research Log removal.
+- Live site: `22dbeea` (run 48702593373), Home's comet entrance and the `opening-cover` test fix, on top of `05e1bf3` (run 48225516918), the four test fixes, on top of `772d92e` (run 48210105873), the reduction, on top of `f925f37` (run 47729850753), the Paper Shelf from the thesis's references, on top of `1b2a7ec` (run 47717426955), the CV's school places, on top of `e792621` (run 47716422149), the darker entrance, with `30af8a1`, Codex's mission notebook test (entries below), on top of `9f5d504` (run 47287469950), the Research Log removal.
 - Stardust phase 1 (built by Codex) was published at the owner's request so that it can be reviewed on the live site.
 - Codex: the mission notebook regression test was published with the darker entrance on the owner's "連 Codex 的一起上線" (2026-12-07).
 - Waiting for the owner:
   - Deferred ideas, not started: Talks & Posters, a Japanese edition.
+
+## 2026-12-14 — Codex — local acceptance and reading-position fixes
+
+- Did: verified the pending archive UX pass in isolated copies. Rebuilt the Stardust flyby caption from its current framing so inset notes do not accumulate. Synced Origins chapter steps after graphics loss, including phone strips. Preserved an explicit zero scroll position on reload and stopped Back from pulling a reader from the asteroid captions into the 3D stage. Made the shelf search landing focusable during soft navigation and restored the shelf position after filters have rebuilt the list. Preserved the previous release notes and the shared build.
+- Checks: 686 unit tests, build, PPT export, site check, CSS audit (235,706 of 278,528 bytes), image audit (172 images), 18 distinct targeted Edge browser suites across the review and fixes, and the collections style snapshot (five pages in six theme/width combinations). Rechecked archive-reading, navigation-state and paper-shelf on the final build. No snapshot rewrite. Phone sizes emulated. No physical tablet or independent Claude Code sign-off.
+- Commit: uncommitted.
+- Status: uncommitted, waiting for the owner. Nothing deployed.
+- Next: owner review and release decision for the combined December 12 and 14 work.
+
+## 2026-12-12 — Codex — reading paths and scene handoffs
+
+- Did: linked the research question, comparison, illustrative water–rock chapter, asteroid shapes and filtered references. Adjusted the two-row signature flight, Home and footer, method illustrations and status cues, photo return, CV and contact feedback. Aligned paired captions, clarified the Bennu figure locator and separated mission cues from touch hints. Added ten local stills from the existing scenes (371,046 bytes on disk) for Origins chapters 02–04 and two launches. Discard the outgoing image before changing sources to avoid a spurious desktop download on phones. Keep the still until the viewer paints, and the linked progress even during loading. No new measurements or changes to scientific status.
+- Checks: isolated build, PPT export, site check, 686 unit tests, CSS audit (235,706 of 278,528 bytes), image audit, all five snapshot areas and 25 distinct targeted Edge browser suites across iterations. Final rerun of archive-reading, mission-reader-handoffs and scene-posters passed. Updated only research (Explore columns and key), features (paired captions and chapter strip), collections (shelf group counts) snapshots. Handsets were emulated.
+- Commit: uncommitted.
+- Status: uncommitted, waiting for the owner. No deployment.
+- Next: independent read-only review by Claude Code in a separate copy. Include the new browser test, preview module and ten WebPs in that copy. Codex owns corrections.
 
 ## 2026-12-11 — Claude Code — `opening-cover` stops failing now and then
 
@@ -24,6 +41,7 @@ Until 2026-11-30 the agents kept this record in a local handoff note outside the
 - Commit: see the dated line added after the push (together with the comet entrance).
 - Status: published on the owner's "上線" (2026-12-11).
 - Next: none.
+- 2026-12-11: commit `22dbeea` Fly the brand grain out of Comet McNaught on Home (the comet entrance and the `opening-cover` test fix); deployed (run 48702593373, build and deploy succeeded). The live Home page loads `brand-mark.js?v=6fd91e0dfa`, which carries the counterclockwise curl, the counterclockwise spin, the 9 em guard and the continuous tail heading.
 
 ## 2026-12-11 — Claude Code — The brand grain flies out of Comet McNaught
 
@@ -38,6 +56,7 @@ Until 2026-11-30 the agents kept this record in a local handoff note outside the
 - Commit: see the dated line added after the push.
 - Status: published on the owner's "上線" (2026-12-11).
 - Next: the owner sees it on the live site (once a browser session, so a new tab shows it again) and asks for changes if any.
+- 2026-12-11: commit `22dbeea` Fly the brand grain out of Comet McNaught on Home (the comet entrance and the `opening-cover` test fix); deployed (run 48702593373, build and deploy succeeded). The live Home page loads `brand-mark.js?v=6fd91e0dfa`, which carries the counterclockwise curl, the counterclockwise spin, the 9 em guard and the continuous tail heading.
 
 ## 2026-12-09 — Claude Code — The four older browser failures
 

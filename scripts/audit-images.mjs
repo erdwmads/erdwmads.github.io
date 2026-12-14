@@ -53,7 +53,7 @@ for (const target of derivativeTargets) {
 // Scene posters (scripts/capture-scene-posters.mjs): every 3D viewer at 1600 px, at most 140 KB, and at 640 px, at
 // most 60 KB (spec §7.2, WP4 phase B).
 const posterDir = path.join(imageDir, "posters");
-const posterViewers = ["missions", "planetary", "origins"];
+const posterViewers = ["missions", "missions-osiris-rex", "missions-stardust", "planetary", "origins", "origins-2", "origins-3", "origins-4"];
 const posterLimits = [[1600, 140 * 1024], [640, 60 * 1024]];
 const posterProblems = [];
 for (const name of posterViewers) {

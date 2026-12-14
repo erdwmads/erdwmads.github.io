@@ -1,3 +1,4 @@
+import {preview as showPreview} from '../scene-preview.js';
 import {flybyEventNote,rangeMotion,updateFlightCues} from './flight-cues.js';
 import {createElement,Play,Pause,ArrowLeft,ArrowRight,ZoomIn,ZoomOut,RotateCcw,Hand} from 'lucide';
 import {missions} from './data.js';
@@ -47,7 +48,7 @@ function enter(){
    for(const attr of ['cx','cy'])el('range-dot').removeAttribute(attr);
    for(const name of ['solar-earth','solar-target'])el(name).removeAttribute('transform');
   }
-  ready=!value;root.dataset.ready=String(ready);if(ready)el('viewport').querySelector('[data-scene-poster]')?.setAttribute('data-scene-poster','done');el('loading').hidden=!value;el('loading').querySelector('span').textContent=message;
+  ready=!value;root.dataset.ready=String(ready);el('loading').hidden=!value;el('loading').querySelector('span').textContent=message;
   root.querySelectorAll('[data-mission-progress], [data-mission-action]').forEach(c=>{if(!['retry','previous','next'].includes(c.dataset.missionAction))c.disabled=value;});
   action('previous').disabled=stage===0;action('next').disabled=stage===missions[mission].stages.length-1;
  }
@@ -61,7 +62,7 @@ function enter(){
  // Chromium does not scroll a partly visible element on keyboard focus, so bring a focused chapter inside the
  // strip's scroll-padding (src/styles/folio/components/sample-missions.css), clear of the edge fades. Pointer focus is left to chapterUI's centring.
  el('chapters').addEventListener('focusin',e=>{const b=e.target.closest?.('button');if(b?.matches(':focus-visible'))b.scrollIntoView({block:'nearest',inline:'nearest',behavior:reduced.matches?'instant':'smooth'});},{signal});
- const stripObserver=new ResizeObserver(stripUI);stripObserver.observe(el('chapters'));signal.addEventListener('abort',()=>stripObserver.disconnect(),{once:true});
+ const stripObserver=new ResizeObserver(()=>centerChapter());stripObserver.observe(el('chapters'));signal.addEventListener('abort',()=>stripObserver.disconnect(),{once:true});
  // Scroll the current chapter to the middle of the strip. On entry this waits for the first frame, so
  // initialising the page does not force a layout during module evaluation; a later change cancels it.
  let centerFrame=0;
@@ -70,11 +71,14 @@ function enter(){
   if(defer){centerFrame=requestAnimationFrame(()=>{centerFrame=0;if(!disposed)centerChapter();});return;}
   // A chapter that has keyboard focus stays in view: the viewer can become ready while the reader tabs along the strip.
   // Only the strip scrolls: scrollIntoView would also move the page back to it.
-  const focused=el('chapters').querySelector(':focus-visible');if(focused){const strip=el('chapters'),r=focused.getBoundingClientRect(),sr=strip.getBoundingClientRect(),pad=48;if(r.left<sr.left+pad)strip.scrollLeft+=r.left-sr.left-pad;else if(r.right>sr.right-pad)strip.scrollLeft+=r.right-sr.right+pad;stripUI();return;}
+  const focused=el('chapters').querySelector(':focus-visible');if(focused){const strip=el('chapters'),r=focused.getBoundingClientRect(),sr=strip.getBoundingClientRect(),pad=parseFloat(getComputedStyle(strip).scrollPaddingLeft);if(r.left<sr.left+pad)strip.scrollLeft+=r.left-sr.left-pad;else if(r.right>sr.right-pad)strip.scrollLeft+=r.right-sr.right+pad;stripUI();return;}
   const activeChapter=el('chapters').querySelector('[aria-current=step]');if(activeChapter){const strip=el('chapters'),r=activeChapter.getBoundingClientRect(),sr=strip.getBoundingClientRect();strip.scrollTo({left:strip.scrollLeft+r.left-sr.left-(sr.width-r.width)/2,behavior:reduced.matches?'instant':'smooth'});}stripUI();
  }
+ const scales={collector:'Sample vault · illustrative mechanism',launch:'Launch · physical vehicle scale',cruise:'Solar cruise · bodies not to scale',flyby:'Earth-centered flyby · source trajectory',outbound:'Onward transfer · bodies not to scale','comet-flyby':'Mapped terrain (warm grey) · Ellipsoid estimate (slate blue)',rendezvous:'Asteroid vicinity',sample:'Local surface · illustrative terrain',impact:'SCI experiment · illustrative terrain',stow:'Spacecraft mechanism',depart:'Asteroid departure',return:'Capsule release · physical vehicle scale',landing:'Entry and landing · physical vehicle scale'};
  function chapterUI(deferCentering){
   const m=missions[mission],s=m.stages[stage],position=String(stage+1).padStart(2,'0')+' / '+String(m.stages.length).padStart(2,'0');el('number').textContent=position;el('chapter-position').textContent=position;
+  root.dataset.activeMission=mission;root.dataset.activeChapter=s.id;
+  showPreview(el('viewport').querySelector('[data-scene-poster]'),s.id==='launch'?(mission==='hayabusa2'?'missions':'missions-'+mission):null);
   el('date').textContent=s.date;el('title').textContent=s.title;el('description').textContent=s.description;el('detail').textContent=s.detail;el('source').textContent=s.sourceLabel;el('source').href=s.source;
   if(s.afterLanding){
    recoveryNote.querySelector('span').textContent=s.afterLanding.text;
@@ -85,7 +89,6 @@ function enter(){
   extraSource.hidden=!s.additionalSource;
   if(s.additionalSource){extraSource.href=s.additionalSource;extraSource.textContent=s.additionalSourceLabel;}
   else{extraSource.removeAttribute('href');extraSource.textContent='';}
-  const scales={collector:'Sample vault · illustrative mechanism',launch:'Launch · physical vehicle scale',cruise:'Solar cruise · bodies not to scale',flyby:'Earth-centered flyby · source trajectory',outbound:'Onward transfer · bodies not to scale','comet-flyby':'Mapped terrain (warm grey) · Ellipsoid estimate (slate blue)',rendezvous:'Asteroid vicinity',sample:'Local surface · illustrative terrain',impact:'SCI experiment · illustrative terrain',stow:'Spacecraft mechanism',depart:'Asteroid departure',return:'Capsule release · physical vehicle scale',landing:'Entry and landing · physical vehicle scale'};
   const purposes={launch:'From the launch site to Earth escape.',cruise:'First solar leg: leave Earth, then return for gravity assist.',flyby:'The same encounter in two reference frames — Earth bends the path; its motion changes the solar speed.',outbound:'Second solar leg: leave the Earth encounter and catch '+m.target+'.',rendezvous:'Arrival and station-keeping near '+m.target+'. The range is measured from its centre.',sample:mission==='hayabusa2'?(s.id==='touchdown-2'?'Collect material from a site reached by SCI ejecta.':'Touch the surface with the full sampler horn, collect grains, then back away.'):'Descend to Nightingale, collect with nitrogen through TAGSAM, then back away.',impact:'Create fresh ejecta for the second touchdown, about 22 m from the crater centre.',stow:'Retain the sampling head in the return capsule, then withdraw the arm.',depart:'Track the changing distance from '+m.target+' as the spacecraft begins its journey back to Earth.',return:'Two paths: the capsule continues toward Earth; the spacecraft diverts to miss it.',landing:'Enter the atmosphere, deploy the parachute, then touch down in the recovery region.'};el('purpose').textContent=s.purpose||purposes[s.kind];
   el('site-map').hidden=mission!=='hayabusa2'||!(s.kind==='impact'||s.id==='touchdown-2');action('cutaway').hidden=mission!=='hayabusa2'||s.kind!=='sample';
   el('scene').textContent=scales[s.kind];if(!ready){el('range').textContent=root.dataset.ready==='error'?'Trajectory view unavailable':'Preparing trajectory…';el('utc').textContent='';}
@@ -107,7 +110,7 @@ function enter(){
   el('range-chart').hidden=!near||!['rendezvous','depart','comet-flyby'].includes(kind);
   el('frame').hidden=!state?.flyby;
   el('journey-info').hidden=!state?.journey;
-  action('detail').textContent=['return','landing'].includes(kind)?'Capsule close-up':'Vehicle close-up';if(hasEarthContext(kind)){const overview=state?.context!=='detail';action('earth').setAttribute('aria-pressed',String(overview));action('detail').setAttribute('aria-pressed',String(!overview));el('scene').textContent=overview?'Earth overview · position markers':mission==='hayabusa2'&&kind==='landing'?'Physical capsule size · parachute span illustrative':'Physical vehicle scale · terrain illustrated';}
+  action('detail').textContent=['return','landing'].includes(kind)?'Capsule close-up':'Vehicle close-up';if(hasEarthContext(kind)){const overview=state?.context!=='detail';action('earth').setAttribute('aria-pressed',String(!!state&&overview));action('detail').setAttribute('aria-pressed',String(!!state&&!overview));if(state)el('scene').textContent=overview?'Earth overview · position markers':mission==='hayabusa2'&&kind==='landing'?'Physical capsule size · parachute span illustrative':'Physical vehicle scale · terrain illustrated';}
   if(kind==='launch'&&mission==='stardust')el('scene').textContent='Flight-plan altitude · downrange and hardware illustrated';
   if(kind==='collector')el('scene').textContent='Isolated mechanism · hinge angles illustrated';
   if(isProximity(kind)&&state?.proximity){
@@ -119,9 +122,12 @@ function enter(){
    if(v.dataKind==='mission-prediction')el('range').textContent+=' · predicted path';
    el('trajectory-source').textContent=v.sourceLabel;el('trajectory-source').href=v.source;
    for(const name of ['both','asteroid','spacecraft'])action(name).setAttribute('aria-pressed',String(state.focus===name));
-   if(kind!=='comet-flyby')el('scene').textContent=state.focus==='both'?'Physical sizes and distances · dots mark positions':state.focus==='asteroid'?'Target close-up · camera zoom only':'Spacecraft close-up · camera zoom only';
+   if(kind!=='flyby'){
+    const base=kind==='comet-flyby'?scales[kind]:state.focus==='both'?'Physical sizes and distances · dots mark positions':state.focus==='asteroid'?'Target close-up · camera zoom only':'Spacecraft close-up · camera zoom only';
+    const caption=base+(state.focus==='both'?' · Close-ups enlarged separately':'');
+    if(el('scene').textContent!==caption)el('scene').textContent=caption;
+   }
   }
-  if(near&&state.focus==='both'&&kind!=='flyby')el('scene').textContent+=' · Close-ups enlarged separately';
   if(state?.proximity&&['rendezvous','depart','comet-flyby'].includes(kind)){const v=state.proximity,h=v.rangeHistory,min=Math.min(...h),max=Math.max(...h),height=Math.max(.0001,max-min),point=(r,p)=>[12+p*336,56-(r-min)/height*46];el('range-line').setAttribute('d',h.map((r,i)=>(i?'L':'M')+point(r,v.rangeProgress?.[i]??i/(h.length-1)).join(' ')).join(' '));const dot=point(v.rangeKm,progress);el('range-dot').setAttribute('cx',dot[0]);el('range-dot').setAttribute('cy',dot[1]);el('range-direction').textContent=kind==='comet-flyby'&&Math.abs(progress-.5)<.001?'Closest approach to '+v.target:motion.arrow+motion.label;el('range-summary').textContent='Start '+h[0].toFixed(2)+' km → now '+v.rangeKm.toFixed(2)+' km → end '+h.at(-1).toFixed(2)+' km';}
   action('cutaway').setAttribute('aria-pressed',String(state?.cutaway||false));
   if(kind==='sample'&&mission==='hayabusa2')el('scene').textContent=state?.cutaway?'Sampler cutaway · inside the horn':'Complete sampler horn · local surface';
@@ -134,6 +140,14 @@ function enter(){
   el('percent-short').textContent=Math.floor(progress*100)+'%';el('play-short').textContent=playing?'Pause':'Play';
   const label=playing?'Pause mission':'Play mission';action('play').setAttribute('aria-label',label);if(el('play-label').textContent!==label){el('play-label').textContent=label;action('play').querySelector('[data-mission-icon]').replaceChildren(createElement(playing?Pause:Play,{'aria-hidden':'true'}));}
   action('play').setAttribute('aria-pressed',String(playing));
+  if(!state){
+   const m=missions[mission],chapter=m.stages[stage].label,failed=root.dataset.ready==='error';
+   const preview=kind==='launch'&&el('viewport').querySelector('[data-scene-poster]')?.dataset.scenePoster==='';
+   el('scene').textContent=failed?m.title+' · 3D view unavailable':preview?'Mission preview · '+m.title:'Preparing '+m.title+' · '+chapter;
+   el('announcement').textContent='';lastStatus=failed?'Trajectory view unavailable':'Preparing trajectory…';
+   el('status').textContent=lastStatus;el('progress').setAttribute('aria-valuetext',chapter+' · '+lastStatus);
+   return;
+  }
   const event=state?.flyby?.closestApproach,phase=phaseLabel(kind,progress,mission,event);
   const spokenPhase=[state?.earth?.phase||phase,flybyEventNote(progress,event)].filter(Boolean).join(' · ');
   el('status').setAttribute('aria-live',playing?'off':'polite');const announcement=playing?missions[mission].stages[stage].label+' · '+spokenPhase:'';if(el('announcement').textContent!==announcement)el('announcement').textContent=announcement;const flight=state?.earth,radial=near?near.rangeRateKmS*1000:0,status=state?.mechanism || (flight?flight.phase+' · Model altitude '+(flight.altitudeKm<1?Math.round(flight.altitudeKm*1000)+' m':flight.altitudeKm.toLocaleString('en-US',{maximumFractionDigits:1})+' km')+' · T+ '+Math.floor(flight.elapsedSeconds/60)+'m '+Math.floor(flight.elapsedSeconds%60)+'s':near&&kind==='comet-flyby'?phase+' · '+Math.hypot(...near.velocity).toFixed(1)+' km/s relative to Wild 2':near&&kind!=='flyby'?motion.label+' · radial speed '+Math.abs(radial).toFixed(3)+' m/s'+(kind==='depart'?' · next destination: Earth':' · source approach / station-keeping'):phase);el('progress').setAttribute('aria-valuetext',missions[mission].stages[stage].label+', '+Math.floor(progress*100)+'% — '+status);if(lastStatus!==status){el('status').textContent=status;lastStatus=status;}
@@ -144,9 +158,9 @@ function enter(){
   pending=null;stage=Math.max(0,Math.min(missions[mission].stages.length-1,index));progress=clampProgress(p);playing=false;if(ready){viewer.play(false);viewer.select(stage,progress);}chapterUI();controlsUI();animateChapter();remember();
  }
  function setProgress(p){if(!ready)return;clearShare();progress=clampProgress(p);playing=false;viewer.progress(progress);controlsUI();remember();}
- function error(){playing=false;touchMode(false);busy(true,'The 3D view could not load. Explore the chapters and mission sources below.');controlsUI();root.dataset.ready='error';el('range').textContent='Trajectory view unavailable';action('retry').hidden=false;}
+ function error(){playing=false;touchMode(false);busy(true,'The 3D view could not load. Explore the chapters and mission sources below.');root.dataset.ready='error';controlsUI();el('range').textContent='Trajectory view unavailable';action('retry').hidden=false;}
  async function start(){
-  if(starting||viewer||disposed)return;starting=true;busy(true);
+  if(starting||viewer||disposed)return;starting=true;busy(true);controlsUI();
   try{
    const {createViewer}=await import('./viewer.js');if(signal.aborted)return;
    viewer=createViewer(el('viewport'),{signal,onReady:()=>{if(disposed)return;const restore=pending||viewFromViewer({mission,stage,progress});busy(false);action('retry').hidden=true;restoreView(viewer,restore);pending=null;playing=false;chapterUI();controlsUI();remember();viewer.visible(visible&&!document.hidden);},

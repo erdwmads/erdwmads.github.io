@@ -57,7 +57,8 @@
     });
 
     filters.forEach((button) => button.setAttribute("aria-pressed", String((button.dataset.paperFilter || "") === activeFilter)));
-    document.querySelector("[data-paper-count]").textContent = `${visibleCount} of ${cards.length} papers`;
+    const topic = activeFilter && filters.find(button => button.dataset.paperFilter === activeFilter).textContent.trim();
+    document.querySelector("[data-paper-count]").textContent = `${topic ? topic + " · " : ""}${visibleCount} of ${cards.length} papers`;
     document.querySelector("[data-paper-empty]").hidden = visibleCount !== 0;
     document.querySelector("[data-paper-reset]").hidden = !query && !activeFilter;
   }

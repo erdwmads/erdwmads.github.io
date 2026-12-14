@@ -41,6 +41,8 @@ try {
 
   await page.goto(`${base}/research.html`, { waitUntil: 'networkidle' });
   assert.equal(await page.locator('#research-focus-title').innerText(), project.question);
+  assert.equal(await page.locator('.research-question__context a').getAttribute('href'), 'ryugu-bennu.html#comparison-title');
+  assert.equal(await page.locator('.research-methods-reading a').getAttribute('href'), 'paper-shelf.html?filter=methods#paper-tools');
   assert.deepEqual(await page.locator('.research-question .research-subquestions h3').allInnerTexts(), project.subQuestions.map(item => item.title));
   const pathway = page.locator('[data-analytical-pathway="full"]');
   assert.equal(await pathway.locator('> li').count(), 7);
@@ -58,6 +60,18 @@ try {
   assert.ok(answers[1].top >= answers[0].bottom && answers[0].left === answers[1].left, 'the opened scope stacks its two answers inside the card, as version 1 did');
   await page.keyboard.press('Space');
   assert.equal(await sem.locator('details').evaluate(details => details.open), false);
+  const prompts = await pathway.locator('summary').allInnerTexts();
+  assert.equal(new Set(prompts).size, project.pathway.length, 'each step asks a different question');
+  for (const step of project.pathway.filter(step => step.illustration)) {
+    const item = pathway.locator(`[data-step="${step.id}"]`);
+    const detail = item.locator('.method-figure__detail');
+    await item.locator('summary').focus();
+    for (const [key, opacity] of [['Enter', '1'], ['Space', '0']]) {
+      await page.keyboard.press(key);
+      assert.equal(await detail.evaluate(el => getComputedStyle(el).opacity), opacity, 'the annotated feature follows the disclosure under reduced motion');
+      assert.equal(await item.locator('.pathway-figure-note').isVisible(), opacity === '1');
+    }
+  }
   const grid = await gridOf(pathway), steps = await cards(pathway);
   assert.ok(grid.columns === 3 && parseFloat(grid.gap) >= 32 && grid.ground === 'rgba(0, 0, 0, 0)', `three exhibits a row in open gutters with no ground between them: ${JSON.stringify(grid)}`);
   assert.ok(steps.every(step => step.face === 'rgba(0, 0, 0, 0)' && !step.chipBox), 'no step and no status chip draws a face or an edge');
@@ -75,7 +89,11 @@ try {
   assert.equal(await key.locator('#marks-key-title').innerText(), 'HOW TO READ THE MARKS');
   const apart = await key.evaluate(el => ({ gap: el.getBoundingClientRect().top - el.parentElement.querySelector('.analytical-pathway').getBoundingClientRect().bottom, size: parseFloat(getComputedStyle(el.querySelector('#marks-key-title')).fontSize), steps: el.querySelectorAll('h3').length }));
   assert.ok(apart.gap >= 40 && apart.size <= 12 && apart.steps === 0, `the key reads as a caption set apart from the steps: ${JSON.stringify(apart)}`);
-  assert.equal(await key.locator('dl > div').count(), 5);
+  assert.deepEqual(await key.locator('dl > div').evaluateAll(groups => groups.map(group => [...group.querySelectorAll('.marker')].map(mark => mark.dataset.value))), [
+    ['in-progress', 'next', 'planned', 'interpretation'],
+    ['measured', 'literature', 'planned', 'interpretation'],
+    ['model']
+  ], 'the key distinguishes step status, kind of evidence and illustrations');
   assert.ok(await key.locator('.marks-key__mark').evaluateAll(marks => marks.every(mark => mark.querySelector('.marker[aria-hidden="true"]') && mark.textContent.trim().length > 2)));
   assert.equal(await page.locator('main table.comparison-table, main #comparison-title').count(), 0, 'the comparison lives on Returned samples');
   assert.equal(await page.locator('a[href="ryugu-bennu.html"]').count() > 0, true);
@@ -83,6 +101,8 @@ try {
   await page.goto(`${base}/ryugu-bennu.html`, { waitUntil: 'networkidle' });
   const table = page.locator('table.comparison-table');
   assert.equal(await page.locator('#comparison-title').innerText(), 'Orgueil vs returned samples');
+  assert.equal(await page.locator('.comparison-model a').getAttribute('href'), 'origins-study.html#stage=2&progress=0.27');
+  assert.match(await page.locator('.comparison-model').innerText(), /Illustrative model/i);
   assert.match(await table.locator('caption').innerText(), /What each material can and cannot show/i);
   assert.deepEqual(await table.locator('thead .comparison-table__designation').allInnerTexts(), [project.comparisonMaterials.orgueil.designation, project.comparisonMaterials.returned.designation]);
   assert.match(await table.innerText(), /Ryugu and Bennu returned samples[\s\S]*parent body is unknown[\s\S]*do not establish that Orgueil came from Ryugu, Bennu/);

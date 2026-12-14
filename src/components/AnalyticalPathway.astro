@@ -11,6 +11,16 @@ import MethodFigure from './MethodFigure.astro';
 import { pathway, statusAsOf } from '../data/project.mjs';
 
 const statusSlug = (status: string) => status.toLowerCase().replace(/\s+/g, '-');
+// Reader prompts only. The answers and status remain the project record.
+const prompts: Record<string, string> = {
+  'sample-selection': 'Which areas are suitable?',
+  'sem-bse': 'What can texture reveal?',
+  'epma-mapping': 'Where does chemistry vary?',
+  'ebsd-fib': 'How should the grain be cut?',
+  'single-grain-xrd': 'Can diffraction test ordering?',
+  'tem': 'What happens at a contact?',
+  'formation-conditions': 'Which growth settings fit?'
+};
 ---
 <p class="pathway-status-note kicker" data-pathway-status-note>Status as of {statusAsOf} · a plan under discussion, not a checklist of completed results</p>
 <ol class="analytical-pathway analytical-pathway--full card-grid" data-analytical-pathway="full">
@@ -24,7 +34,10 @@ const statusSlug = (status: string) => status.toLowerCase().replace(/\s+/g, '-')
       <p class="pathway-purpose">{step.purpose}</p>
       {step.illustration && <MethodFigure kind={step.illustration.kind} caption={step.illustration.caption} />}
       <details class="pathway-detail">
-        <summary><span>What it can answer, and what it cannot establish</span></summary>
+        <summary><span>{prompts[step.id] ?? 'What can this step establish?'}</span></summary>
+        {step.illustration && <p class="pathway-figure-note">{step.illustration.kind === 'kikuchi'
+          ? 'The marked crossing of Kikuchi bands represents a zone axis.'
+          : 'The marked spot is one reflection. Its position relative to the central cross helps define the lattice.'}</p>}
         <dl>
           <div><dt class="kicker">What it can answer</dt><dd>{step.canAnswer}</dd></div>
           <div><dt class="kicker">What it cannot establish</dt><dd>{step.cannotEstablish}</dd></div>

@@ -6,6 +6,8 @@
 // and each viewer marks it done at its first ready ([data-scene-poster="done"]), so a later reload of the scene (a
 // mission switch, a new planetary view, Retry) never brings back a still of a different view. Lazy unless the stage
 // is above the fold.
+// For selectable chapters the preloader waits on a transparent pixel until the
+// reader resolves the URL/session. Without scripting the original picture wins.
 import path from 'node:path';
 import sharp from 'sharp';
 interface Props { name: 'missions' | 'planetary' | 'origins'; eager?: boolean }
@@ -17,4 +19,4 @@ const [phone, wide] = await Promise.all([640, 1600].map(async (width) => {
   return {src: `/assets/img/posters/${file}`, width, height};
 }));
 ---
-<picture class="scene-poster" data-scene-poster><source media="(max-width: 760px)" srcset={phone.src} width={phone.width} height={phone.height} /><img src={wide.src} width={wide.width} height={wide.height} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" /></picture>
+<picture class="scene-poster" data-scene-poster>{name !== "planetary" && <source media="(scripting: enabled)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" />}<source media="(max-width: 760px)" srcset={phone.src} width={phone.width} height={phone.height} /><img src={wide.src} width={wide.width} height={wide.height} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" /></picture>

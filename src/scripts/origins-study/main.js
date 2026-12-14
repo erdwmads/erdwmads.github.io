@@ -105,6 +105,7 @@ export function mountStudy(root,reader){
     ao.enabled=index!==0 && viewport.clientWidth>760;key.intensity=index===0?2.7:3.2;rim.intensity=index===0?2.1:1.4;fill.intensity=index===0?.3:.5;ambient.intensity=index===0?.6:.55;world.environmentIntensity=index===0?.22:.24;
   }
   function showStage(index,initial=.05){
+    activeReaction=-1;
     const changing=index!==stage;
     if(changing)captureDissolve();
     setExploring(false);manualCamera=false;stage=index;progress=initial;hold=0;scenes.forEach((s,i)=>s.group.visible=i===index);
@@ -122,8 +123,17 @@ export function mountStudy(root,reader){
     const side=Math.min(canvas.width,canvas.height);target.getContext('2d').drawImage(canvas,(canvas.width-side)/2,(canvas.height-side)/2,side,side,0,0,target.width,target.height);
     renderer.setRenderTarget(null);renderer.clear();figure.dataset.ready='true';
   }
+  // A guide to the active reaction, not a measured modal abundance.
+  const reactionKeys = [['Ice'],['Ice','Pore water'],['Pore water'],['Phyllosilicates','Sulfides','Magnetite','Carbonates']];
+  let activeReaction=-1;
   function sync(){
     dirty=true;requestFrame();
+    const reaction=stage===2&&phase ? scenes[2].process(progress) : -1;
+    if(reaction!==activeReaction){
+      activeReaction=reaction;
+      for(const item of $('#legend').children)
+        item.classList.toggle('reaction-key',Boolean(reactionKeys[reaction]?.includes(item.textContent)));
+    }
     root.style.setProperty('--chapter-progress',progress);
     const guide=$('#fragment-guide');if(guide)guide.hidden=stage!==3||!phase||progress<=.25||progress>=.96;
     // Each chapter's steps: the list in the chapter text and, on phones, the strip under the scene (origins-study.astro).
@@ -160,10 +170,14 @@ export function mountStudy(root,reader){
     // Explore (touch-action:none) ends once the scene is mostly scrolled away, so a later swipe on it scrolls the page.
     intersectionObserver=new IntersectionObserver(entries=>{visible=entries.some(entry=>entry.isIntersecting);if(exploring&&entries.every(entry=>entry.intersectionRatio<.5))setExploring(false);root.dataset.inView=String(visible);last=performance.now();if(visible){dirty=true;requestFrame();}else{cancelAnimationFrame(frameId);frameId=0;}},{threshold:[0,.5]});intersectionObserver.observe(viewport);
     api={select:reader.select,setProgress(t){progress=t;setPlaying(false);sync();},setPhase,get state(){return{stage,progress,playing,phase,camera:camera.position.toArray(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles};}};
-    window.study=api;reader.connect(showStage);root.dataset.renderState="ready";$('[data-scene-poster]')?.setAttribute('data-scene-poster','done');
+    window.study=api;reader.connect(showStage);root.dataset.renderState="ready";
+    let openingPoster=$('[data-scene-poster]');
     function frame(now){frameId=0;if(disposed||!visible||document.hidden||contextLost)return;const dt=Math.max(0,(now-last)/1000);last=now;if(document.hidden)return;
       if(playing){if(progress<1){progress=Math.min(1,progress+dt/[32,14,14,14][stage]);sync();}else{hold+=dt;if(hold>2)setPlaying(false);}}
-      controls.update();if(dirty){renderer.info.reset();syncOcclusionCamera(ao,camera);composer.render();dirty=false;}if(playing)requestFrame();
+      controls.update();if(dirty){renderer.info.reset();syncOcclusionCamera(ao,camera);composer.render();dirty=false;
+        if(openingPoster){openingPoster.setAttribute('data-scene-poster','done');openingPoster=null;}
+      }
+      if(playing)requestFrame();
     }requestFrame=()=>{if(!frameId&&!disposed&&visible&&!document.hidden&&!contextLost)frameId=requestAnimationFrame(frame);};requestFrame();
   }catch(error){if(!disposed){console.error(error);reader.fallback();root.dataset.renderState='error';$('#loading').hidden=false;$('#loading').textContent='This study could not initialize its 3D scene. The scientific context remains available.';$('#retry-scene').hidden=false;dispose();}}
   }

@@ -59,6 +59,11 @@ await page.locator('[data-inspector-region="optical"]').click();await root.scree
 await selectedPhoto.click();await page.waitForFunction(()=>document.querySelector('.obs-presentation-counter')?.textContent.includes('2 /'));
 assert.ok((await page.locator('.obs-presentation-caption').textContent()).includes(selectedAlt));
 await page.locator('.obs-present-close').click();await page.waitForFunction(()=>!document.querySelector('.obs-presentation')?.open);
+for(const layout of ['gallery','contact']){
+ await page.locator(`.photo-layout-switch [data-photo-layout="${layout}"]`).click();
+ assert.equal(await page.locator('[data-photo-viewed]').getAttribute('data-photo-index'),'1');
+ assert.equal(await selectedPhoto.evaluate(tile=>getComputedStyle(tile,'::after').width),'22px');
+}
 await page.locator('.nav a[href="cv.html"]').click();await page.waitForURL('**/cv.html');await page.locator('.nav a[href="photography.html"]').click();await page.waitForURL('**/photography.html');
  await page.waitForFunction(()=>document.querySelector('[data-photo-experience]')?.dataset.photoLayout==='contact');
  await page.locator('[data-photo-layout="gallery"]').click();assert.equal(await page.locator('.photo-index-label:visible').count(),0);

@@ -13,7 +13,7 @@ class Element extends EventTarget {
   click(){if(!this.disabled)this.dispatchEvent(new Event('click'));}
 }
 function fixture(){
-  const nodes=new Map(['sources','evidence','retry-scene','eyebrow','title','description','scale','environment','scene-counter','legend','material-note','loading','moment','play','progress'].map(id=>['#'+id,new Element()]));
+  const nodes=new Map(['sources','evidence','retry-scene','eyebrow','title','description','scale','environment','scene-counter','legend','material-note','loading','moment','play','progress','progress-value'].map(id=>['#'+id,new Element()]));
   const close=new Element();nodes.get('#sources').querySelector=()=>close;
   const chapters=descriptions.map((_,index)=>new Element(index));
   const controls=[nodes.get('#play'),nodes.get('#progress')];
@@ -33,6 +33,9 @@ async function loaderFixture(failure='import'){
 test('failed 3D import leaves all four chapters readable, with legend and selection',async()=>{
   const {root,nodes,chapters,controls}=await loaderFixture();
   assert.equal(root.dataset.renderState,'error');
+  assert.equal(nodes.get('#progress-value').textContent,'60%');
+  assert.equal(nodes.get('#progress').getAttribute('aria-valuetext'),'60%');
+  assert.equal(nodes.get('#play').getAttribute('aria-pressed'),'false');
   for(let index=0;index<4;index++){
     assert.equal(chapters[index].disabled,false,'chapter navigation is independent of graphics');chapters[index].click();
     assert.equal(nodes.get('#title').textContent,descriptions[index].title);

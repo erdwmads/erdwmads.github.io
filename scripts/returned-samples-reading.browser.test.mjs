@@ -32,6 +32,12 @@ try {
     assert.equal(titles.length, 2);
     assert.match(titles[0], /asteroid.*Ryugu/i);
     assert.match(titles[1], /asteroid.*Bennu/i);
+    assert.deepEqual(await plates.locator('.plate__title a').evaluateAll(links => links.map(a => a.hash)), ['#observe=1&view=shape&material=ryugu', '#observe=1&view=shape&material=bennu']);
+    await page.evaluate(() => document.fonts.ready);
+    for (const selector of ['.plate__title', '.plate__credit', '.evidence-status']) {
+      const tops = await plates.locator(selector).evaluateAll(items => items.map(item => item.getBoundingClientRect().top));
+      assert.ok(Math.abs(tops[0] - tops[1]) < 1, `${width}: ${selector} baseline ${tops}`);
+    }
     // The plates keep their LITERATURE tag and credit, but not a parent-body note of their own: the comparison says it once.
     assert.equal(await plates.locator('[data-evidence-status]').count(), 2);
     assert.doesNotMatch(await plates.innerText(), /comparison body|not my sample/i);
@@ -41,6 +47,21 @@ try {
     assert.ok(statements <= 3, `${width}: the parent-body statement stays in the comparison (found ${statements} mentions)`);
     const table = await bounds(page.locator('.comparison-table'));
     assert.ok(table.right <= width + 1, `${width}: the comparison table fits the window`);
+    if (javascript && (width === 390 || width === 1440)) {
+      const explorer = page.locator('[data-planetary-explorer]');
+      await explorer.locator('[data-view="shape"]').waitFor({ state: 'attached' });
+      await page.waitForFunction(() => document.querySelector('[data-planetary-explorer]').dataset.initialized);
+      for (const material of ['ryugu', 'ryugu', 'bennu']) {
+        const link = plates.locator(`a[href$="material=${material}"]`);
+        await link.focus();
+        await page.keyboard.press('Enter');
+        assert.equal(await explorer.getAttribute('data-mode'), 'shape');
+        assert.equal(await explorer.getAttribute('data-active-material'), material);
+        assert.ok(await explorer.locator('[data-stage]').evaluate(stage => document.activeElement === stage && stage.getBoundingClientRect().top < innerHeight));
+        // Picking another view leaves the address untouched. The same link must work again.
+        await explorer.locator('[data-view="sample"]').click();
+      }
+    }
     await page.close();
   }
   console.log('Returned samples: chapter order with the comparison last, plates beside or after the introduction, asteroid captions and one parent-body statement passed.');
