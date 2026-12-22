@@ -1,6 +1,6 @@
 // Where keyboard focus lands when the home entrance closes. Motion is allowed and every page starts with a fresh
 // sessionStorage, so the entrance really opens. Assertions:
-// - CosmicArrival renders the skip link right after the dialog, so after Escape, or after the inline 3 s fallback
+// - CosmicArrival renders the skip link right after the dialog, so after Escape, or after the inline 1.5 s fallback
 //   when the module never loads, nothing is focused by script (pointer users never see the skip link appear) and
 //   the first Tab reaches the skip link instead of #arrival-replay.
 // - No width shows the fixed Replay button (2026-11-26: one persistent control on screen); Replay entrance stands in
@@ -94,7 +94,7 @@ try{
  assert.equal(forcedSkip.ring,true,'forced colours: the keyboard brings the focus');
  assert(forcedSkip.outline==='solid'&&forcedSkip.outlineWidth>=2,`forced colours: Skip draws a real outline (${forcedSkip.outline} ${forcedSkip.outlineWidth})`);
  await forced.close();
- // Without the module, only the inline script runs; its fallback must close within the 3 s cap.
+ // Without the module, only the inline script runs; its fallback must close after about 1.5 s (3 s until 2026-12-23).
  const inline=await browser.newPage({viewport:{width:1440,height:900}});
  let blocked=0;
  await inline.route('**/_astro/CosmicArrival*.js',route=>{blocked++;return route.abort();});
@@ -104,7 +104,7 @@ try{
  await inline.waitForFunction(()=>!document.querySelector('#cosmic-arrival').open,null,{timeout:8000});
  assert(blocked>0,'The arrival module request was intercepted');
  const waited=await inline.evaluate(start=>performance.now()-start,opened);
- assert(waited>=2900&&waited<4500,`Inline fallback closes after about 3 s (took ${Math.round(waited)} ms)`);
+ assert(waited>=1400&&waited<3000,`Inline fallback closes after about 1.5 s (took ${Math.round(waited)} ms)`);
  assert.equal(await inline.evaluate(()=>document.documentElement.classList.contains('cosmic-arrival-active')),false);
  await inline.keyboard.press('Tab');
  assert.equal(await active(inline),'skip-link','After the inline fallback, the first Tab also reaches the skip link');

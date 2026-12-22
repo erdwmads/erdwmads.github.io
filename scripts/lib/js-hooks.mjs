@@ -53,7 +53,7 @@ export const scripts = {
       "[data-path-part]"
     ],
     created: [
-      ".home-sky-eased", "[data-home-opening]", "[data-path]", "[data-path-part]"
+      ".home-sky-eased", "[data-home-opening]", "[data-home-print]", "[data-path]", "[data-path-part]"
     ]
   },
   "public/assets/js/interface-2046.js": {
@@ -77,7 +77,7 @@ export const scripts = {
       ".scene-frame", ".origins-study", "[data-footer-home]",
       "#missions-title", ".home-opening__sky", ".mads-soft-nav-active", ".mission-stage-heading", ".nav a",
       ".site-header a[href], main a[href], .site-footer a[href]", "[data-footer-credits]", "[data-full-nav]",
-      "[data-sample-missions]", "body script[data-page-script], body script[type=\"module\"][src]"
+      "[data-home-print]", "[data-sample-missions]", "body script[data-page-script], body script[type=\"module\"][src]"
     ],
     created: [
       ".return-from-imprint",

@@ -12,7 +12,7 @@ try {
       function measure(now) {
         const gate=document.querySelector('#cosmic-arrival');
         if(first===undefined&&!gate.open&&gate.dataset.state==='complete') {
-          clearTimeout(timeout);reject(new Error('Arrival closed before playing: preparing exceeded the 3 s cap'));return;
+          clearTimeout(timeout);reject(new Error('Arrival closed before playing: the module missed the 1.5 s decision, or preparing exceeded the 3 s cap'));return;
         }
         if(gate.dataset.state==='playing') {
           if(first===undefined)preparing=performance.now()-window.cosmicArrivalOpened;

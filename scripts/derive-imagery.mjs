@@ -295,7 +295,7 @@ function openingProvenance({ W, H, bytes, written, ink, paper, accent, text }) {
   return [
     "# Home opening prints",
     "",
-    `Derived ${opening.derived} from the owner-approved original of candidate ${opening.id} (the Home opening, owner decision of 2026-11-28, direction A "Comet opening"). The files are the opening's plate (\`.home-opening__sky::before\` in \`src/styles/folio/pages/home-opening.css\`): one print per visit, requested only after load and idle (\`html.backdrop-ready\`) and never preloaded. Credits: the opening's own credit line and the footer credit line (\`src/data/colophon.ts\`). No file here is the site author’s data.`,
+    `Derived ${opening.derived} from the owner-approved original of candidate ${opening.id} (the Home opening, owner decision of 2026-11-28, direction A "Comet opening"). The files are the opening's plate (\`.home-opening__sky::before\` in \`src/styles/folio/pages/home-opening.css\`): one print per visit, shown only once it is whole (\`html[data-home-print]\`, 2026-12-23) and never preloaded. Credits: the opening's own credit line and the footer credit line (\`src/data/colophon.ts\`). No file here is the site author’s data.`,
     "",
     madeBy("opening"),
     "",

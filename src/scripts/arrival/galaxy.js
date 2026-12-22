@@ -142,5 +142,5 @@ export function createGalaxy(host){
   if(disposed)return;
   render(0);host.style.visibility='visible';
  }
- return{render,resize,ready:prepare(),canvas:renderer.domElement,dispose(){if(disposed)return;disposed=true;solar.dispose();diskTexture.dispose();geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());renderer.dispose();renderer.domElement.remove();}};
+ return{render,resize,remaining:solar.remaining,ready:prepare(),canvas:renderer.domElement,dispose(){if(disposed)return;disposed=true;solar.dispose();diskTexture.dispose();geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());renderer.dispose();renderer.domElement.remove();}};
 }

@@ -47,18 +47,20 @@ try {
     for (const viewport of sizes) {
       const label = `${theme} ${viewport.width}`;
       const { context, page, errors } = await open({ viewport, theme });
-      // The plate develops after load and idle (html.backdrop-ready) over 1.8 s; wait until it is painted.
-      await page.waitForFunction(() => document.documentElement.classList.contains("backdrop-ready"), null, { timeout: 15000 });
+      // The plate develops once it is whole (html[data-home-print], home-path.js) over 1.8 s; wait until it is painted
+      // and the page's other pictures have been released too (html.backdrop-ready).
+      await page.waitForFunction(() => document.documentElement.dataset.homePrint && document.documentElement.classList.contains("backdrop-ready"), null, { timeout: 15000 });
       await page.waitForTimeout(2600);
       const state = await page.evaluate(() => {
         const box = (selector) => { const rect = document.querySelector(selector)?.getBoundingClientRect(); return rect && { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right, height: rect.height }; };
-        const print = getComputedStyle(document.querySelector(".home-opening__sky"), "::before").backgroundImage;
-        return { opening: box(".home-opening"), sky: box(".home-opening__sky"), h1: box("#home-name"), imprint: box(".home-opening__imprint"), line: box(".home-opening__line"), cue: box(".home-opening__cue"), credit: box(".home-opening__credit"), title: box(".home-title"), print, imprintText: document.querySelector(".home-opening__imprint")?.textContent.replace(/\s+/g, " ").trim(), lineText: document.querySelector(".home-opening__line")?.textContent.trim(), h1Text: document.querySelector("h1")?.textContent.trim(), h1Count: document.querySelectorAll("main h1").length, inOpening: document.querySelector("#home-name")?.closest(".home-opening") !== null, labelledBy: document.querySelector(".home-opening")?.getAttribute("aria-labelledby"), lcp: window.__lcp, vw: innerWidth, vh: innerHeight };
+        const plateStyle = getComputedStyle(document.querySelector(".home-opening__sky"), "::before"), print = plateStyle.backgroundImage, printOpacity = plateStyle.opacity;
+        return { opening: box(".home-opening"), sky: box(".home-opening__sky"), h1: box("#home-name"), imprint: box(".home-opening__imprint"), line: box(".home-opening__line"), cue: box(".home-opening__cue"), credit: box(".home-opening__credit"), title: box(".home-title"), print, printOpacity, imprintText: document.querySelector(".home-opening__imprint")?.textContent.replace(/\s+/g, " ").trim(), lineText: document.querySelector(".home-opening__line")?.textContent.trim(), h1Text: document.querySelector("h1")?.textContent.trim(), h1Count: document.querySelectorAll("main h1").length, inOpening: document.querySelector("#home-name")?.closest(".home-opening") !== null, labelledBy: document.querySelector(".home-opening")?.getAttribute("aria-labelledby"), lcp: window.__lcp, vw: innerWidth, vh: innerHeight };
       });
       // The opening fills the first window; the sky covers it entirely (so its picture is a background, never the LCP).
       assert.ok(Math.abs(state.opening.bottom - state.vh) <= 1, `${label}: the opening ends at the window's foot (${state.opening.bottom} of ${state.vh})`);
       assert.ok(state.sky.top <= 0 && state.sky.bottom >= state.vh && state.sky.left <= 0 && state.sky.right >= state.vw, `${label}: the sky covers the window (${JSON.stringify(state.sky)})`);
       assert.match(state.print, plate, `${label}: the developed plate is the comet print`);
+      assert.equal(state.printOpacity, "1", `${label}: and it has developed`);
       // The first window: the name, the imprint, the question, the cue and the credit; the path starts below it.
       assert.equal(state.h1Text, "I. Mads Lieu");
       assert.equal(state.h1Count, 1, `${label}: one h1`);

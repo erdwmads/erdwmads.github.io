@@ -8,9 +8,14 @@ if(gate){
  const name=gate.querySelector('.arrival-name');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const smooth=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t);};
- // Matches the inline fallback in CosmicArrival.astro: a slow load skips the entrance rather than holding the page.
- const PREPARE_CAP=3000;
- let scene,frame,timer,serial=0,active=false,chapter=-1,replayed=false;
+ // A slow network skips the entrance rather than holding a black screen (owner, 2026-12-23). One watch, every 100 ms from
+ // when the dialog opened: after DECIDE beats (about 1.5 s; one is missed while the page itself is busy, so a slow
+ // processor is not taken for a slow network) the 3-D module must be here, and from then on its Earth maps on their way
+ // fast enough to arrive, with SETTLE ms for their upload and the warm-up frames, within PREPARE_CAP, the limit for all.
+ // The inline fallback (src/scripts/inline/arrival-gate.js) counts the first beats. A replay was asked for, so it waits
+ // up to REPLAY_CAP, with Skip at hand.
+ const DECIDE=15,PREPARE_CAP=3000,SETTLE=500,REPLAY_CAP=8000;
+ let scene,frame,timer,watch,serial=0,active=false,chapter=-1,replayed=false;
  // The fixed Replay button serves wider windows; on phones a footer button ([data-arrival-replay]) takes its place
  // (src/styles/folio/components/arrival.css and footer.css), so no fixed control covers the reading column. Focus returns to whichever one started the replay.
  const replays=[replay,...document.querySelectorAll('[data-arrival-replay]')];
@@ -28,7 +33,7 @@ if(gate){
  function leave(){
   if(fade)return;
   if(!gate.open||reduced.matches){finish();return;}
-  cancelAnimationFrame(frame);clearTimeout(timer);
+  cancelAnimationFrame(frame);clearTimeout(timer);clearInterval(watch);
   fade=gate.animate([{opacity:getComputedStyle(gate).opacity},{opacity:0}],{duration:500,easing:'ease-in-out',fill:'forwards'});
   fade.onfinish=()=>finish();
  }
@@ -36,7 +41,7 @@ if(gate){
   if(fade){const f=fade;fade=null;f.onfinish=null;f.cancel();}
   // The inline Skip handler may already have closed the dialog, so an active run also counts as shown.
   const shown=gate.open||active;
-  serial++;active=false;cancelAnimationFrame(frame);clearTimeout(timer);clearTimeout(window.cosmicArrivalFallback);
+  serial++;active=false;cancelAnimationFrame(frame);clearTimeout(timer);clearInterval(watch);clearInterval(window.cosmicArrivalFallback);
   // The class comes off before close(), so the one whole-page restyle that close() forces covers both changes (two
   // restyles in the closing frame made the hand-over stutter, 2026-11-29).
   root.classList.remove('cosmic-arrival-active');
@@ -73,14 +78,18 @@ if(gate){
   // that focus without the focus ring (owner, 2026-11-28), so a pointer user sees Skip at rest; a replay started from
   // the keyboard (a click with detail 0) keeps the browser's choice, and so the focus beam.
   if(!event||event.detail>0){skip.blur();skip.focus({preventScroll:true,focusVisible:false});}else skip.focus({preventScroll:true});
-  timer=setTimeout(finish,Math.max(0,opened+PREPARE_CAP-performance.now()));
+  const until=opened+(event?REPLAY_CAP:PREPARE_CAP);let beats=event?-Infinity:window.cosmicArrivalBeats||0;
+  watch=setInterval(()=>{
+   const now=performance.now(),rest=++beats<DECIDE?0:scene?scene.remaining():Infinity;
+   if(now>=until||rest&&now+rest+SETTLE>until)finish();
+  },100);
   try{
-   const {createGalaxy}=await import('./galaxy.js');if(run!==serial)return;
+   const {createGalaxy}=await import('./galaxy.js');if(run!==serial||fade)return;
    scene=createGalaxy(document.querySelector('#arrival-universe'));
    scene.canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();finish();},{once:true});
    await scene.ready;if(run!==serial)return;
   }catch(error){if(run===serial){console.warn('Entrance animation unavailable:',error);finish();}return;}
-  clearTimeout(window.cosmicArrivalFallback);clearTimeout(timer);
+  clearInterval(window.cosmicArrivalFallback);clearInterval(watch);
   // Shortened in September 2026 so the name arrives sooner; the scene order is unchanged.
   const duration=innerWidth<700?4000:5600;timer=setTimeout(finish,duration+2000);gate.dataset.state='playing';
   let start;
@@ -104,5 +113,5 @@ if(gate){
  window.addEventListener('mads:soft-nav-ready',syncReplay);
  window.addEventListener('mads:fx-state',()=>{if(active&&!allowed())finish();syncReplay();});
  reduced.addEventListener('change',()=>{if(active&&reduced.matches)finish();syncReplay();});
- if(gate.open)play();else{clearTimeout(window.cosmicArrivalFallback);root.classList.remove('cosmic-arrival-active');gate.dataset.state='complete';syncReplay();}
+ if(gate.open)play();else{clearInterval(window.cosmicArrivalFallback);root.classList.remove('cosmic-arrival-active');gate.dataset.state='complete';syncReplay();}
 }

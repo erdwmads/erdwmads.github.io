@@ -92,3 +92,10 @@ test("phones keep floating controls off the reading column", () => {
   assert.match(observatory, /root\.hasAttribute\('data-nav-ready'\)/, "a page without the header controller keeps the dock");
   assert.doesNotMatch(observatory, /cloneNode/, "never a second panel");
 });
+
+test("home-path.js watches the media queries that choose the comet print's file in home-opening.css", () => {
+  const opening = read("../src/styles/folio/pages/home-opening.css"), path = read("../public/assets/js/home-path.js");
+  for (const query of ["(max-width: 760px)", "(min-height: 1000px), (min-resolution: 1.5dppx) and (min-height: 700px)", "(prefers-contrast: more)", "(forced-colors: active)"]) {
+    assert.ok(opening.includes(`@media ${query}`) && path.includes(`"${query}"`), `${query}: the same in home-opening.css and home-path.js`);
+  }
+});

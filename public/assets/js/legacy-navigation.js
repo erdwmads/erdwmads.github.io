@@ -107,7 +107,7 @@
   const root = document.documentElement;
   let fade = null;
   const instantBackdrop = () => reducedMotion.matches || root.classList.contains('ambient-fx-disabled') ||
-    root.classList.contains('mads-power-low') || !root.classList.contains('backdrop-ready') ||
+    root.classList.contains('mads-power-low') || !(root.classList.contains('backdrop-ready') || root.dataset.homePrint) ||
     matchMedia('(prefers-contrast: more), (forced-colors: active)').matches || typeof Element.prototype.animate !== 'function';
   function endFade() {
     if (!fade) return;

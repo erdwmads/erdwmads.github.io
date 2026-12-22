@@ -37,7 +37,7 @@ async function open({ width, height, theme, reducedMotion = "no-preference" }) {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(`${base}/index.html`, { waitUntil: "load" });
-  await page.waitForFunction(() => document.documentElement.classList.contains("backdrop-ready"), null, { timeout: 15000 });
+  await page.waitForFunction(() => document.documentElement.dataset.homePrint && document.documentElement.classList.contains("backdrop-ready"), null, { timeout: 15000 });
   await page.waitForTimeout(2800);
   return { context, page, errors };
 }
@@ -59,7 +59,7 @@ function measure() {
   const header = document.querySelector(".site-header"), headerStyle = getComputedStyle(header), ground = getComputedStyle(header, "::before");
   const skyStyle = getComputedStyle(sky);
   return {
-    vw: innerWidth, vh: innerHeight, y: scrollY, horizon, print: print.backgroundImage,
+    vw: innerWidth, vh: innerHeight, y: scrollY, horizon, print: print.backgroundImage, printOpacity: print.opacity,
     sky: skyBox, skyShown: skyStyle.visibility !== "hidden" && Number(skyStyle.opacity) > 0, cut: parseFloat(skyStyle.getPropertyValue("--open-cut")),
     tile: { left, top, right: left + tileWidth, bottom: top + tileHeight },
     name: box(name), h1: box(document.querySelector("#home-name")), imprint: box(document.querySelector(".home-opening__imprint")), line: box(document.querySelector(".home-opening__line")),
@@ -100,6 +100,7 @@ try {
       const s = await page.evaluate(measure);
       // The photograph fills the first window, and its print reaches past every edge (a background, never the LCP).
       assert.match(s.print, plate, `${label}: the developed print is the comet`);
+      assert.equal(s.printOpacity, "1", `${label}: and it has developed`);
       assert.ok(s.sky.top <= 0 && s.sky.bottom >= s.vh && s.sky.left <= 0 && s.sky.right >= s.vw, `${label}: the sky covers the window (${JSON.stringify(s.sky)})`);
       assert.ok(s.tile.left <= 0 && s.tile.top <= 0 && s.tile.right >= s.vw && s.tile.bottom >= s.vh, `${label}: the painted print covers the window (${JSON.stringify(s.tile)})`);
       assert.ok(s.lcp.at(-1)?.id === "home-name" && s.lcp.every((entry) => !plate.test(entry.url) && !/home-opening__sky/.test(entry.className)), `${label}: the h1 is the LCP and the print never is (${JSON.stringify(s.lcp)})`);

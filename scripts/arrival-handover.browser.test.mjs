@@ -3,7 +3,7 @@
 // locked by structure rather than by frame timing:
 // - html.backdrop-ready lands at load while the entrance is open (observatory-interactions.js), not after an idle wait:
 //   preparing the scene leaves no idle time, so the wait ended exactly as the scene's clock started and the Home comet
-//   print's decode froze the scene's first frame. When the page has loaded before the clock starts, the class is there
+//   print's decode froze the scene's first frame (since 2026-12-23 that print has its own, earlier start, html[data-home-print]). When the page has loaded before the clock starts, the class is there
 //   before it starts. Without the entrance the class still lands after load;
 // - the title, the name and the sky labels, whose opacity the scene writes every frame, are compositor layers while the
 //   entrance runs (will-change: opacity, components/arrival.css), so a fade never repaints their halo;
@@ -12,7 +12,7 @@
 //   (the browser's 10 % black backdrop vanished there: +11 % in pixel values, about +25 % in linear light, at once);
 // - every close takes html.cosmic-arrival-active off before the dialog closes (one whole-page restyle in the closing
 //   frame instead of two): the module's finish() at the natural end, on Skip and on Escape, the inline opener's Skip
-//   while the module is still loading, and its 3 s fallback when the module never loads. Each releases the scroll lock.
+//   while the module is still loading, and its 1.5 s fallback when the module never loads. Each releases the scroll lock.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
@@ -168,7 +168,7 @@ try {
     await context.close();
   }
 
-  // The inline opener on its own: Skip while the module is still loading, and the 3 s fallback when it never loads.
+  // The inline opener on its own: Skip while the module is still loading, and the 1.5 s fallback when it never loads.
   {
     // The module never answers, so the page never finishes parsing its deferred scripts: wait only for the response.
     const { context, page } = await open('space', { route: () => {}, waitUntil: 'commit' });
@@ -205,7 +205,7 @@ try {
   }
 
   console.log(report.join('\n'));
-  console.log('Arrival hand-over passed: the comet print is released at load under the open entrance, the fading words and labels are layers, the dialog has no backdrop and the sky keeps its brightness across the close, and every close takes the entrance class off first.');
+  console.log('Arrival hand-over passed: the page pictures are released at load under the open entrance, the fading words and labels are layers, the dialog has no backdrop and the sky keeps its brightness across the close, and every close takes the entrance class off first.');
 } finally {
   await browser.close();
 }

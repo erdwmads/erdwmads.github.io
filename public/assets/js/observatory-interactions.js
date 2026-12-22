@@ -129,8 +129,8 @@
   // Backdrops (components/backdrop.css): Bennu waits until the page has loaded and the browser is idle, so its image
   // never shares the first requests with the page's own largest image; then it fades in. Once per document. While the
   // entrance is open (2026-11-29) it comes at load instead: preparing the scene leaves no idle time until the scene's
-  // clock starts, so an idle wait landed the Home comet print's decode in the scene's first frame (a 50-230 ms freeze);
-  // at load the print decodes behind the opaque dialog.
+  // clock starts, so an idle wait landed a picture's decode in the scene's first frame (a 50-230 ms freeze); at load it
+  // decodes behind the opaque dialog. Home's comet print starts earlier, on its own (home-path.js, 2026-12-23).
   const addBackdrop = () => root.classList.add('backdrop-ready');
   const showBackdrop = () => root.classList.contains('cosmic-arrival-active') ? addBackdrop() : (window.requestIdleCallback || setTimeout)(addBackdrop, { timeout: 1200 });
   if (document.readyState === 'complete') showBackdrop();

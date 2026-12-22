@@ -129,8 +129,9 @@ try {
     await context.addInitScript(t => { try { localStorage.setItem('mads-theme', t); sessionStorage.setItem('mads-cosmic-arrival-v1', 'done'); } catch {} }, theme);
     const page = await context.newPage();
     await page.goto(`${base}/index.html`);
-    // The plate develops over 1.8 s once the page is idle (html.backdrop-ready): film after that.
-    await page.waitForFunction(() => document.documentElement.classList.contains('backdrop-ready'), null, { timeout: 15000 });
+    // The plate develops over 1.8 s once it is whole (html[data-home-print]), the page's picture once the page is idle
+    // (html.backdrop-ready): film after both.
+    await page.waitForFunction(() => document.documentElement.dataset.homePrint && document.documentElement.classList.contains('backdrop-ready'), null, { timeout: 15000 });
     await page.waitForTimeout(2200);
     await page.addStyleTag({ content: '.ambient-space-layer, .ambient-meteor, .ui2046-system-orbit, .site-header::after { visibility: hidden !important; } .home-opening__sky { animation-play-state: paused, running, running !important; }' });
     // The film measures the path, so the ground under it must depend on the scroll alone: the sky goes back to its
@@ -149,6 +150,9 @@ try {
     await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 85, maxWidth: width, maxHeight: height, everyNthFrame: 1 });
     await wheelPasses(page, height, () => page.waitForTimeout(180));
     await cdp.send('Page.stopScreencast');
+    // On a busy machine the frames are delivered out of order (some 5 % of them, 2026-12-23), which read as the page
+    // turning back and put the first pass among the later ones; their own times give the order they were painted in.
+    frames.sort((p, q) => p.t - q.t);
     // The contrast of each region with its ground in each frame (the mean absolute deviation of its linear luminance
     // from its median), over the part of the region inside the window (at least 15 % of it): at one scroll offset that
     // part is the same on every pass, so the passes compare like with like.

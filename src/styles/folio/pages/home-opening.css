@@ -58,16 +58,6 @@
   }
 }
 
-/* With a script the print is not requested until html.backdrop-ready (after load and idle, as Bennu), so it never
-   competes with the first paint; it then develops over 1.8 s. The name never waits for it. Without a script it shows
-   at once. Never preloaded. */
-@media (scripting: enabled) {
-  html:not(.backdrop-ready) .ui-page-home .home-opening__sky::before {
-    background-image: none;
-    opacity: 0;
-  }
-}
-
 /* The lockup, at the lower left on the ground: the name (thin Montserrat capitals, 2026-12-04) over a fading brass rule, the imprint, the question.
    It lies under the sheet (z -2), so the sheet rises over it. */
 .ui-page-home .home-opening__lockup {
@@ -333,6 +323,21 @@ html.cosmic-arrival-active .ui-page-home .home-opening__sky::before {
   opacity: var(--obs-open-print-entrance);
 }
 
+/* The print is asked for with the first styles and shows only whole (owner, 2026-12-23: on a slow network it came late,
+   from one corner): it waits unseen until home-path.js has it decoded (html[data-home-print]), then develops over
+   1.8 s, or comes with a soft navigation's cross-fade ("now"). After the entrance's rule, so it holds under the dialog
+   too. The name never waits for it; without a script it shows at once. */
+@media (scripting: enabled) {
+  html:not([data-home-print]) .ui-page-home .home-opening__sky::before {
+    opacity: 0;
+    transition: none;
+  }
+
+  html[data-home-print="now"] .ui-page-home .home-opening__sky::before {
+    transition: none;
+  }
+}
+
 /* Low power: the ambient motion (the sky's drift, wider than 760 px, and the cue's bead) pauses (hidden or idle page,
    low power, the entrance, overlays) and stops with FX off. On phones the sky has no drift and only answers the scroll,
    which never pauses. */
@@ -568,7 +573,7 @@ html.cosmic-arrival-active .ui-page-home .home-opening__sky::before {
     transition: opacity 1.8s cubic-bezier(.45, 0, .25, 1), scale 2.6s cubic-bezier(.2, .7, .2, 1), filter 2.1s cubic-bezier(.45, 0, .25, 1);
   }
 
-  html:not(.backdrop-ready) .ui-page-home .home-opening__sky::before {
+  html:not([data-home-print]) .ui-page-home .home-opening__sky::before {
     scale: 1.035;
     filter: var(--obs-open-develop);
   }

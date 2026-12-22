@@ -331,7 +331,7 @@ export const contract = [
       assert.ok(off >= 0 && off < finish.indexOf("gate.close()"), "entry.js finish() takes the class off before gate.close()");
       const inline = read("src/scripts/inline/arrival-gate.js");
       assert.ok(inline.includes("const release=()=>{document.documentElement.classList.remove('cosmic-arrival-active');gate.close();};"), "the inline opener takes the class off before it closes the dialog");
-      assert.ok(inline.includes("cosmicArrivalFallback=setTimeout(()=>{release();") && inline.includes("addEventListener('click',release)"), "the inline 3 s fallback and Skip both release that way");
+      assert.ok(/cosmicArrivalFallback=setInterval\(\(\)=>\{if\([^;]*\)return;release\(\);/.test(inline) && inline.includes("addEventListener('click',release)"), "the inline fallback and Skip both release that way");
     }
   },
   {

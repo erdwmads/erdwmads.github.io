@@ -29,6 +29,11 @@
 //    busy machine, a slow device) cannot take a third of it at once (2026-12-09). A jump (one scroll of more than one
 //    and a half openings: find-in-page, a fragment, a restored position) sets it at once. html.home-sky-eased takes
 //    the scroll-linked fade off (pages/home-opening.css), so without this script that fade stands.
+// 5. The comet print shows only whole (owner, 2026-12-23: on a slow network it painted from one corner): the stylesheet
+//    asks for it with the first styles and holds it unseen; once an Image of the same address has decoded,
+//    html[data-home-print] lets it develop. The other theme or window size may ask for another file, which is held in
+//    the same way unless it has been here before. On a soft navigation to Home a print whole within 800 ms comes with
+//    the page's own cross-fade, without a development of its own ("now"). A failed download is tried again, four times.
 (() => {
   const root = document.documentElement;
   const state = window.madsHomePath || (window.madsHomePath = {});
@@ -51,8 +56,35 @@
     delete root.dataset.homeOpening;
   };
   stop();
+  const prints = state.prints || (state.prints = new Map());
+  state.develop = () => {
+    const sky = document.querySelector(".home-opening__sky");
+    const print = sky?.offsetWidth ? getComputedStyle(sky, "::before") : null;
+    const url = print && print.display !== "none" ? /url\(["']?([^"')]+)/.exec(print.backgroundImage)?.[1] : undefined;
+    if (url && url === state.print) return;
+    // Away from Home a change forgets the print, so Home asks again on the way back.
+    state.print = url;
+    const arrived = root.classList.contains("mads-soft-nav-active") || root.dataset.backdropFade ? performance.now() : -Infinity;
+    const show = () => { if (state.print === url) root.dataset.homePrint = performance.now() - arrived < 800 ? "now" : "whole"; };
+    if (!url || !prints.has(url)) delete root.dataset.homePrint;
+    if (!url) return;
+    if (prints.has(url)) { show(); return; }
+    const load = (attempt) => {
+      const image = new Image();
+      image.src = url;
+      image.decode().catch((error) => { if (!image.naturalWidth) throw error; }).then(() => { prints.set(url, image); show(); }, () => {
+        if (state.print === url && attempt < 5) setTimeout(load, attempt * 2000, attempt + 1);
+        else if (state.print === url) state.print = undefined;
+      });
+    };
+    load(1);
+  };
+  state.develop();
   if (!state.bound) {
     state.bound = true;
+    new MutationObserver(() => state.develop()).observe(root, { attributes: true, attributeFilter: ["data-theme", "data-theme-space"] });
+    // The media queries that choose the print's file, or no print at all, in pages/home-opening.css.
+    for (const query of ["(max-width: 760px)", "(min-height: 1000px), (min-resolution: 1.5dppx) and (min-height: 700px)", "(prefers-contrast: more)", "(forced-colors: active)"]) matchMedia(query).addEventListener?.("change", () => state.develop());
     addEventListener("mads:soft-nav-before-swap", stop);
     // After a soft navigation main has faded in: the sky may cover the window now.
     addEventListener("mads:soft-nav-end", () => state.recheckCover?.());

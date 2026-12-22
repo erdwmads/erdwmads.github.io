@@ -11,11 +11,14 @@
   // finishes the switch (the toggle's words, the ground). A switch to Light after the entrance stands for the session.
   try{localStorage.setItem('mads-theme','space');}catch{}
   const root=document.documentElement;root.setAttribute('data-theme','space');root.setAttribute('data-theme-space','');root.classList.add('theme-preloaded-space');root.style.backgroundColor='';
-  // A failed or slow module must never leave the page behind a modal or a scroll lock; entry.js uses the same 3 s cap.
+  // A failed or slow module must never leave the page behind a modal or a scroll lock: if entry.js has not taken over
+  // within 15 beats of 100 ms (its DECIDE), the page opens without the entrance (owner, 2026-12-23: a slow network held
+  // it black). A beat is missed while the page itself is busy, so a slow processor gets longer, 3 s at most.
   // As in entry.js, the class comes off before close(), so one restyle covers both.
   const release=()=>{document.documentElement.classList.remove('cosmic-arrival-active');gate.close();};
-  window.cosmicArrivalFallback=setTimeout(()=>{release();gate.dataset.state='complete';},3000);
+  window.cosmicArrivalBeats=0;
+  window.cosmicArrivalFallback=setInterval(()=>{if(++window.cosmicArrivalBeats<15&&performance.now()-window.cosmicArrivalOpened<3000)return;release();gate.dataset.state='complete';},100);
   // However the dialog closes (Skip or Back before the module has loaded), release the scroll lock at once.
-  gate.addEventListener('close',()=>{if(gate.open)return;clearTimeout(window.cosmicArrivalFallback);document.documentElement.classList.remove('cosmic-arrival-active');});
+  gate.addEventListener('close',()=>{if(gate.open)return;clearInterval(window.cosmicArrivalFallback);document.documentElement.classList.remove('cosmic-arrival-active');});
   document.querySelector('#arrival-skip')?.addEventListener('click',release);
 })();

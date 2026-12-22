@@ -9,15 +9,32 @@ export function createSolarJourney(host){
  const materials=[],geometries=[],textures=[],planets=[],rings=[];
  const group=new THREE.Group();scene.add(group);
  let disposed=false;
- const loader=new THREE.TextureLoader(),pending=[];
+ // The Earth maps come through fetch at low priority (2026-12-23), so leaving the entrance stops them, which gives a slow
+ // line back to the page's own pictures, and entry.js can ask how long the rest will take. Each is still decoded by an Image.
+ const line=new AbortController(),asked=performance.now(),pending=[];
+ let got=0,size=0,sized=0,first;
+ async function picture(url){
+  const response=await fetch(url,{signal:line.signal,priority:'low'});
+  if(!response.ok)throw new Error(`${url}: ${response.status}`);
+  size+=Number(response.headers.get('content-length'));sized++;
+  const parts=[],reader=response.body.getReader();
+  for(let part;!(part=await reader.read()).done;){first??=performance.now();parts.push(part.value);got+=part.value.length;}
+  const address=URL.createObjectURL(new Blob(parts,{type:response.headers.get('content-type')||''}));
+  try{return await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error(`${url}: not a picture`));image.src=address;});}
+  finally{URL.revokeObjectURL(address);}
+ }
  function texture(url,color=true){
-  let resolve,reject;
-  pending.push(new Promise((yes,no)=>{resolve=yes;reject=no;}));
-  const map=loader.load(url,()=>{if(disposed)map.dispose();resolve();},undefined,reject);
+  const map=new THREE.Texture();
   if(color)map.colorSpace=THREE.SRGBColorSpace;
   map.anisotropy=4;textures.push(map);
+  // Once disposed nobody waits for the maps, and one stopped on its way is no error.
+  const job=picture(url).then(image=>{if(disposed)return;map.image=image;map.needsUpdate=true;},error=>{if(!disposed)throw error;});
+  job.catch(()=>{});pending.push(job);
   return map;
  }
+ // Milliseconds until the maps are here at their pace since the first byte; 0 while it is too early to tell, which is
+ // until each has answered or 600 ms have gone by without.
+ const remaining=()=>sized<pending.length||!got?(performance.now()-asked<600?0:Infinity):(performance.now()-first)*Math.max(0,size-got)/got;
  // 2048 and 1024 WebP derivatives of the 4096 maps; the closing globe never needs the full-size originals.
  const res=innerWidth<700?1024:2048;
  const day=texture(`/assets/img/arrival/earth-day-${res}.webp`),night=texture(`/assets/img/arrival/earth-night-${res}.webp`),cloudMap=texture('/assets/img/arrival/earth-clouds.png',false);
@@ -144,5 +161,5 @@ export function createSolarJourney(host){
   }
   if(!disposed)renderer.compile(scene,camera);
  }
- return {prepare,resize,render,dispose(){disposed=true;labels.remove();textures.forEach(t=>t.dispose());materials.forEach(m=>m.dispose());geometries.forEach(g=>g.dispose());}};
+ return {prepare,resize,render,remaining,dispose(){disposed=true;line.abort();labels.remove();textures.forEach(t=>t.dispose());materials.forEach(m=>m.dispose());geometries.forEach(g=>g.dispose());}};
 }
