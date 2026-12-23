@@ -14,7 +14,7 @@ assert(await page.locator('.obs-fx-panel .research-coordinates').isVisible());aw
 assert.match(await page.locator('.current-focus-section h2').innerText(),/^Dolomite in Orgueil CI1$/);
 assert.deepEqual((await page.locator('.current-focus-section .focus-list dt').allTextContents()).map(t=>t.trim()),['Current question','Target material','Status as of'],'Current Focus keeps three facts (set in capitals by the kicker style)');
 assert.equal(await page.locator('.current-focus-section details').count(),0,'no title disclosure on Home');
-// The full title follows src/data/project.mjs (the owner's thesis title of 2026-11-26) and is shown on the CV.
+// The full title follows src/data/project.mjs (the owner's thesis title of 2026-12-23) and is shown on the CV.
 await page.goto(base+'/cv.html',{waitUntil:'networkidle'});assert.ok((await page.locator('main').innerText()).replace(/\s+/g,' ').includes(formalTitle),'the CV shows the full research title');
 // Section links (an in-page hash) scroll to their section without rebuilding the page.
 for(const [route,ids] of [['research',['research-focus-title','research-methods-title']],['ryugu-bennu',['missions-title','planetary-title','research-scale-title','comparison-title']]]){await page.goto(base+'/'+route+'.html',{waitUntil:'networkidle'});

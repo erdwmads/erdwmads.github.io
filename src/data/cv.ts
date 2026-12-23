@@ -60,7 +60,7 @@ export const researchExperience: readonly CvEntry[] = [
     href: "research.html#research-focus-title",
     details: [
       {
-        text: "Ordered Dolomite in the Orgueil CI1 Chondrite: An Astromineralogical Study of Its Composition, Structure and Low-Temperature Formation during Parent-Body Aqueous Alteration"
+        text: "Cation Order and Merohedral Twinning in Dolomite from the Orgueil CI1 Chondrite: An Astromineralogical Study of Their Origin during Aqueous Alteration"
       },
       { text: ["Mineralogy Laboratory, Waseda University", "Mikouchi Laboratory, The University Museum, The University of Tokyo"] },
       { label: "Advisers", text: "Taiga Okumura; Takashi Mikouchi" },

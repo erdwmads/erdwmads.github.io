@@ -9,15 +9,23 @@ Until 2026-11-30 the agents kept this record in a local handoff note outside the
 ## Now
 
 - Updated: 2026-12-23 by Claude Code.
-- Active editor: Claude Code, on baseline `51888a4`, publishing Home on a slow network (entry of 2026-12-23) on the owner's "上线" (2026-12-23). Reserved until it is deployed: `src/scripts/arrival/`, `src/scripts/inline/arrival-gate.js`, `src/styles/folio/pages/home-opening.css`, `src/pages/index.astro`, `public/assets/js/home-path.js`, `legacy-navigation.js` and `observatory-interactions.js`, the arrival, Home and image scripts and tests it touched in `scripts/`, `docs/ui-invariants.md`, `docs/image-inventory.md`, `public/assets/img/opening/PROVENANCE.md` and this log.
-- Codex's deployment confirmation for `51888a4` below is still uncommitted; it goes with the next release.
+- Active editor: Claude Code, on baseline `28f9cf5`, publishing the new thesis title (entry of 2026-12-23) on the owner's word (2026-12-23). Reserved until it is deployed: `src/data/project.mjs`, `src/data/cv.ts`, `scripts/project-facts.test.mjs`, `scripts/site-refinement.browser.test.mjs` and this log, which also carries the deployment confirmation for `28f9cf5`.
 - The owner has not yet supplied photographs for the photo wall. No photography data or images are reserved.
 - Codex: Home comet tablet fix deployed at `9054a8f` (run 46417035063); three-mission player and header gold trace at `d64f462` (run 46366115344); release batch at 7c31c92 (run 46355733224).
-- Live site: `51888a4` (run 49329309869), Home name and laboratory caption, on top of `3e9b0b0` (run 49296620488), archive reading paths and viewer fixes, on top of `22dbeea` (run 48702593373), Home's comet entrance and the `opening-cover` test fix, on top of `05e1bf3` (run 48225516918), the four test fixes, on top of `772d92e` (run 48210105873), the reduction, on top of `f925f37` (run 47729850753), the Paper Shelf from the thesis's references, on top of `1b2a7ec` (run 47717426955), the CV's school places, on top of `e792621` (run 47716422149), the darker entrance, with `30af8a1`, Codex's mission notebook test (entries below), on top of `9f5d504` (run 47287469950), the Research Log removal.
+- Live site: `28f9cf5` (run 51168818850), Home on a slow network, on top of `51888a4` (run 49329309869), Home name and laboratory caption, on top of `3e9b0b0` (run 49296620488), archive reading paths and viewer fixes, on top of `22dbeea` (run 48702593373), Home's comet entrance and the `opening-cover` test fix, on top of `05e1bf3` (run 48225516918), the four test fixes, on top of `772d92e` (run 48210105873), the reduction, on top of `f925f37` (run 47729850753), the Paper Shelf from the thesis's references, on top of `1b2a7ec` (run 47717426955), the CV's school places, on top of `e792621` (run 47716422149), the darker entrance, with `30af8a1`, Codex's mission notebook test (entries below), on top of `9f5d504` (run 47287469950), the Research Log removal.
 - Stardust phase 1 (built by Codex) was published at the owner's request so that it can be reviewed on the live site.
 - Codex: the mission notebook regression test was published with the darker entrance on the owner's "連 Codex 的一起上線" (2026-12-07).
 - Waiting for the owner:
+  - Agreed for a later round (owner, 2026-12-23): the four browser tests that fail on the live version (`style-snapshot`, `layout-shift`, `focus-visibility`, `planetary-explorer`; entry of 2026-12-23).
   - Deferred ideas, not started: Talks & Posters, a Japanese edition.
+
+## 2026-12-23 — Claude Code — the CV carries the new thesis title
+
+- Did: the owner changed the subtitle of the thesis on 2026-12-23. The full research title now reads as on the thesis cover, on the CV (`src/data/cv.ts`) and as `formalTitle` in `src/data/project.mjs`, which `ppt-data.json` exports as `researchTheme`. The unit test that pins it and a comment in `site-refinement.browser` follow. No other text, status or style changed.
+- Checks: 687 unit tests, build, PPT export, site check, CSS lint (235,870 of 278,528 bytes). Seven Edge browser tests that open the CV pass on that build: `site-refinement` (it looks for the full title there), `whole-site-content`, `page-width`, `site-audit`, `reading-tools`, `experimental-folio-access` and `site-control-clearance`. The CV was looked at in Space and Light at 1440 px and in Light at 390 px. The full browser suite was not run.
+- Commit: uncommitted.
+- Status: approved for publication (owner, 2026-12-23).
+- Next: nothing pending from this round.
 
 ## 2026-12-23 — Claude Code — Home on a slow network
 
@@ -25,8 +33,8 @@ Until 2026-11-30 the agents kept this record in a local handoff note outside the
 - Measured in Edge, simulated lines, from navigation, before and after: entrance closed at 5.7 s and 4.2 s (400 kbps), 4.4 s and 3.0 s (1 Mbps), desktop and phone alike; the comet whole at 5.8 to 6.9 s (400 kbps) and 3.1 to 3.3 s (1 Mbps). On a line of about 2 to 4 Mbps the desktop entrance is still skipped, as before; at full speed it plays.
 - Checks: 687 unit tests, build, PPT export, site check, CSS lint (235,870 of 278,528 bytes), image audit. All 126 browser tests: 122 pass. `style-snapshot` (the Home emblem caption of `51888a4`, never recorded), `layout-shift` (Paper Shelf group counts, 0.0011), `focus-visibility` (Returned samples, the planetary panel under the header) and `planetary-explorer` (line 222, the Retry button after a failed download) fail in the same way on the live version, so they are not from this round and are left as they are.
 - Tests: new `home-slow-network.browser` (it fails on the live version). `home-scroll-light` now sorts its film by the frames' own times: on a busy machine they are delivered out of order, which failed it on both versions; its limits are unchanged and it still catches a fault put in on purpose.
-- Commit: uncommitted.
-- Status: approved for publication (owner, 2026-12-23: publish now, the four tests that already fail on the live version later).
+- Commit: `28f9cf5` Open Home properly on a slow network.
+- Status: deployed (owner, 2026-12-23: publish now, the four tests that already fail on the live version later). GitHub Pages run [51168818850](https://github.com/erdwmads/erdwmads.github.io/actions/runs/51168818850) passed build and deploy.
 - Next: those four tests, as a round of their own.
 
 ## 2026-12-15 — Codex — published the Home name and laboratory caption
