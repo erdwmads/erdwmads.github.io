@@ -8,23 +8,30 @@ Until 2026-11-30 the agents kept this record in a local handoff note outside the
 
 ## Now
 
-- Updated: 2026-12-23 by Claude Code.
-- Active editor: Claude Code, on baseline `28f9cf5`, publishing the new thesis title (entry of 2026-12-23) on the owner's word (2026-12-23). Reserved until it is deployed: `src/data/project.mjs`, `src/data/cv.ts`, `scripts/project-facts.test.mjs`, `scripts/site-refinement.browser.test.mjs` and this log, which also carries the deployment confirmation for `28f9cf5`.
+- Updated: 2026-12-30 by Claude Code.
+- Active editor: Claude Code, on baseline `0c6ba2a`. First the CV without its two school entries (published on the owner's "直接上線", 2026-12-30), then smoother motion on Home. Reserved: `src/data/cv.ts`, and for Home `src/pages/index.astro`, `src/scripts/arrival/`, `src/styles/folio/pages/home*.css`, `public/assets/js/`, their tests and this log.
 - The owner has not yet supplied photographs for the photo wall. No photography data or images are reserved.
 - Codex: Home comet tablet fix deployed at `9054a8f` (run 46417035063); three-mission player and header gold trace at `d64f462` (run 46366115344); release batch at 7c31c92 (run 46355733224).
-- Live site: `28f9cf5` (run 51168818850), Home on a slow network, on top of `51888a4` (run 49329309869), Home name and laboratory caption, on top of `3e9b0b0` (run 49296620488), archive reading paths and viewer fixes, on top of `22dbeea` (run 48702593373), Home's comet entrance and the `opening-cover` test fix, on top of `05e1bf3` (run 48225516918), the four test fixes, on top of `772d92e` (run 48210105873), the reduction, on top of `f925f37` (run 47729850753), the Paper Shelf from the thesis's references, on top of `1b2a7ec` (run 47717426955), the CV's school places, on top of `e792621` (run 47716422149), the darker entrance, with `30af8a1`, Codex's mission notebook test (entries below), on top of `9f5d504` (run 47287469950), the Research Log removal.
+- Live site: `0c6ba2a` (run 51267689861), the new thesis title on the CV, on top of `28f9cf5` (run 51168818850), Home on a slow network, on top of `51888a4` (run 49329309869), Home name and laboratory caption, on top of `3e9b0b0` (run 49296620488), archive reading paths and viewer fixes, on top of `22dbeea` (run 48702593373), Home's comet entrance and the `opening-cover` test fix, on top of `05e1bf3` (run 48225516918), the four test fixes, on top of `772d92e` (run 48210105873), the reduction, on top of `f925f37` (run 47729850753), the Paper Shelf from the thesis's references, on top of `1b2a7ec` (run 47717426955), the CV's school places, on top of `e792621` (run 47716422149), the darker entrance, with `30af8a1`, Codex's mission notebook test (entries below), on top of `9f5d504` (run 47287469950), the Research Log removal.
 - Stardust phase 1 (built by Codex) was published at the owner's request so that it can be reviewed on the live site.
 - Codex: the mission notebook regression test was published with the darker entrance on the owner's "連 Codex 的一起上線" (2026-12-07).
 - Waiting for the owner:
   - Agreed for a later round (owner, 2026-12-23): the four browser tests that fail on the live version (`style-snapshot`, `layout-shift`, `focus-visibility`, `planetary-explorer`; entry of 2026-12-23).
   - Deferred ideas, not started: Talks & Posters, a Japanese edition.
 
+## 2026-12-30 — Claude Code — CV without the schools before university
+
+- Did: removed the two school entries (high school and junior high school) from Education on the CV (`src/data/cv.ts`), on the owner's decision; the University of Tokyo and Waseda University remain. The portrait stays.
+- Commit: uncommitted.
+- Status: approved for publication (owner, 2026-12-30: "拿掉吧，直接上線").
+- Next: none.
+
 ## 2026-12-23 — Claude Code — the CV carries the new thesis title
 
 - Did: the owner changed the subtitle of the thesis on 2026-12-23. The full research title now reads as on the thesis cover, on the CV (`src/data/cv.ts`) and as `formalTitle` in `src/data/project.mjs`, which `ppt-data.json` exports as `researchTheme`. The unit test that pins it and a comment in `site-refinement.browser` follow. No other text, status or style changed.
 - Checks: 687 unit tests, build, PPT export, site check, CSS lint (235,870 of 278,528 bytes). Seven Edge browser tests that open the CV pass on that build: `site-refinement` (it looks for the full title there), `whole-site-content`, `page-width`, `site-audit`, `reading-tools`, `experimental-folio-access` and `site-control-clearance`. The CV was looked at in Space and Light at 1440 px and in Light at 390 px. The full browser suite was not run.
-- Commit: uncommitted.
-- Status: approved for publication (owner, 2026-12-23).
+- Commit: `0c6ba2a` Give the CV the new thesis title.
+- Status: deployed (owner, 2026-12-23). GitHub Pages run [51267689861](https://github.com/erdwmads/erdwmads.github.io/actions/runs/51267689861) passed build and deploy; the public CV and `ppt-data.json` show the new title and no longer the old one.
 - Next: nothing pending from this round.
 
 ## 2026-12-23 — Claude Code — Home on a slow network

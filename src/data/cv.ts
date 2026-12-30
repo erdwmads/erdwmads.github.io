@@ -40,16 +40,6 @@ export const education: readonly CvEntry[] = [
         text: "Undergraduate training in Earth sciences, mineralogy, geochemistry, planetary science, physics, field geology, and analytical methods."
       }
     ]
-  },
-  {
-    date: "2018/09 – 2021/06",
-    title: "East China Model High School",
-    details: [{ text: "Jing'an District, Shanghai", muted: true }]
-  },
-  {
-    date: "2014/09 – 2018/06",
-    title: "Shanghai Nanyang Model Junior High School",
-    details: [{ text: "Xuhui District, Shanghai", muted: true }]
   }
 ];
 
