@@ -21,12 +21,12 @@ const chipText = locator => locator.evaluateAll(chips => chips.map(chip => [...c
 
 // Version 1's columns as exhibits (2026-11-26): the steps stand in its grid with open gutters, no ground between
 // them and no face of their own (each opens under its fading start line); the status is small text after a marker
-// whose shape repeats it, never the colour alone: filled for in progress, open for next, dashed for planned work,
+// whose shape repeats it, never the colour alone: a ringed dot for completed, filled for in progress, open for next, dashed for planned work,
 // half-filled for the interpretation. The chip itself has no edge or wash.
 const cards = locator => locator.evaluate(list => [...list.children].map(item => {
   const box = item.getBoundingClientRect(), chip = item.querySelector('.pathway-chip');
   const chipStyle = getComputedStyle(chip), mark = getComputedStyle(chip, '::before');
-  const shape = mark.backgroundImage.includes('gradient') ? 'half' : mark.backgroundColor !== 'rgba(0, 0, 0, 0)' ? 'filled' : mark.borderTopStyle === 'dashed' ? 'dashed' : 'open';
+  const shape = mark.backgroundImage.includes('radial-gradient') ? 'ringed' : mark.backgroundImage.includes('gradient') ? 'half' : mark.backgroundColor !== 'rgba(0, 0, 0, 0)' ? 'filled' : mark.borderTopStyle === 'dashed' ? 'dashed' : 'open';
   return { status: item.dataset.status, top: Math.round(box.top), left: Math.round(box.left), width: Math.round(box.width), face: getComputedStyle(item).backgroundColor,
     chipBox: chipStyle.borderTopStyle !== 'none' || chipStyle.backgroundColor !== 'rgba(0, 0, 0, 0)', round: mark.borderTopLeftRadius === '50%', shape };
 }));
@@ -48,8 +48,7 @@ try {
   assert.equal(await pathway.locator('> li').count(), 7);
   assert.deepEqual(await chipText(pathway.locator('.pathway-chip')), statuses, 'chips show the status as visible text');
   assert.deepEqual(await pathway.locator('.pathway-chip .visually-hidden').allTextContents(), statuses.map(() => 'Status: '));
-  assert.match(await page.locator('.research-pathway .pathway-status-note').innerText(), /Status as of October 2026 · a plan under discussion, not a checklist of completed results/i);
-  assert.doesNotMatch(await page.locator('main').innerText(), /\bCompleted\b/);
+  assert.match(await page.locator('.research-pathway .pathway-status-note').innerText(), /Status as of January 2027 · measurements completed, results not yet published/i);
   // Keyboard disclosure: Tab reaches the summary, Enter opens it, and the scope text is readable.
   const sem = pathway.locator('[data-step="sem-bse"]');
   await sem.locator('summary').focus();
@@ -77,7 +76,7 @@ try {
   assert.ok(steps.every(step => step.face === 'rgba(0, 0, 0, 0)' && !step.chipBox), 'no step and no status chip draws a face or an edge');
   assert.ok(steps[0].top === steps[1].top && steps[1].top === steps[2].top && steps[3].top > steps[0].top, 'three exhibits a row');
   assert.ok(steps.every(step => step.round), 'every status marker is a circle (a pathway status, not an evidence square)');
-  assert.deepEqual(steps.map(step => step.shape), steps.map(step => ({ 'in-progress': 'filled', next: 'open', planned: 'dashed', interpretation: 'half' })[step.status]), 'the marker shape repeats the status');
+  assert.deepEqual(steps.map(step => step.shape), steps.map(step => ({ completed: 'ringed', 'in-progress': 'filled', next: 'open', planned: 'dashed', interpretation: 'half' })[step.status]), 'the marker shape repeats the status');
   assert.ok(steps.at(-1).status === 'interpretation' && steps.at(-1).width >= grid.width - 3, 'the interpretation, alone on its row, spans it');
   // In a step the number and the chip share its first line, the number at the left and the chip at the right; the
   // title stands under them.
@@ -90,7 +89,7 @@ try {
   const apart = await key.evaluate(el => ({ gap: el.getBoundingClientRect().top - el.parentElement.querySelector('.analytical-pathway').getBoundingClientRect().bottom, size: parseFloat(getComputedStyle(el.querySelector('#marks-key-title')).fontSize), steps: el.querySelectorAll('h3').length }));
   assert.ok(apart.gap >= 40 && apart.size <= 12 && apart.steps === 0, `the key reads as a caption set apart from the steps: ${JSON.stringify(apart)}`);
   assert.deepEqual(await key.locator('dl > div').evaluateAll(groups => groups.map(group => [...group.querySelectorAll('.marker')].map(mark => mark.dataset.value))), [
-    ['in-progress', 'next', 'planned', 'interpretation'],
+    ['completed', 'interpretation'],
     ['measured', 'literature', 'planned', 'interpretation'],
     ['model']
   ], 'the key distinguishes step status, kind of evidence and illustrations');

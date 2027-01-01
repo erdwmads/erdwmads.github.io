@@ -72,7 +72,7 @@
   line-height: 1.8;
 }
 
-/* The status as small text after its marker (components/marker.css): In progress in brass, Next in the link colour,
+/* The status as small text after its marker (components/marker.css): Completed and In progress in brass, Next in the link colour,
    Planned and the interpretation muted (the interpretation in italic). The words carry the status; the marker's shape
    repeats it, never the colour alone. */
 .analytical-pathway .pathway-chip {
@@ -80,6 +80,7 @@
   color: var(--obs-muted);
 }
 
+.analytical-pathway .pathway-chip[data-status="completed"],
 .analytical-pathway .pathway-chip[data-status="in-progress"] {
   color: var(--obs-accent);
 }

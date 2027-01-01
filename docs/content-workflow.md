@@ -21,7 +21,7 @@ Some facts stay in `project.mjs` as the record but are shown nowhere since 2026-
 
 Keep `questionShort` ("Dolomite in Orgueil CI1") stable at the project level unless the project scope changes.
 
-Pathway statuses (`In progress`, `Next`, `Planned`, `Interpretation`, dated by `statusAsOf`) are set by the owner; all seven were owner-confirmed for October 2026. Never mark a step `Completed` without the owner's confirmation: `scripts/project-facts.test.mjs` and `check:site` fail on any other status, and the test pins each step's status, so a change is a deliberate edit to both `project.mjs` and the test.
+Pathway statuses (`Completed`, `In progress`, `Next`, `Planned`, `Interpretation`, dated by `statusAsOf`) are set by the owner, who said on 2027-01-01 that steps 01 to 06 are done. `Completed` means that the measurements of the thesis were made; the results are unpublished, so a step never says what was found. Never mark a step `Completed` without the owner's confirmation: `scripts/project-facts.test.mjs` and `check:site` fail on any other status, and the test pins each step's status, so a change is a deliberate edit to both `project.mjs` and the test.
 
 Still hand-written: the Research experience entry (`researchExperience` in `src/data/cv.ts`), the rest of the Home text in `src/data/home.ts`, page meta descriptions in `src/pages/*.astro`, the Interface 2046 HUD labels in `public/assets/js/research-coordinates.js` and the field-guide focus sentence in `src/scripts/planetary-explorer.js`.
 

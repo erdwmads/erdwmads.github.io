@@ -10,10 +10,10 @@
 //
 // It is a plain ES module with JSDoc types, so Astro pages and Node scripts import it without flags.
 // Public prose is English. Keep the evidence calibrated: Ca–Mg carbonates are "reported as dolomite" or
-// candidates until structural evidence exists, and planned EBSD, FIB, single-grain XRD and TEM work is
-// never described as completed.
+// candidates, and a completed step says that its measurement was made, never what it found: the results are
+// unpublished.
 
-/** @typedef {'In progress' | 'Next' | 'Planned' | 'Interpretation'} PathwayStatus */
+/** @typedef {'Completed' | 'In progress' | 'Next' | 'Planned' | 'Interpretation'} PathwayStatus */
 
 /**
  * @typedef {object} Technique A method entry with an external method reference (shown in the research atlas until
@@ -74,7 +74,7 @@ export const focusSummary = 'My current graduation research investigates Ca–Mg
 /** Project context (shown on the protected graduation page until 2026-12-04). */
 export const projectContext = Object.freeze([
   'This project investigates Ca–Mg carbonates reported as dolomite in the Orgueil CI1 chondrite at micro- to nanometre scales. It examines their morphology, chemical composition, and spatial relationship with clay-rich regions, and tests whether their crystal structure confirms dolomite. The aim is to constrain their formation conditions during parent-body aqueous alteration.',
-  'SEM–EDS and EPMA observations are under way. Next, EBSD is planned to select and orient regions for focused ion beam (FIB) preparation; FIB sections will then be examined by TEM, and a FIB-prepared grain by single-grain XRD. Together these methods are intended to connect occurrence, morphology, chemical composition, and crystal structure.'
+  'The SEM–EDS, EPMA, EBSD, single-grain XRD and TEM measurements were completed in 2026, with focused ion beam (FIB) preparation of one grain for XRD and of a section of another for TEM. Together these methods are intended to connect occurrence, morphology, chemical composition, and crystal structure.'
 ]);
 
 /** Material summary (shown in the research atlas until 2026-12-08). */
@@ -88,15 +88,16 @@ export const subQuestions = Object.freeze([
 ]);
 
 /**
- * Status of the Analytical Pathway while the plan is still under discussion: all seven steps owner-confirmed for
- * October 2026 (step 01, Sample selection, confirmed on 2026-10-28).
- * Statuses are set by the owner. Never raise a step to "Completed" (or add that status) without the owner's
- * explicit confirmation; scripts/project-facts.test.mjs fails on it.
+ * Status of the Analytical Pathway. The owner said on 2027-01-01 that steps 01 to 06 are done, and each was checked
+ * against the instrument records and the thesis's methods the same day. "Completed" means that the measurements of
+ * the thesis were made; it reports no result. Formation conditions stays an interpretation.
+ * Statuses are set by the owner. Never raise a step to "Completed" without the owner's explicit confirmation;
+ * scripts/project-facts.test.mjs pins every step.
  */
-export const statusAsOf = 'October 2026';
+export const statusAsOf = 'January 2027';
 
 /** @type {readonly PathwayStatus[]} */
-export const pathwayStatuses = Object.freeze(['In progress', 'Next', 'Planned', 'Interpretation']);
+export const pathwayStatuses = Object.freeze(['Completed', 'In progress', 'Next', 'Planned', 'Interpretation']);
 
 /** @type {readonly PathwayStep[]} */
 export const pathway = Object.freeze([
@@ -106,7 +107,7 @@ export const pathway = Object.freeze([
     purpose: 'Identify suitable Orgueil CI1 material and carbonate-bearing regions.',
     canAnswer: 'Which sections and areas hold carbonate candidates in their clay-rich matrix, so that later analyses target the intended grains and contacts.',
     cannotEstablish: 'Selection identifies no mineral: a chosen region holds candidates, not confirmed dolomite. A few sections may not represent the whole meteorite.',
-    status: 'In progress'
+    status: 'Completed'
   },
   {
     id: 'sem-bse',
@@ -114,48 +115,48 @@ export const pathway = Object.freeze([
     purpose: 'Document morphology, texture and spatial relations to clay-rich areas.',
     canAnswer: 'Where are the grains, what shapes do they have, and how do they meet the surrounding material? Electron images reveal textures; EDS can screen elemental composition.',
     cannotEstablish: 'Brightness alone cannot identify dolomite. EDS signals can mix adjacent phases and do not establish crystal structure.',
-    status: 'In progress',
+    status: 'Completed',
     methodLabel: 'SEM–EDS',
     technique: { title: 'SEM / Scanning electron microscopy', href: 'https://serc.carleton.edu/research_education/geochemsheets/techniques/SEM.html', linkLabel: 'SEM method reference' }
   },
   {
     id: 'epma-mapping',
-    title: 'EPMA mapping',
-    purpose: 'Constrain elemental distribution and carbonate chemistry.',
-    canAnswer: 'How much Ca, Mg, Fe and other measured elements are present, and how does composition vary across a grain?',
+    title: 'EPMA analyses',
+    purpose: 'Constrain carbonate chemistry, point by point, in selected grains.',
+    canAnswer: 'How much Ca, Mg, Fe and other measured elements are present, and how does composition vary between the analysed points?',
     cannotEstablish: 'Small grains or inclusions can yield mixed analyses. Quantitative chemistry needs standards and corrections; chemistry alone, including a Ca/Mg ratio near 1:1, does not establish atomic ordering.',
-    status: 'In progress',
+    status: 'Completed',
     methodLabel: 'EPMA',
     technique: { title: 'EPMA / Electron probe microanalysis', href: 'https://www.dal.ca/sites/electron-microprobe-lab/analysis/drg4.html', linkLabel: 'EPMA method reference' }
   },
   {
     id: 'ebsd-fib',
-    title: 'EBSD-guided FIB preparation',
-    purpose: 'EBSD mapping will be used to select and orient regions for focused ion beam (FIB) sections and a single grain.',
-    canAnswer: 'Which crystalline grains and contacts are suitable for structural work, and how they are oriented, so that FIB sections and a single grain can be cut from the intended regions.',
+    title: 'EBSD and FIB preparation',
+    purpose: 'EBSD guided the focused ion beam (FIB) cut of one grain for TEM; a second grain was cut for XRD.',
+    canAnswer: 'Which crystalline grains are suitable for structural work, and how they are oriented, so that a FIB section can be cut in the intended direction.',
     cannotEstablish: 'Preparation selects and shapes material; it is not a structural result. Fine-grained or poorly polished areas may give weak patterns, and a FIB section samples only a small part of a grain.',
-    status: 'Next',
-    methodLabel: 'EBSD-guided FIB preparation',
+    status: 'Completed',
+    methodLabel: 'EBSD and FIB preparation',
     illustration: { kind: 'kikuchi', caption: 'Kikuchi bands, one for each set of lattice planes; where they cross, the orientation of a grain can be read.' }
   },
   {
     id: 'single-grain-xrd',
     title: 'Single-grain XRD',
-    purpose: 'A FIB-prepared grain will be used to test crystal structure and carbonate ordering.',
+    purpose: 'A FIB-cut block of one grain was measured to test crystal structure and carbonate ordering.',
     canAnswer: 'Which crystal structure is present? Single-grain diffraction can test lattice parameters and atomic ordering.',
-    cannotEstablish: 'A suitable crystalline grain and usable diffraction are required; here the grain is planned to be prepared by focused ion beam (FIB). Mixed phases or weak diffraction complicate interpretation, and diffraction does not by itself explain a growth history.',
-    status: 'Planned',
+    cannotEstablish: 'One grain does not stand for every carbonate in the section. Mixed phases or weak diffraction complicate interpretation, and diffraction does not by itself explain a growth history.',
+    status: 'Completed',
     methodLabel: 'single-grain XRD',
     technique: { title: 'XRD / X-ray diffraction', href: 'https://serc.carleton.edu/research_education/geochemsheets/techniques/SXD.html', linkLabel: 'XRD method reference' },
     illustration: { kind: 'reciprocal-lattice', caption: 'The reflections of one grain: their positions give its lattice, their strengths the arrangement of its atoms.' }
   },
   {
     id: 'tem',
-    title: 'TEM / EDS / diffraction',
-    purpose: 'FIB sections will be examined for nanoscale interfaces, defects and local structure.',
+    title: 'TEM / electron diffraction',
+    purpose: 'A FIB section of one grain was examined for nanoscale interfaces, defects and local structure.',
     canAnswer: 'What happens at the nanometre-scale contact between minerals? Imaging and electron diffraction can examine local structure and orientation.',
-    cannotEstablish: 'An electron-transparent specimen requires preparation; FIB sections from regions selected and oriented by EBSD are planned. The observed region is very small, so it must be related back to the wider texture.',
-    status: 'Planned',
+    cannotEstablish: 'An electron-transparent specimen requires preparation, which can itself alter the material. The observed region is very small, so it must be related back to the wider texture.',
+    status: 'Completed',
     methodLabel: 'TEM',
     technique: { title: 'TEM / Transmission electron microscopy', href: 'https://www.nlr.gov/materials-science/transmission-electron-microscopy', linkLabel: 'TEM method reference' }
   },
@@ -175,12 +176,12 @@ export const pathway = Object.freeze([
 
 /**
  * Methods with their current status, derived from the pathway so the two cannot drift:
- * "SEM–EDS and EPMA in progress · EBSD-guided FIB preparation next · single-grain XRD and TEM planned".
+ * "SEM–EDS, EPMA, EBSD and FIB preparation, single-grain XRD, TEM completed".
  */
-export const methodsSummary = ['In progress', 'Next', 'Planned']
+export const methodsSummary = ['Completed', 'In progress', 'Next', 'Planned']
   .map(status => {
     const labels = pathway.filter(step => step.status === status && step.methodLabel).map(step => step.methodLabel);
-    return labels.length ? `${labels.join(' and ')} ${status.toLowerCase()}` : '';
+    return labels.length ? `${labels.join(', ')} ${status.toLowerCase()}` : '';
   })
   .filter(Boolean)
   .join(' · ');
@@ -206,7 +207,7 @@ export const comparisonMaterials = Object.freeze({
     label: 'Research material',
     title: 'Orgueil CI1 chondrite',
     designation: 'CI1 · observed fall, 1864 · France',
-    canShow: 'Textures, chemistry and, with the planned structural work, the crystal structure of Ca–Mg carbonate candidates within an aqueously altered, clay-rich CI1 matrix.',
+    canShow: 'Textures, chemistry and crystal structure of Ca–Mg carbonate candidates within an aqueously altered, clay-rich CI1 matrix.',
     cannotShow: 'Its parent body is unknown. Orgueil fell in 1864 and has been on Earth since, so terrestrial alteration has to be separated from parent-body features.'
   }),
   returned: Object.freeze({

@@ -53,7 +53,7 @@ export default async function checkResearch({ distDir, publicDir, fail, readDist
     if (!new RegExp(`<h2 id="research-focus-title">\\s*${escapedQuestion}\\s*</h2>`).test(html)) fail("research.html: h2#research-focus-title must state the canonical research question from project.mjs");
     const chips = [...html.matchAll(/<span class="pathway-chip"[^>]*>([\s\S]*?)<\/span>\s*<\/div>/g)].map((match) => match[1].replace(/<[^>]+>/g, "").replace(/^Status: /, ""));
     if (!html.includes('data-analytical-pathway="full"') || chips.length !== projectFacts.pathway.length) fail("research.html: the Analytical Pathway must render every step with a status chip");
-    if (chips.some((chip) => !projectFacts.pathwayStatuses.includes(chip))) fail(`research.html: unknown or completed Analytical Pathway status (${chips.join(", ")})`);
+    if (chips.some((chip) => !projectFacts.pathwayStatuses.includes(chip))) fail(`research.html: unknown Analytical Pathway status (${chips.join(", ")})`);
   }
 
   // The calibrated wording of the mineral record: the Research masthead names the carbonates as reported, not
@@ -64,8 +64,8 @@ export default async function checkResearch({ distDir, publicDir, fail, readDist
   for (const [file, html] of [["index.html", homePage], ["research.html", researchPage]]) {
     if (/primitive chondritic constituent/i.test(html)) fail(`${file}: use the plain-English formation wording`);
   }
-  if (!researchPage.includes("EBSD-guided FIB preparation") || !researchPage.includes("not a checklist of completed results")) {
-    fail("research.html: Analytical Pathway must show the planned EBSD-guided FIB step and the not-completed caveat");
+  if (!researchPage.includes("EBSD and FIB preparation") || !researchPage.includes("measurements completed, results not yet published")) {
+    fail("research.html: Analytical Pathway must show the EBSD and FIB step and say that the results are not yet published");
   }
 
   // Home ((g) revert to version 1, 2026-11-26): the title page sets version 1's lead straight after the masthead, the

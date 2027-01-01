@@ -32,11 +32,11 @@ test("a plate accepts only the EvidenceStatus kinds, and model corners only for 
   assert.throws(() => plateProps({ ...plate, width: "bleed" }), /unknown width/);
 });
 
-test("markers name only pathway statuses and evidence kinds, never a completed state", () => {
-  assert.deepEqual([...markerValues.status], ["in-progress", "next", "planned", "interpretation"]);
+test("markers name only pathway statuses and evidence kinds, and completed is never a kind of evidence", () => {
+  assert.deepEqual([...markerValues.status], ["completed", "in-progress", "next", "planned", "interpretation"]);
   assert.deepEqual([...markerValues.evidence], Object.keys(evidenceKinds));
   assert.deepEqual(markerProps({ kind: "status", value: "planned" }), { kind: "status", value: "planned" });
-  assert.throws(() => markerProps({ kind: "status", value: "completed" }), /unknown status value "completed"/);
+  assert.throws(() => markerProps({ kind: "evidence", value: "completed" }), /unknown evidence value "completed"/);
   assert.throws(() => markerProps({ kind: "evidence", value: "in-progress" }), /unknown evidence value/);
   assert.throws(() => markerProps({ kind: "badge", value: "next" }), /unknown kind "badge"/);
   // Every pathway status in the project data has a marker.

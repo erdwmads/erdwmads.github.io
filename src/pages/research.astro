@@ -8,7 +8,7 @@ import AnalyticalPathway from "../components/AnalyticalPathway.astro";
 import { evidenceKinds } from "../components/evidence-status.js";
 import { getPageScripts } from "../data/site";
 import { inlineScripts } from "../lib/inline-scripts";
-import { pathwayStatuses, question, subQuestions } from "../data/project.mjs";
+import { pathway, pathwayStatuses, question, subQuestions } from "../data/project.mjs";
 
 const scriptHtml = getPageScripts("research");
 ---
@@ -43,7 +43,7 @@ const scriptHtml = getPageScripts("research");
         <dl>
           <div>
             <dt class="kicker">Pathway status · circles</dt>
-            <dd>{pathwayStatuses.map(status => <span class="marks-key__mark"><Marker kind="status" value={status.toLowerCase().replace(/\s+/g, "-")} />{status}</span>)}</dd>
+            <dd>{pathwayStatuses.filter(status => pathway.some(step => step.status === status)).map(status => <span class="marks-key__mark"><Marker kind="status" value={status.toLowerCase().replace(/\s+/g, "-")} />{status}</span>)}</dd>
           </div>
           <div>
             <dt class="kicker">Evidence · squares</dt>
@@ -55,7 +55,7 @@ const scriptHtml = getPageScripts("research");
           </div>
         </dl>
       </div>
-      {/* The pathway's status line ("Status as of … · a plan under discussion, not a checklist of completed results") says what the closing
+      {/* The pathway's status line ("Status as of … · measurements completed, results not yet published") says what the closing
           sentence here used to (2026-12-08); only the onward link to the methods on the Paper Shelf stays. */}
       <p class="research-methods-reading"><a href="paper-shelf.html?filter=methods#paper-tools">Read the methodological references →</a></p>
     </Section>

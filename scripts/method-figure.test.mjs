@@ -26,8 +26,8 @@ test("only the EBSD and single-grain XRD steps carry an illustration, and each s
     assert.doesNotMatch(caption, /\b(?:dolomite|Orgueil|we|I|my|found|shows that|confirm|result|measured|ordered)\b/i, `${step.id}: ${caption}`);
   }
   // The statuses stay as the owner set them (scripts/project-facts.test.mjs pins them all).
-  assert.equal(illustrated[0].status, "Next");
-  assert.equal(illustrated[1].status, "Planned");
+  assert.equal(illustrated[0].status, "Completed");
+  assert.equal(illustrated[1].status, "Completed");
 });
 
 test("the figure is captioned as an illustration, not a measurement, and drawn only in the accent and tokens", () => {

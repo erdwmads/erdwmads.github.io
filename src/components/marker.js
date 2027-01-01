@@ -1,10 +1,11 @@
 // Values for Marker.astro. Status markers (circles) follow the Analytical Pathway statuses in src/data/project.mjs,
 // as AnalyticalPathway.astro slugs them; evidence markers (squares, or corner brackets for a model) follow the
-// EvidenceStatus kinds. A marker only repeats the text label beside it, and no "Completed" status exists.
+// EvidenceStatus kinds. A marker only repeats the text label beside it. "Completed" (2027-01-01) is a
+// pathway status only: a measurement was made; it is never a kind of evidence.
 import { evidenceKinds } from "./evidence-status.js";
 
 export const markerValues = Object.freeze({
-  status: Object.freeze(["in-progress", "next", "planned", "interpretation"]),
+  status: Object.freeze(["completed", "in-progress", "next", "planned", "interpretation"]),
   evidence: Object.freeze(Object.keys(evidenceKinds))
 });
 

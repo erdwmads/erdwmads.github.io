@@ -55,7 +55,7 @@ export const researchExperience: readonly CvEntry[] = [
       { text: ["Mineralogy Laboratory, Waseda University", "Mikouchi Laboratory, The University Museum, The University of Tokyo"] },
       { label: "Advisers", text: "Taiga Okumura; Takashi Mikouchi" },
       {
-        text: "SEM–EDS and EPMA observation of Ca–Mg carbonates and the surrounding clay-rich matrix. Planned: EBSD-guided FIB preparation for TEM and single-grain XRD."
+        text: "Study of Ca–Mg carbonates and the surrounding clay-rich matrix by SEM–EDS, EPMA, EBSD, single-grain XRD and TEM, with FIB preparation."
       }
     ]
   }

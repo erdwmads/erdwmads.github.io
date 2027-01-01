@@ -1,9 +1,9 @@
 /* @owner WP1 · @budget 3.5KB · @important 0 · Calibration markers (status circles, evidence squares, model brackets) and status words */
 /* One grammar for status and evidence. A marker is 7 px, drawn in currentColor (so forced colours keep it) and
-   always followed by its text label; shape only repeats the words. Filled: in hand now. Open: established
+   always followed by its text label; shape only repeats the words. Ringed dot: measured and done. Filled: in hand now. Open: established
    elsewhere or queued. Dashed circle, dotted square: not yet done. Half-filled: inference. Corner brackets:
-   illustrative model. Among status marks brass marks only "In progress" (an evidence tag's mark takes its word's
-   colour, gold for the brass kinds since 2026-11-28). No "Completed" style exists. The same shapes draw the tag marker of EvidenceStatus and
+   illustrative model. Among status marks brass marks "Completed" and "In progress" (an evidence tag's mark takes its word's
+   colour, gold for the brass kinds since 2026-11-28). "Completed" since 2027-01-01. The same shapes draw the tag marker of EvidenceStatus and
    the status chip of the Analytical Pathway, which keep their markup. */
 .marker,
 .evidence-status__tag::before,
@@ -22,9 +22,15 @@
   border-radius: 50%;
 }
 
+.marker[data-value="completed"],
 .marker[data-value="in-progress"],
 .pathway-chip[data-status="in-progress"]::before {
   color: var(--obs-accent);
+}
+
+.marker[data-value="completed"],
+.pathway-chip[data-status="completed"]::before {
+  background: radial-gradient(currentColor 1.5px, transparent 2px);
 }
 
 .marker[data-value="in-progress"],

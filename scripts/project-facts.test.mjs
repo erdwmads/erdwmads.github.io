@@ -26,10 +26,10 @@ test("the Analytical Pathway keeps its seven published steps, each with calibrat
   assert.deepEqual(project.pathway.map((step) => step.title), [
     "Sample selection",
     "SEM / BSE",
-    "EPMA mapping",
-    "EBSD-guided FIB preparation",
+    "EPMA analyses",
+    "EBSD and FIB preparation",
     "Single-grain XRD",
-    "TEM / EDS / diffraction",
+    "TEM / electron diffraction",
     "Formation conditions"
   ]);
   for (const step of project.pathway) {
@@ -43,35 +43,34 @@ test("the Analytical Pathway keeps its seven published steps, each with calibrat
   assert.match(project.pathway[2].cannotEstablish, /does not establish atomic ordering/);
 });
 
-test("no step is Completed: statuses are the owner's and date-stamped", () => {
-  assert.equal(project.statusAsOf, "October 2026");
-  assert.deepEqual([...project.pathwayStatuses], ["In progress", "Next", "Planned", "Interpretation"]);
+test("statuses are the owner's and date-stamped, and a completed step reports no result", () => {
+  assert.equal(project.statusAsOf, "January 2027");
+  assert.deepEqual([...project.pathwayStatuses], ["Completed", "In progress", "Next", "Planned", "Interpretation"]);
   for (const step of project.pathway) {
     assert.ok(project.pathwayStatuses.includes(step.status), `${step.title}: unknown status ${step.status}`);
-    assert.doesNotMatch(step.status, /complete|done|finished/i, `${step.title} must not be marked completed without the owner`);
+    // The results are unpublished: a step says what was measured, never what it showed, and no work that was done
+    // still reads as planned.
+    const text = `${step.purpose} ${step.canAnswer} ${step.cannotEstablish}`;
+    assert.doesNotMatch(text, /\b(?:confirmed that|found|showed|proved|is ordered|twin\w*|G\d\d)\b/i, `${step.title} must not report a result`);
+    assert.doesNotMatch(text, /\bwill be\b|\bplanned\b/i, `${step.title} still reads as planned`);
   }
-  // Planned structural work never reads as under way or done.
   const byTitle = Object.fromEntries(project.pathway.map((step) => [step.title, step.status]));
-  for (const title of ["EBSD-guided FIB preparation", "Single-grain XRD", "TEM / EDS / diffraction"]) {
-    assert.ok(["Next", "Planned"].includes(byTitle[title]), `${title}: ${byTitle[title]}`);
-  }
   assert.equal(byTitle["Formation conditions"], "Interpretation");
   // Pinned so a status change is a deliberate edit; every status is owner-confirmed.
   assert.deepEqual(byTitle, {
-    "Sample selection": "In progress",
-    "SEM / BSE": "In progress",
-    "EPMA mapping": "In progress",
-    "EBSD-guided FIB preparation": "Next",
-    "Single-grain XRD": "Planned",
-    "TEM / EDS / diffraction": "Planned",
+    "Sample selection": "Completed",
+    "SEM / BSE": "Completed",
+    "EPMA analyses": "Completed",
+    "EBSD and FIB preparation": "Completed",
+    "Single-grain XRD": "Completed",
+    "TEM / electron diffraction": "Completed",
     "Formation conditions": "Interpretation"
   });
   assert.ok(Object.isFrozen(project.pathway) && project.pathway.every(Object.isFrozen));
 });
 
 test("the methods summary is derived from the step statuses", () => {
-  assert.equal(project.methodsSummary, "SEM–EDS and EPMA in progress · EBSD-guided FIB preparation next · single-grain XRD and TEM planned");
-  assert.doesNotMatch(project.methodsSummary, /complete/i);
+  assert.equal(project.methodsSummary, "SEM–EDS, EPMA, EBSD and FIB preparation, single-grain XRD, TEM completed");
 });
 
 test("Ryugu and Bennu stay comparison materials", () => {

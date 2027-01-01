@@ -22,7 +22,7 @@ const prompts: Record<string, string> = {
   'formation-conditions': 'Which growth settings fit?'
 };
 ---
-<p class="pathway-status-note kicker" data-pathway-status-note>Status as of {statusAsOf} · a plan under discussion, not a checklist of completed results</p>
+<p class="pathway-status-note kicker" data-pathway-status-note>Status as of {statusAsOf} · measurements completed, results not yet published</p>
 <ol class="analytical-pathway analytical-pathway--full card-grid" data-analytical-pathway="full">
   {pathway.map((step, index) => (
     <li class="pathway-item card-grid__cell" data-step={step.id} data-status={statusSlug(step.status)}>

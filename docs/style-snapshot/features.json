@@ -251,10 +251,10 @@
    ".comparison-table": {
     "space@1440": {"display": "table", "size": "1200x384", "font-family": "Montserrat, \"Sans Fallback\", \"Avenir Next\", \"Helvetica Neue\", Arial, sans-serif", "font-size": "14px", "font-weight": "400", "line-height": "21px", "color": "rgb(238, 233, 224)"},
     "space@900": {"size": "820x457"},
-    "space@390": {"size": "350x965"},
+    "space@390": {"size": "350x940"},
     "light@1440": {"color": "rgb(29, 36, 52)"},
     "light@900": {"size": "820x457", "color": "rgb(29, 36, 52)"},
-    "light@390": {"size": "350x965", "color": "rgb(29, 36, 52)"}
+    "light@390": {"size": "350x940", "color": "rgb(29, 36, 52)"}
    },
    ".comparison-table__title": {
     "space@1440": {"display": "block", "size": "574x27", "margin": "8px 0px 0px", "font-family": "Montserrat, \"Sans Fallback\", \"Avenir Next\", \"Helvetica Neue\", Arial, sans-serif", "font-size": "19px", "font-weight": "600", "line-height": "26.6px", "color": "rgb(238, 233, 224)"},

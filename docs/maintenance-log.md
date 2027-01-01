@@ -8,22 +8,31 @@ Until 2026-11-30 the agents kept this record in a local handoff note outside the
 
 ## Now
 
-- Updated: 2026-12-30 by Claude Code.
-- Active editor: Claude Code, on baseline `0c6ba2a`. First the CV without its two school entries (published on the owner's "直接上線", 2026-12-30), then smoother motion on Home. Reserved: `src/data/cv.ts`, and for Home `src/pages/index.astro`, `src/scripts/arrival/`, `src/styles/folio/pages/home*.css`, `public/assets/js/`, their tests and this log.
+- Updated: 2027-01-01 by Claude Code.
+- Active editor: Claude Code, on baseline `ad7fb4d`. Smoother motion on Home (owner, 2026-12-30: "主頁的流暢性再升級一下"), uncommitted and paused by the owner on 2026-12-31 before the full browser suite had run. Also uncommitted: the Analytical Pathway statuses (entry of 2027-01-01, with its files). Reserved: `docs/perf-browser-watchlist.md`, `public/assets/js/` (`ambient-space.js`, `home-path.js`, `interface-2046.js`), `src/scripts/living-crystal/crystal.js`, `src/styles/folio/components/` (`ambient.css`, `header.css`, `interface-2046.css`), `src/styles/folio/pages/home-opening.css`, `src/styles/folio/README.md`, `docs/ui-invariants.md`, `scripts/README.md`, `scripts/lib/` (`css-lint.mjs`, `js-hooks.mjs`, `field-picture.mjs`), `scripts/style-contract/shell.mjs`, the browser tests `field-worker`, `home-background`, `instrument-light` and `opening-cover`, and this log.
 - The owner has not yet supplied photographs for the photo wall. No photography data or images are reserved.
 - Codex: Home comet tablet fix deployed at `9054a8f` (run 46417035063); three-mission player and header gold trace at `d64f462` (run 46366115344); release batch at 7c31c92 (run 46355733224).
-- Live site: `0c6ba2a` (run 51267689861), the new thesis title on the CV, on top of `28f9cf5` (run 51168818850), Home on a slow network, on top of `51888a4` (run 49329309869), Home name and laboratory caption, on top of `3e9b0b0` (run 49296620488), archive reading paths and viewer fixes, on top of `22dbeea` (run 48702593373), Home's comet entrance and the `opening-cover` test fix, on top of `05e1bf3` (run 48225516918), the four test fixes, on top of `772d92e` (run 48210105873), the reduction, on top of `f925f37` (run 47729850753), the Paper Shelf from the thesis's references, on top of `1b2a7ec` (run 47717426955), the CV's school places, on top of `e792621` (run 47716422149), the darker entrance, with `30af8a1`, Codex's mission notebook test (entries below), on top of `9f5d504` (run 47287469950), the Research Log removal.
+- Live site: `ad7fb4d` (run 52666113600), the CV without the schools before university, on top of `0c6ba2a` (run 51267689861), the new thesis title on the CV, on top of `28f9cf5` (run 51168818850), Home on a slow network, on top of `51888a4` (run 49329309869), Home name and laboratory caption, on top of `3e9b0b0` (run 49296620488), archive reading paths and viewer fixes, on top of `22dbeea` (run 48702593373), Home's comet entrance and the `opening-cover` test fix, on top of `05e1bf3` (run 48225516918), the four test fixes, on top of `772d92e` (run 48210105873), the reduction, on top of `f925f37` (run 47729850753), the Paper Shelf from the thesis's references, on top of `1b2a7ec` (run 47717426955), the CV's school places, on top of `e792621` (run 47716422149), the darker entrance, with `30af8a1`, Codex's mission notebook test (entries below), on top of `9f5d504` (run 47287469950), the Research Log removal.
 - Stardust phase 1 (built by Codex) was published at the owner's request so that it can be reviewed on the live site.
 - Codex: the mission notebook regression test was published with the darker entrance on the owner's "連 Codex 的一起上線" (2026-12-07).
 - Waiting for the owner:
   - Agreed for a later round (owner, 2026-12-23): the four browser tests that fail on the live version (`style-snapshot`, `layout-shift`, `focus-visibility`, `planetary-explorer`; entry of 2026-12-23).
   - Deferred ideas, not started: Talks & Posters, a Japanese edition.
 
+## 2027-01-01 — Claude Code — the Analytical Pathway says what is done
+
+- Did: the owner said that the pathway's measurements are done and asked for a check against the thesis side. The instrument records and the thesis's methods bear it out, so steps 01 to 06 read `Completed`, dated January 2027; step 07 stays `Interpretation`. Wording that did not match the work is corrected: "EPMA analyses" (points, no maps), "EBSD and FIB preparation" (EBSD guided the cut for TEM only), "TEM / electron diffraction" (no X-ray spectra were taken), and no step reads as planned. The status line says "measurements completed, results not yet published"; no result, grain or value is on the site. The CV's method line and the comparison table on Returned samples follow. New mark for `Completed`: a ringed dot in brass; the key shows only the statuses in use.
+- Files: `src/data/` (`project.mjs`, `cv.ts`), `src/components/` (`AnalyticalPathway.astro`, `marker.js`), `src/pages/research.astro`, `src/styles/folio/components/` (`marker.css`, `pathway.css`), `scripts/check-site/research.mjs`, the tests `project-facts`, `method-figure`, `plate` and `research-hub.browser`, `docs/content-workflow.md`, `docs/style-snapshot/features.json`. None is shared with the uncommitted work on Home's motion.
+- Checks, on a copy holding only this change: build, PPT export, site check, CSS lint, 11 related Edge browser tests. 686 of 687 unit tests there; the other, `mission-data-pack`, fails only on that copy's Windows line endings and passes here, where all 688 pass. `style-snapshot` still fails on the Home emblem caption (known) and now also on the new heights of the pathway and its key; record both in that later round. The full browser suite was not run.
+- Commit: uncommitted.
+- Status: uncommitted, waiting for the owner.
+- Next: the owner's "上線".
+
 ## 2026-12-30 — Claude Code — CV without the schools before university
 
 - Did: removed the two school entries (high school and junior high school) from Education on the CV (`src/data/cv.ts`), on the owner's decision; the University of Tokyo and Waseda University remain. The portrait stays.
-- Commit: uncommitted.
-- Status: approved for publication (owner, 2026-12-30: "拿掉吧，直接上線").
+- Commit: `ad7fb4d` Start the CV's education at university.
+- Status: deployed (owner, 2026-12-30: "拿掉吧，直接上線"). GitHub Pages run [52666113600](https://github.com/erdwmads/erdwmads.github.io/actions/runs/52666113600) passed build and deploy.
 - Next: none.
 
 ## 2026-12-23 — Claude Code — the CV carries the new thesis title
